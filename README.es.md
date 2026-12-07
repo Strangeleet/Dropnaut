@@ -1,6 +1,6 @@
-# DropPilot
+# Dropnaut
 
-[![Última versión](https://img.shields.io/github/v/release/Strangeleet/DropPilot?label=descargar)](https://github.com/Strangeleet/DropPilot/releases/latest)
+[![Última versión](https://img.shields.io/github/v/release/Strangeleet/Dropnaut?label=descargar)](https://github.com/Strangeleet/Dropnaut/releases/latest)
 [![Apoyar en Ko-fi](https://img.shields.io/badge/Ko--fi-Apoyar-ff5e5b?logo=ko-fi&logoColor=white)](https://ko-fi.com/strangeleet)
 
 *[Read in English](README.md)*
@@ -47,9 +47,9 @@ canal elegido a mano se mantiene mientras siga en directo y contando.
 
 ## Instalación
 
-Descarga `DropPilot-<versión>-win-x64.zip` desde la
-[última versión](https://github.com/Strangeleet/DropPilot/releases/latest), descomprímelo donde
-quieras y ejecuta `DropPilot.exe`. Necesita Windows 10 u 11 de 64 bits y nada más.
+Descarga `Dropnaut-<versión>-win-x64.zip` desde la
+[última versión](https://github.com/Strangeleet/Dropnaut/releases/latest), descomprímelo donde
+quieras y ejecuta `Dropnaut.exe`. Necesita Windows 10 u 11 de 64 bits y nada más.
 
 ## Uso
 
@@ -107,10 +107,10 @@ El inglés es el idioma base y el español viene incluido; se elige en *Ajustes 
 se aplica al momento. El registro de actividad y los archivos de registro se escriben siempre en
 inglés.
 
-Para añadir un idioma, copia [`src/DropPilot.App/Assets/Lang/en.json`](src/DropPilot.App/Assets/Lang/en.json)
+Para añadir un idioma, copia [`src/Dropnaut.App/Assets/Lang/en.json`](src/Dropnaut.App/Assets/Lang/en.json)
 como `<código>.json` (por ejemplo `pt.json`), traduce los textos y pon en `Language.Name` el nombre
 del idioma en ese mismo idioma. Para probar una traducción sin recompilar, deja el archivo en
-`%LOCALAPPDATA%\DropPilot\lang\`. Lo que le falte a una traducción se muestra en inglés, y las
+`%LOCALAPPDATA%\Dropnaut\lang\`. Lo que le falte a una traducción se muestra en inglés, y las
 pruebas comprueban que todos los idiomas tienen los mismos textos y marcadores.
 
 ### Actualizaciones
@@ -136,7 +136,7 @@ solo lleva el nombre y la versión de la app.
 
 ## Sesión de Twitch
 
-DropPilot necesita una sesión de Twitch. Hay tres formas de dársela:
+Dropnaut necesita una sesión de Twitch. Hay tres formas de dársela:
 
 - **Iniciar sesión con el navegador.** Abre una ventana de Edge, Chrome u otro navegador basado en
   Chromium con un perfil temporal; inicias sesión en Twitch y la ventana se cierra sola. El perfil
@@ -164,7 +164,7 @@ vuelvas a iniciar sesión o a importar una.
 
 ## Dónde se guardan los datos
 
-Todo está en `%LOCALAPPDATA%\DropPilot\` (o en la carpeta indicada con `--data-dir`):
+Todo está en `%LOCALAPPDATA%\Dropnaut\` (o en la carpeta indicada con `--data-dir`):
 
 | Elemento         | Contenido                                                          |
 | ---------------- | ------------------------------------------------------------------ |
@@ -190,11 +190,11 @@ dotnet build
 ```
 
 ```powershell
-dotnet test --project tests/DropPilot.Tests
+dotnet test --project tests/Dropnaut.Tests
 ```
 
 ```powershell
-dotnet run --project src/DropPilot.App
+dotnet run --project src/Dropnaut.App
 ```
 
 Las advertencias se tratan como errores, así que la compilación tiene que acabar con 0 errores y
@@ -209,12 +209,12 @@ Las advertencias se tratan como errores, así que la compilación tiene que acab
    .\publish.ps1
    ```
 
-   Deja la app en `dist\` (`DropPilot.exe` y las tres bibliotecas nativas del motor gráfico que van
-   a su lado) y el paquete en `artifacts\release\DropPilot-<versión>-win-x64.zip`.
+   Deja la app en `dist\` (`Dropnaut.exe` y las tres bibliotecas nativas del motor gráfico que van
+   a su lado) y el paquete en `artifacts\release\Dropnaut-<versión>-win-x64.zip`.
 3. Crea la versión en GitHub con ese zip adjunto y la etiqueta `v<versión>`:
 
    ```powershell
-   gh release create v0.3.1 artifacts\release\DropPilot-0.3.1-win-x64.zip --title "v0.3.1" --generate-notes
+   gh release create v0.4.0 artifacts\release\Dropnaut-0.4.0-win-x64.zip --title "v0.4.0" --generate-notes
    ```
 
 Las copias instaladas la encuentran en su siguiente comprobación. El actualizador toma la última
@@ -222,7 +222,7 @@ versión que no sea borrador ni preliminar y, dentro de ella, el archivo cuyo no
 `-win-x64.zip`. Las versiones tienen que poder leerse sin iniciar sesión, así que el repositorio
 debe ser público para que las actualizaciones funcionen.
 
-`publish.ps1` ejecuta `dotnet publish src/DropPilot.App -c Release -o dist` después de añadir la
+`publish.ps1` ejecuta `dotnet publish src/Dropnaut.App -c Release -o dist` después de añadir la
 carpeta del instalador de Visual Studio al `PATH`, porque en algunos equipos el enlazador falla con
 `'vswhere.exe' is not recognized` si no se hace.
 
@@ -245,10 +245,10 @@ bandeja, la app suelta las imágenes que tiene cargadas y devuelve a Windows la 
 ## Organización del código
 
 ```
-DropPilot.slnx
+Dropnaut.slnx
 Directory.Build.props         Nombre de la app, versión, repositorio y ajustes comunes de compilación
 src/
-  DropPilot.Core/             Lógica sin interfaz
+  Dropnaut.Core/             Lógica sin interfaz
     Auth/                     Sesión cifrada, importación e inicio de sesión con navegador
     Config/                   Ajustes y rutas
     Infra/                    Registro de actividad, esperas crecientes, límite de peticiones
@@ -257,7 +257,7 @@ src/
     Engine/                   Reglas, planificador, selector de canal, vigilante y el motor
     History/                  Registro de recompensas reclamadas y campañas terminadas
     Update/                   Búsqueda de versiones, descarga, verificación y cambio de archivos
-  DropPilot.App/              Interfaz Avalonia (MVVM con CommunityToolkit.Mvvm)
+  Dropnaut.App/              Interfaz Avalonia (MVVM con CommunityToolkit.Mvvm)
     Services/                 Anfitrión de la app, caché de imágenes, instancia única, notificaciones
     Localization/             Carga de idiomas y la extensión de textos para XAML
     Assets/Lang/              Un archivo JSON de textos por idioma
@@ -266,7 +266,7 @@ src/
 tools/
   make-icon.py                Dibuja el icono de la app en todos los tamaños
 tests/
-  DropPilot.Tests/            Pruebas de lectura, reglas, selección, motor, historial, actualizador e idiomas
+  Dropnaut.Tests/            Pruebas de lectura, reglas, selección, motor, historial, actualizador e idiomas
 ```
 
 El motor es un único bucle que recibe señales (avisos en directo, resultados de la reproducción,
@@ -281,8 +281,14 @@ nombre del ejecutable, el título de la ventana, la carpeta de datos, el nombre 
 única y la entrada de inicio. Dejar vacío `AppRepository` o `AppSupportUrl` quita el actualizador o
 el botón de apoyo.
 
+Una instalación guarda cosas bajo el nombre de la app, así que al cambiar `AppName` hay que añadir
+el anterior a `AppFormerNames` (si son varios, separados por `;`). El primer arranque con el nombre
+nuevo mueve la carpeta de datos, lee la sesión guardada con el nombre anterior y la guarda con el
+nuevo y, con *Iniciar con Windows* activado, sustituye la entrada de inicio. Nadie tiene que volver
+a iniciar sesión.
+
 El icono lo dibuja un script, así que se puede cambiar y volver a generar en todos los tamaños
-(necesita Python con Pillow): `python tools/make-icon.py src/DropPilot.App/Assets`.
+(necesita Python con Pillow): `python tools/make-icon.py src/Dropnaut.App/Assets`.
 
 ## Solución de problemas
 
@@ -299,5 +305,5 @@ El icono lo dibuja un script, así que se puede cambiar y volver a generar en to
 
 ## Apoyo
 
-DropPilot es gratis. Si te ahorra tiempo, puedes
+Dropnaut es gratis. Si te ahorra tiempo, puedes
 [invitarme un café en Ko-fi](https://ko-fi.com/strangeleet).

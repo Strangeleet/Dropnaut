@@ -1,0 +1,56 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:c="using:Dropnaut.App.Controls"
+        xmlns:l="using:Dropnaut.App.Localization"
+        xmlns:chrome="using:Avalonia.Controls.Chrome"
+        x:Class="Dropnaut.App.Views.CloseDialog"
+        Icon="/Assets/app.ico"
+        Width="470" SizeToContent="Height"
+        CanResize="False" ShowInTaskbar="False"
+        WindowStartupLocation="CenterOwner"
+        ExtendClientAreaToDecorationsHint="True"
+        ExtendClientAreaTitleBarHeightHint="44"
+        chrome:WindowDrawnDecorations.TitleBarDecorations="CloseButton"
+        Background="{StaticResource SurfaceBrush}"
+        Foreground="{StaticResource TextBrush}"
+        FontSize="13">
+  <StackPanel>
+    <!-- The strip the window is dragged by; its own close button sits on the right of it. -->
+    <Border Height="44" Background="Transparent" chrome:WindowDecorationProperties.ElementRole="TitleBar">
+      <StackPanel Orientation="Horizontal" Spacing="9" Margin="20,8,0,0" IsHitTestVisible="False">
+        <Image Source="/Assets/app-mark.png" Width="18" Height="18" VerticalAlignment="Center"
+               RenderOptions.BitmapInterpolationMode="HighQuality" />
+        <TextBlock x:Name="AppNameText" Classes="secondary" VerticalAlignment="Center" />
+      </StackPanel>
+    </Border>
+
+    <StackPanel Margin="24,10,24,22" Spacing="16">
+      <StackPanel Spacing="8">
+        <TextBlock x:Name="TitleText" FontSize="18" FontWeight="SemiBold" TextWrapping="Wrap" />
+        <TextBlock x:Name="BodyText" Classes="secondary" TextWrapping="Wrap" LineHeight="19" />
+      </StackPanel>
+
+      <Border Classes="well" Padding="14,10">
+        <StackPanel Spacing="1">
+          <CheckBox x:Name="RememberBox" Content="{l:T Close.Remember}" Cursor="Hand" />
+          <TextBlock Classes="muted" Margin="28,0,0,2" TextWrapping="Wrap" Text="{l:T Close.Remember.Detail}" />
+        </StackPanel>
+      </Border>
+
+      <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="10">
+        <Button Classes="btn" Click="OnExit">
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <c:LineIcon Data="{StaticResource IconLogout}" Width="14" Height="14" />
+            <TextBlock Text="{l:T Close.Exit}" />
+          </StackPanel>
+        </Button>
+        <Button x:Name="TrayButton" Classes="btn primary" IsDefault="True" Click="OnTray">
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <c:LineIcon Data="{StaticResource IconDown}" Width="14" Height="14" Foreground="White" />
+            <TextBlock Text="{l:T Close.Tray}" />
+          </StackPanel>
+        </Button>
+      </StackPanel>
+    </StackPanel>
+  </StackPanel>
+</Window>

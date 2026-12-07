@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Dropnaut.App/Dropnaut.App.csproj" />
+    <Project Path="src/Dropnaut.Core/Dropnaut.Core.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Dropnaut.Tests/Dropnaut.Tests.csproj" />
+  </Folder>
+</Solution>

@@ -1,0 +1,336 @@
+using System.Diagnostics;
+using System.IO.Compression;
+using System.Net;
+using System.Security.Cryptography;
+using System.Text;
+using System.Text.Json;
+using Dropnaut.Core.Update;
+
+namespace Dropnaut.Tests;
+
+public sealed class UpdateTests : IDisposable
+{
+    private const string Repository = "example/app";
+
+    private readonly string _directory = Path.Combine(Path.GetTempPath(), "dropnaut-tests-" + Guid.NewGuid().ToString("N"));
+
+    public UpdateTests()
+    {
+        Directory.CreateDirectory(AppDirectory);
+        Directory.CreateDirectory(WorkDirectory);
+    }
+
+    public void Dispose()
+    {
+        try
+        {
+            Directory.Delete(_directory, recursive: true);
+        }
+        catch (IOException)
+        {
+        }
+    }
+
+    private string AppDirectory => Path.Combine(_directory, "app");
+
+    private string WorkDirectory => Path.Combine(_directory, "work");
+
+    private sealed class StubHandler(Func<HttpRequestMessage, HttpResponseMessage> respond) : HttpMessageHandler
+    {
+        public List<HttpRequestMessage> Requests { get; } = [];
+
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        {
+            Requests.Add(request);
+            return Task.FromResult(respond(request));
+        }
+    }
+
+    private static string ReleaseJson(string tag, string assetName = "App-1.5.0-win-x64.zip", string? digest = null, bool prerelease = false, string? url = null) =>
+        $$"""
+        {
+          "tag_name": "{{tag}}",
+          "draft": false,
+          "prerelease": {{(prerelease ? "true" : "false")}},
+          "html_url": "https://example.invalid/somewhere-else",
+          "assets": [
+            { "name": "notes.txt", "state": "uploaded", "size": 10, "browser_download_url": "https://github.com/{{Repository}}/releases/download/{{tag}}/notes.txt" },
+            { "name": "{{assetName}}", "state": "uploaded", "size": 1234, "digest": {{(digest is null ? "null" : $"\"{digest}\"")}},
+              "browser_download_url": "{{url ?? $"https://github.com/{Repository}/releases/download/{tag}/{assetName}"}}" }
+          ]
+        }
+        """;
+
+    private static ReleaseInfo? Parse(string json)
+    {
+        using var document = JsonDocument.Parse(json);
+        return UpdateChecker.Parse(document.RootElement, Repository);
+    }
+
+    private static byte[] Package(params (string Name, string Content)[] files)
+    {
+        using var buffer = new MemoryStream();
+        using (var archive = new ZipArchive(buffer, ZipArchiveMode.Create, leaveOpen: true))
+        {
+            foreach (var (name, content) in files)
+            {
+                using var writer = new StreamWriter(archive.CreateEntry(name).Open(), Encoding.UTF8);
+                writer.Write(content);
+            }
+        }
+
+        return buffer.ToArray();
+    }
+
+    private UpdateInstaller Installer(byte[] package, out ReleaseAsset asset, string? sha256 = null)
+    {
+        asset = new ReleaseAsset(
+            "App-1.5.0-win-x64.zip",
+            $"https://github.com/{Repository}/releases/download/v1.5.0/App-1.5.0-win-x64.zip",
+            package.Length,
+            sha256 ?? Convert.ToHexString(SHA256.HashData(package)).ToLowerInvariant());
+        var client = new HttpClient(new StubHandler(_ => new HttpResponseMessage(HttpStatusCode.OK) { Content = new ByteArrayContent(package) }));
+        return new UpdateInstaller(client, AppDirectory, WorkDirectory, "App.exe");
+    }
+
+    [Theory]
+    [InlineData("v1.2.3", "1.2.3.0")]
+    [InlineData("1.2", "1.2.0.0")]
+    [InlineData("V2.0.1-beta.3", "2.0.1.0")]
+    [InlineData("v0.10.0+build5", "0.10.0.0")]
+    public void Reads_version_tags(string tag, string expected)
+    {
+        Assert.True(UpdateChecker.TryParseVersion(tag, out var version));
+        Assert.Equal(Version.Parse(expected), version);
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("latest")]
+    [InlineData("v")]
+    [InlineData("release-7")]
+    public void Rejects_tags_that_are_not_versions(string tag) => Assert.False(UpdateChecker.TryParseVersion(tag, out _));
+
+    [Fact]
+    public void Compares_the_release_with_the_running_version()
+    {
+        var release = Parse(ReleaseJson("v1.5.0"))!;
+        Assert.True(UpdateChecker.IsNewer(release, "1.4.9"));
+        Assert.True(UpdateChecker.IsNewer(release, "0.9"));
+        Assert.False(UpdateChecker.IsNewer(release, "1.5.0"));
+        Assert.False(UpdateChecker.IsNewer(release, "1.5"));
+        Assert.False(UpdateChecker.IsNewer(release, "2.0.0"));
+        Assert.False(UpdateChecker.IsNewer(release, "not a version"));
+    }
+
+    [Fact]
+    public void Picks_the_package_for_this_platform_and_its_checksum()
+    {
+        var digest = new string('a', 64);
+        var release = Parse(ReleaseJson("v1.5.0", digest: "sha256:" + digest));
+        Assert.NotNull(release);
+        Assert.Equal("1.5.0", release.VersionText);
+        Assert.Equal($"https://github.com/{Repository}/releases/tag/v1.5.0", release.PageUrl);
+        Assert.NotNull(release.Asset);
+        Assert.Equal("App-1.5.0-win-x64.zip", release.Asset.Name);
+        Assert.Equal(1234, release.Asset.Size);
+        Assert.Equal(digest, release.Asset.Sha256);
+    }
+
+    [Fact]
+    public void Ignores_prereleases_and_packages_hosted_elsewhere()
+    {
+        Assert.Null(Parse(ReleaseJson("v1.5.0", prerelease: true)));
+        Assert.Null(Parse(ReleaseJson("nightly")));
+
+        // A download address outside the repository's own releases is never used.
+        var foreign = Parse(ReleaseJson("v1.5.0", url: "https://evil.example/App-1.5.0-win-x64.zip"));
+        Assert.NotNull(foreign);
+        Assert.Null(foreign.Asset);
+
+        var other = Parse(ReleaseJson("v1.5.0", assetName: "App-1.5.0-linux-x64.zip"));
+        Assert.NotNull(other);
+        Assert.Null(other.Asset);
+
+        var malformed = Parse(ReleaseJson("v1.5.0", digest: "sha256:xyz"));
+        Assert.Null(malformed!.Asset!.Sha256);
+    }
+
+    [Fact]
+    public async Task Asks_github_without_credentials_and_treats_missing_releases_as_none()
+    {
+        var handler = new StubHandler(request => request.RequestUri!.AbsolutePath.EndsWith("/releases/latest", StringComparison.Ordinal)
+            ? new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(ReleaseJson("v1.5.0")) }
+            : new HttpResponseMessage(HttpStatusCode.NotFound));
+        var checker = new UpdateChecker(new HttpClient(handler), Repository);
+
+        var release = await checker.GetLatestAsync(TestContext.Current.CancellationToken);
+
+        Assert.Equal(new Version(1, 5, 0, 0), release!.Version);
+        var sent = Assert.Single(handler.Requests);
+        Assert.Equal("https://api.github.com/repos/example/app/releases/latest", sent.RequestUri!.AbsoluteUri);
+        Assert.Null(sent.Headers.Authorization);
+        Assert.False(sent.Headers.Contains("Cookie"));
+
+        var missing = new UpdateChecker(new HttpClient(new StubHandler(_ => new HttpResponseMessage(HttpStatusCode.NotFound))), Repository);
+        Assert.Null(await missing.GetLatestAsync(TestContext.Current.CancellationToken));
+
+        var failing = new UpdateChecker(new HttpClient(new StubHandler(_ => new HttpResponseMessage(HttpStatusCode.Forbidden))), Repository);
+        await Assert.ThrowsAsync<HttpRequestException>(() => failing.GetLatestAsync(TestContext.Current.CancellationToken));
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("no-slash")]
+    [InlineData("a/b/c")]
+    [InlineData("owner/na me")]
+    public async Task Does_nothing_without_a_valid_repository(string repository)
+    {
+        var handler = new StubHandler(_ => new HttpResponseMessage(HttpStatusCode.OK));
+        var checker = new UpdateChecker(new HttpClient(handler), repository);
+        Assert.False(checker.IsConfigured);
+        Assert.Null(await checker.GetLatestAsync(TestContext.Current.CancellationToken));
+        Assert.Empty(handler.Requests);
+    }
+
+    [Fact]
+    public async Task Installs_the_new_files_and_sets_the_old_ones_aside()
+    {
+        File.WriteAllText(Path.Combine(AppDirectory, "App.exe"), "old exe");
+        File.WriteAllText(Path.Combine(AppDirectory, "native.dll"), "old dll");
+        File.WriteAllText(Path.Combine(AppDirectory, "notes-of-mine.txt"), "untouched");
+        var installer = Installer(Package(("App.exe", "new exe"), ("native.dll", "new dll"), ("extra/data.bin", "added")), out var asset);
+        Assert.True(installer.CanInstall());
+
+        var reported = new List<double>();
+        var package = await installer.DownloadAsync(asset, new SynchronousProgress(reported.Add), TestContext.Current.CancellationToken);
+        installer.Apply(package);
+
+        Assert.Equal("new exe", File.ReadAllText(Path.Combine(AppDirectory, "App.exe")));
+        Assert.Equal("new dll", File.ReadAllText(Path.Combine(AppDirectory, "native.dll")));
+        Assert.Equal("added", File.ReadAllText(Path.Combine(AppDirectory, "extra", "data.bin")));
+        Assert.Equal("old exe", File.ReadAllText(Path.Combine(AppDirectory, "App.exe.old")));
+        Assert.Equal("untouched", File.ReadAllText(Path.Combine(AppDirectory, "notes-of-mine.txt")));
+        Assert.Equal(1.0, reported[^1]);
+        Assert.False(File.Exists(package));
+
+        // The next start removes what was set aside, and only that.
+        installer.CleanUp();
+        Assert.False(File.Exists(Path.Combine(AppDirectory, "App.exe.old")));
+        Assert.False(File.Exists(Path.Combine(AppDirectory, "native.dll.old")));
+        Assert.True(File.Exists(Path.Combine(AppDirectory, "notes-of-mine.txt")));
+        installer.CleanUp();
+    }
+
+    [Fact]
+    public async Task Replaces_a_program_while_it_is_running()
+    {
+        // This is what updating really looks like: the program being replaced is the one in use.
+        // Windows lets a running program be renamed, though not overwritten or deleted.
+        var program = Path.Combine(AppDirectory, "App.exe");
+        File.Copy(Path.Combine(Environment.SystemDirectory, "ping.exe"), program);
+        using var running = Process.Start(new ProcessStartInfo(program, "-n 60 127.0.0.1")
+        {
+            UseShellExecute = false,
+            CreateNoWindow = true,
+        });
+        Assert.NotNull(running);
+        var installer = Installer(Package(("App.exe", "new exe")), out var asset);
+        try
+        {
+            Assert.Throws<UnauthorizedAccessException>(() => File.Delete(program));
+
+            var package = await installer.DownloadAsync(asset, null, TestContext.Current.CancellationToken);
+            installer.Apply(package);
+
+            Assert.False(running.HasExited);
+            Assert.Equal("new exe", File.ReadAllText(program));
+            Assert.True(File.Exists(program + ".old"));
+
+            // Still in use: it is left for a later start instead of failing.
+            installer.CleanUp();
+            Assert.True(File.Exists(program + ".old"));
+        }
+        finally
+        {
+            running.Kill();
+            await running.WaitForExitAsync(TestContext.Current.CancellationToken);
+        }
+
+        // The old program has ended, as it has when the app starts again after updating.
+        for (var attempt = 0; attempt < 20 && File.Exists(program + ".old"); attempt++)
+        {
+            installer.CleanUp();
+            await Task.Delay(100, TestContext.Current.CancellationToken);
+        }
+
+        Assert.False(File.Exists(program + ".old"));
+        Assert.Equal("new exe", File.ReadAllText(program));
+    }
+
+    [Fact]
+    public async Task Refuses_a_package_that_does_not_match_the_published_checksum_or_size()
+    {
+        var package = Package(("App.exe", "new exe"));
+        var tampered = Installer(package, out var asset, sha256: new string('0', 64));
+        await Assert.ThrowsAsync<UpdateException>(() => tampered.DownloadAsync(asset, null, TestContext.Current.CancellationToken));
+        Assert.Empty(Directory.GetFiles(WorkDirectory));
+
+        var shorter = Installer(package, out var honest);
+        await Assert.ThrowsAsync<UpdateException>(
+            () => shorter.DownloadAsync(honest with { Size = package.Length + 10 }, null, TestContext.Current.CancellationToken));
+        await Assert.ThrowsAsync<UpdateException>(
+            () => shorter.DownloadAsync(honest with { Size = package.Length - 10 }, null, TestContext.Current.CancellationToken));
+    }
+
+    [Fact]
+    public async Task Leaves_the_app_untouched_when_the_package_is_not_the_app()
+    {
+        File.WriteAllText(Path.Combine(AppDirectory, "App.exe"), "old exe");
+        var installer = Installer(Package(("readme.txt", "no executable here")), out var asset);
+        var package = await installer.DownloadAsync(asset, null, TestContext.Current.CancellationToken);
+
+        Assert.Throws<UpdateException>(() => installer.Apply(package));
+
+        Assert.Equal("old exe", File.ReadAllText(Path.Combine(AppDirectory, "App.exe")));
+        Assert.Equal(["App.exe"], Directory.GetFiles(AppDirectory).Select(Path.GetFileName));
+    }
+
+    [Fact]
+    public async Task Refuses_a_package_that_writes_outside_its_folder()
+    {
+        File.WriteAllText(Path.Combine(AppDirectory, "App.exe"), "old exe");
+        var installer = Installer(Package(("App.exe", "new exe"), ("../outside.txt", "escaped")), out var asset);
+        var package = await installer.DownloadAsync(asset, null, TestContext.Current.CancellationToken);
+
+        Assert.Throws<UpdateException>(() => installer.Apply(package));
+
+        Assert.Equal("old exe", File.ReadAllText(Path.Combine(AppDirectory, "App.exe")));
+        Assert.False(File.Exists(Path.Combine(_directory, "outside.txt")));
+        Assert.False(File.Exists(Path.Combine(WorkDirectory, "outside.txt")));
+    }
+
+    [Fact]
+    public async Task Puts_everything_back_when_a_file_cannot_be_replaced()
+    {
+        File.WriteAllText(Path.Combine(AppDirectory, "App.exe"), "old exe");
+        File.WriteAllText(Path.Combine(AppDirectory, "locked.dll"), "old dll");
+        var installer = Installer(Package(("App.exe", "new exe"), ("locked.dll", "new dll")), out var asset);
+        var package = await installer.DownloadAsync(asset, null, TestContext.Current.CancellationToken);
+
+        // Held open without sharing: it can be neither renamed nor replaced.
+        using (new FileStream(Path.Combine(AppDirectory, "locked.dll"), FileMode.Open, FileAccess.Read, FileShare.None))
+        {
+            Assert.Throws<UpdateException>(() => installer.Apply(package));
+        }
+
+        Assert.Equal("old exe", File.ReadAllText(Path.Combine(AppDirectory, "App.exe")));
+        Assert.Equal("old dll", File.ReadAllText(Path.Combine(AppDirectory, "locked.dll")));
+        Assert.False(File.Exists(Path.Combine(AppDirectory, "App.exe.old")));
+    }
+
+    private sealed class SynchronousProgress(Action<double> report) : IProgress<double>
+    {
+        public void Report(double value) => report(value);
+    }
+}

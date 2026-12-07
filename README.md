@@ -1,6 +1,6 @@
-# DropPilot
+# Dropnaut
 
-[![Latest release](https://img.shields.io/github/v/release/Strangeleet/DropPilot?label=download)](https://github.com/Strangeleet/DropPilot/releases/latest)
+[![Latest release](https://img.shields.io/github/v/release/Strangeleet/Dropnaut?label=download)](https://github.com/Strangeleet/Dropnaut/releases/latest)
 [![Support on Ko-fi](https://img.shields.io/badge/Ko--fi-Support-ff5e5b?logo=ko-fi&logoColor=white)](https://ko-fi.com/strangeleet)
 
 *[Leer en español](README.es.md)*
@@ -47,9 +47,9 @@ by hand is kept for as long as it stays live and keeps counting.
 
 ## Install
 
-Download `DropPilot-<version>-win-x64.zip` from the
-[latest release](https://github.com/Strangeleet/DropPilot/releases/latest), unzip it anywhere and
-run `DropPilot.exe`. It needs 64-bit Windows 10 or 11 and nothing else.
+Download `Dropnaut-<version>-win-x64.zip` from the
+[latest release](https://github.com/Strangeleet/Dropnaut/releases/latest), unzip it anywhere and
+run `Dropnaut.exe`. It needs 64-bit Windows 10 or 11 and nothing else.
 
 ## Using it
 
@@ -104,10 +104,10 @@ tell whether each drop was claimed, but not how many minutes you had.
 English is the base language and Spanish is included; pick one in *Settings → Language*. The change
 applies at once. The activity log and the log files are always written in English.
 
-To add a language, copy [`src/DropPilot.App/Assets/Lang/en.json`](src/DropPilot.App/Assets/Lang/en.json)
+To add a language, copy [`src/Dropnaut.App/Assets/Lang/en.json`](src/Dropnaut.App/Assets/Lang/en.json)
 to `<code>.json` (for example `pt.json`), translate the texts and set `Language.Name` to the
 language's own name. To try a translation without rebuilding, drop the file in
-`%LOCALAPPDATA%\DropPilot\lang\`. Anything a translation lacks falls back to English, and the tests
+`%LOCALAPPDATA%\Dropnaut\lang\`. Anything a translation lacks falls back to English, and the tests
 check that every language has the same texts and placeholders.
 
 ### Updates
@@ -133,7 +133,7 @@ and version.
 
 ## Twitch session
 
-DropPilot needs a Twitch session. There are three ways to give it one:
+Dropnaut needs a Twitch session. There are three ways to give it one:
 
 - **Sign in with the browser.** Opens a window of Edge, Chrome or another Chromium-based browser
   with a temporary profile; you sign in to Twitch and the window closes by itself. The temporary
@@ -160,7 +160,7 @@ or import one again.
 
 ## Where data is kept
 
-Everything is under `%LOCALAPPDATA%\DropPilot\` (or the folder given with `--data-dir`):
+Everything is under `%LOCALAPPDATA%\Dropnaut\` (or the folder given with `--data-dir`):
 
 | Item             | Contents                                                          |
 | ---------------- | ----------------------------------------------------------------- |
@@ -186,11 +186,11 @@ dotnet build
 ```
 
 ```powershell
-dotnet test --project tests/DropPilot.Tests
+dotnet test --project tests/Dropnaut.Tests
 ```
 
 ```powershell
-dotnet run --project src/DropPilot.App
+dotnet run --project src/Dropnaut.App
 ```
 
 Warnings are treated as errors, so the build has to end with 0 errors and 0 warnings.
@@ -204,19 +204,19 @@ Warnings are treated as errors, so the build has to end with 0 errors and 0 warn
    .\publish.ps1
    ```
 
-   This leaves the app in `dist\` (`DropPilot.exe` and the three native libraries of the graphics
-   engine that go next to it) and the package in `artifacts\release\DropPilot-<version>-win-x64.zip`.
+   This leaves the app in `dist\` (`Dropnaut.exe` and the three native libraries of the graphics
+   engine that go next to it) and the package in `artifacts\release\Dropnaut-<version>-win-x64.zip`.
 3. Create the release with that zip attached, tagged `v<version>`:
 
    ```powershell
-   gh release create v0.3.1 artifacts\release\DropPilot-0.3.1-win-x64.zip --title "v0.3.1" --generate-notes
+   gh release create v0.4.0 artifacts\release\Dropnaut-0.4.0-win-x64.zip --title "v0.4.0" --generate-notes
    ```
 
 Installed copies find it on their next check. The updater takes the latest release that is not a
 draft or a pre-release, and in it the file whose name ends in `-win-x64.zip`. The releases have to
 be readable without signing in, so the repository must be public for updates to work.
 
-`publish.ps1` runs `dotnet publish src/DropPilot.App -c Release -o dist` after adding the Visual
+`publish.ps1` runs `dotnet publish src/Dropnaut.App -c Release -o dist` after adding the Visual
 Studio Installer folder to `PATH`, because on some setups the linker fails with
 `'vswhere.exe' is not recognized` without it.
 
@@ -239,10 +239,10 @@ tray, the app drops the images it holds and hands unused memory back to Windows.
 ## Code layout
 
 ```
-DropPilot.slnx
+Dropnaut.slnx
 Directory.Build.props         App name, version, repository and common build settings
 src/
-  DropPilot.Core/             Logic with no interface
+  Dropnaut.Core/             Logic with no interface
     Auth/                     Encrypted session, import and browser sign-in
     Config/                   Settings and paths
     Infra/                    Activity log, backoff, rate limiting
@@ -251,7 +251,7 @@ src/
     Engine/                   Rules, planner, channel picker, watchdog and the watch engine
     History/                  Record of claimed rewards and finished campaigns
     Update/                   Release lookup, download, verification and file swap
-  DropPilot.App/              Avalonia interface (MVVM with CommunityToolkit.Mvvm)
+  Dropnaut.App/              Avalonia interface (MVVM with CommunityToolkit.Mvvm)
     Services/                 App host, image cache, single instance, notifications
     Localization/             Language loading and the XAML text extension
     Assets/Lang/              One JSON file of texts per language
@@ -260,7 +260,7 @@ src/
 tools/
   make-icon.py                Draws the app icon in every size
 tests/
-  DropPilot.Tests/            Parsing, rules, selection, engine, history, updater and language tests
+  Dropnaut.Tests/            Parsing, rules, selection, engine, history, updater and language tests
 ```
 
 The watch engine is a single loop that takes signals (live updates, playback results, commands from
@@ -274,8 +274,13 @@ The name, the repository it updates from and the support link are set in one pla
 window title, the data folder, the single-instance name and the start-up entry all come from there.
 Leaving `AppRepository` or `AppSupportUrl` empty removes the updater or the support button.
 
+An installation keeps things under the app's name, so when changing `AppName` add the old one to
+`AppFormerNames` (several are separated by `;`). The first start under the new name then moves the
+data folder, reads the session saved under the old name and saves it under the new one, and, with
+*Start with Windows* on, replaces the start-up entry. Nobody has to sign in again.
+
 The icon is drawn by a script, so it can be changed and produced again in every size (needs Python
-with Pillow): `python tools/make-icon.py src/DropPilot.App/Assets`.
+with Pillow): `python tools/make-icon.py src/Dropnaut.App/Assets`.
 
 ## Troubleshooting
 
@@ -291,5 +296,5 @@ with Pillow): `python tools/make-icon.py src/DropPilot.App/Assets`.
 
 ## Support
 
-DropPilot is free. If it saves you time, you can
+Dropnaut is free. If it saves you time, you can
 [buy me a coffee on Ko-fi](https://ko-fi.com/strangeleet).

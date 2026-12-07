@@ -1,14 +1,16 @@
 <Project>
   <!--
-    App identity. To rename the app, just change AppName here: this value drives the exe name,
-    the window titles, the data folder under %LOCALAPPDATA%, the single-instance mutex name and
-    the launch-at-startup entry.
+    App identity. To rename the app, change AppName here: this value drives the exe name, the
+    window titles, the data folder under %LOCALAPPDATA%, the single-instance mutex name and the
+    launch-at-startup entry. Add the old name to AppFormerNames (separated by ";") so that an
+    existing installation carries its data folder, session and start-up entry over to the new name.
   -->
   <PropertyGroup>
-    <AppName>DropPilot</AppName>
-    <AppVersion>0.3.1</AppVersion>
+    <AppName>Dropnaut</AppName>
+    <AppFormerNames>DropPilot</AppFormerNames>
+    <AppVersion>0.4.0</AppVersion>
     <!-- GitHub repository ("owner/name") whose releases the app updates itself from. Empty turns updates off. -->
-    <AppRepository>Strangeleet/DropPilot</AppRepository>
+    <AppRepository>Strangeleet/Dropnaut</AppRepository>
     <!-- Page opened by the "Support" button. Empty hides the button. -->
     <AppSupportUrl>https://ko-fi.com/strangeleet</AppSupportUrl>
   </PropertyGroup>
