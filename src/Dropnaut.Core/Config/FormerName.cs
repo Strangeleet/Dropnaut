@@ -7,8 +7,9 @@ namespace Dropnaut.Core.Config;
 public static class FormerName
 {
     /// <summary>
-    /// Brings the data folder of an earlier name over to the current one. Does nothing when the
-    /// current folder already exists. Returns the folder taken over, or null.
+    /// Brings the data folder of an earlier name over to the current one: the folder is renamed,
+    /// or, when Windows will not let go of it, its files are moved one by one. Does nothing when
+    /// the current folder already exists. Returns the folder taken over, or null.
     /// </summary>
     public static string? AdoptDataDirectory() => AdoptDataDirectory(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), AppInfo.Name, AppInfo.PreviousNames);
@@ -36,8 +37,8 @@ public static class FormerName
             }
             catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
             {
-                // Something still has a file of the old folder open: take a copy of what can be read.
-                return Copy(source, target) ? source : null;
+                // Something has the old folder open, or a file in it.
+                return MoveFiles(source, target) ? source : null;
             }
         }
 
@@ -88,23 +89,26 @@ public static class FormerName
         }
     }
 
-    private static bool Copy(string source, string target)
+    /// <summary>
+    /// Moves every file that can be moved, keeping the folders they were in, and removes what is
+    /// left empty. A file in use stays behind, in its folder. Returns true when a file was moved.
+    /// </summary>
+    private static bool MoveFiles(string source, string target)
     {
-        var copied = false;
+        var moved = false;
         try
         {
-            foreach (var file in Directory.EnumerateFiles(source, "*", SearchOption.AllDirectories))
+            foreach (var file in Directory.EnumerateFiles(source, "*", SearchOption.AllDirectories).ToList())
             {
                 try
                 {
                     var destination = Path.Combine(target, Path.GetRelativePath(source, file));
                     Directory.CreateDirectory(Path.GetDirectoryName(destination)!);
-                    File.Copy(file, destination, overwrite: false);
-                    copied = true;
+                    File.Move(file, destination, overwrite: false);
+                    moved = true;
                 }
                 catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
                 {
-                    // A file in use (a log being written) is not worth failing for.
                 }
             }
         }
@@ -112,6 +116,44 @@ public static class FormerName
         {
         }
 
-        return copied;
+        RemoveEmptyFolders(source);
+        if (!moved)
+        {
+            // Nothing came over: no half-made folder that would pass for the app's own next time.
+            RemoveEmptyFolders(target);
+        }
+
+        return moved;
+    }
+
+    private static void RemoveEmptyFolders(string root)
+    {
+        try
+        {
+            if (!Directory.Exists(root))
+            {
+                return;
+            }
+
+            // Deepest first, so that a folder holding only empty folders goes too.
+            var folders = Directory.EnumerateDirectories(root, "*", SearchOption.AllDirectories)
+                .OrderByDescending(path => path.Length)
+                .Append(root)
+                .ToList();
+            foreach (var folder in folders)
+            {
+                try
+                {
+                    Directory.Delete(folder, recursive: false);
+                }
+                catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+                {
+                    // Not empty, or in use: it stays.
+                }
+            }
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+        }
     }
 }

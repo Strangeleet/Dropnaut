@@ -231,19 +231,45 @@ public sealed class SessionAndSettingsTests : IDisposable
     }
 
     [Fact]
-    public void A_data_folder_with_a_file_in_use_is_copied_instead_of_moved()
+    public void A_data_folder_that_cannot_be_moved_whole_is_moved_file_by_file()
     {
         var root = Path.Combine(_directory, "busy");
         var old = Path.Combine(root, "EarlierName");
         Directory.CreateDirectory(Path.Combine(old, "logs"));
+        Directory.CreateDirectory(Path.Combine(old, "cache", "images"));
         File.WriteAllText(Path.Combine(old, "settings.json"), "{}");
+        File.WriteAllText(Path.Combine(old, "cache", "images", "one.img"), "picture");
         using (new FileStream(Path.Combine(old, "logs", "today.log"), FileMode.Create, FileAccess.Write, FileShare.None))
         {
             Assert.Equal(old, FormerName.AdoptDataDirectory(root, "NewName", ["EarlierName"]));
         }
 
+        // What could be moved is under the new name and no longer under the old one.
         Assert.Equal("{}", File.ReadAllText(Path.Combine(root, "NewName", "settings.json")));
+        Assert.Equal("picture", File.ReadAllText(Path.Combine(root, "NewName", "cache", "images", "one.img")));
+        Assert.False(File.Exists(Path.Combine(old, "settings.json")));
+        Assert.False(Directory.Exists(Path.Combine(old, "cache")));
+
+        // The file that was in use stayed where it was, and so did the folders around it.
+        Assert.True(File.Exists(Path.Combine(old, "logs", "today.log")));
         Assert.False(File.Exists(Path.Combine(root, "NewName", "logs", "today.log")));
+    }
+
+    [Fact]
+    public void A_data_folder_none_of_whose_files_can_be_moved_is_not_taken_over()
+    {
+        var root = Path.Combine(_directory, "all-busy");
+        var old = Path.Combine(root, "EarlierName");
+        Directory.CreateDirectory(Path.Combine(old, "logs"));
+        using (new FileStream(Path.Combine(old, "logs", "today.log"), FileMode.Create, FileAccess.Write, FileShare.None))
+        {
+            Assert.Null(FormerName.AdoptDataDirectory(root, "NewName", ["EarlierName"]));
+        }
+
+        // No empty folder under the new name: the next start tries again.
+        Assert.False(Directory.Exists(Path.Combine(root, "NewName")));
+        Assert.Equal(Path.Combine(root, "EarlierName"), FormerName.AdoptDataDirectory(root, "NewName", ["EarlierName"]));
+        Assert.True(File.Exists(Path.Combine(root, "NewName", "logs", "today.log")));
     }
 
     [Theory]
