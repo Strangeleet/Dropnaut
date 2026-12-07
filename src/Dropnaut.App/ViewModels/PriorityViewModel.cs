@@ -190,7 +190,8 @@ public sealed partial class PriorityViewModel : ObservableObject, IDisposable
             new ModeOption(PriorityMode.EndingSoonest, Loc.T("Priority.Mode.Ending.Title"), Loc.T("Priority.Mode.Ending.Detail")),
             new ModeOption(PriorityMode.LowAvailabilityFirst, Loc.T("Priority.Mode.Tight.Title"), Loc.T("Priority.Mode.Tight.Detail")),
         ];
-        SelectedMode = Modes[0];
+        // Starts on the saved choice: any other value set here would count as the user picking it.
+        SelectedMode = Modes.FirstOrDefault(option => option.Mode == host.Settings.PriorityMode) ?? Modes[0];
         PriorityPicker = new GamePickerViewModel(Loc.T("Priority.Add.Placeholder"), AddPriority);
         ExcludedPicker = new GamePickerViewModel(Loc.T("Priority.Excluded.Placeholder"), AddExcluded);
         host.PreferencesChanged += Load;
