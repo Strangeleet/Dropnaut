@@ -271,7 +271,7 @@
   "Session.Checking": "Checking the session…",
   "Session.Importing": "Importing the session…",
   "Session.Offline": "Could not reach Twitch. Trying again in {0} s.",
-  "Session.TabOpened": "1. Sign in to Twitch in the tab that opened in your browser.\n2. When Twitch's home page appears, copy that tab's address (Ctrl+L, then Ctrl+C).\n3. Come back to this window: the app takes it from there.",
+  "Session.TabOpened": "1. Sign in to Twitch in the tab that opened in your browser.\n2. When Twitch's home page appears, copy that tab's address (Ctrl+L, then Ctrl+C).\n3. That is all: the app notices the copy and signs in.",
   "Session.AddressUnusable": "The clipboard does not hold the address the sign-in ends on. It starts with https://www.twitch.tv/#access_token= and is in the address bar of that tab: copy it and try again.",
   "Session.BrowserOpened": "A browser window of its own was opened, signed out of everything. Sign in to Twitch there; the window closes by itself when you are done.",
   "Session.Rejected": "Twitch did not accept the session. Try again.",
@@ -288,6 +288,9 @@
   "Picker.Title": "Choose a session file (cookies.jar)",
   "Picker.FileType": "Saved session",
 
+  "Hint.SignIn": "DROPNAUT IS WAITING",
+  "Hint.SignIn.Title": "Press Ctrl+L, then Ctrl+C",
+  "Hint.SignIn.Detail": "Once you are on Twitch's home page. Dropnaut does the rest.",
   "Toast.Claimed": "DROP CLAIMED",
   "Toast.Claimed.Title": "Drop claimed",
   "Toast.Test.Title": "Test notification",

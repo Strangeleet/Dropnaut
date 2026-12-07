@@ -5,6 +5,19 @@ using Dropnaut.App.Services;
 
 namespace Dropnaut.App.ViewModels;
 
+/// <summary>What a look at the clipboard found while the app waits for a sign-in address.</summary>
+public enum ClipboardLook
+{
+    /// <summary>The address was there and the session it carries was accepted.</summary>
+    Taken,
+
+    /// <summary>Something else was there, or the address did not lead to a session.</summary>
+    Nothing,
+
+    /// <summary>There was no text to read, or Windows would not give it right now.</summary>
+    Unreadable,
+}
+
 /// <summary>Screen shown while there is no valid session.</summary>
 public sealed partial class LoginViewModel : ObservableObject, IDisposable
 {
@@ -88,25 +101,33 @@ public sealed partial class LoginViewModel : ObservableObject, IDisposable
     private Task PasteAddressAsync() => TakeAddressFromClipboardAsync(explain: true);
 
     /// <summary>
-    /// The person is back in the app. If they were asked for the address their sign-in ended on
-    /// and it is on the clipboard, it is taken without another click; anything else on the
-    /// clipboard is left alone and nothing is said about it.
+    /// Looks at the clipboard for the address the person was asked to copy: when they come back
+    /// to the app and whenever something new is copied while it waits. The address is taken
+    /// without another click; anything else is left alone and nothing is said about it.
     /// </summary>
-    public Task OnWindowActivatedAsync() => AwaitsAddress ? TakeAddressFromClipboardAsync(explain: false) : Task.CompletedTask;
+    public Task<ClipboardLook> TakeCopiedAddressAsync() =>
+        AwaitsAddress ? TakeAddressFromClipboardAsync(explain: false) : Task.FromResult(ClipboardLook.Nothing);
 
-    private async Task TakeAddressFromClipboardAsync(bool explain)
+    private async Task<ClipboardLook> TakeAddressFromClipboardAsync(bool explain)
     {
         if (ReadClipboardText is null)
         {
-            return;
+            return ClipboardLook.Unreadable;
         }
 
         var text = await ReadClipboardText();
-        if (await _host.SubmitSignInAddressAsync(text, explain) && text is not null && ForgetClipboardText is not null)
+        if (!await _host.SubmitSignInAddressAsync(text, explain))
+        {
+            return text is null ? ClipboardLook.Unreadable : ClipboardLook.Nothing;
+        }
+
+        if (text is not null && ForgetClipboardText is not null)
         {
             // The address is a key to the account: it has done its job and should not linger.
             await ForgetClipboardText(text);
         }
+
+        return ClipboardLook.Taken;
     }
 
     [RelayCommand]

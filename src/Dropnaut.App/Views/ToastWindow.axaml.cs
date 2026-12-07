@@ -1,6 +1,8 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
+using Avalonia.Media.Imaging;
+using Avalonia.Platform;
 using Avalonia.Threading;
 using Dropnaut.App.Controls;
 
@@ -8,12 +10,14 @@ namespace Dropnaut.App.Views;
 
 /// <summary>
 /// The app's own notification: a small card in the bottom-right corner of the main screen, just
-/// above the taskbar. It never takes the focus and closes by itself.
+/// above the taskbar. It never takes the focus and closes by itself, unless it is a hint, which
+/// stays for as long as what it points at is still to be done.
 /// </summary>
 public sealed partial class ToastWindow : Window
 {
     private static readonly TimeSpan Lifetime = TimeSpan.FromSeconds(6);
     private const int ScreenMargin = 8;
+    private bool _stays;
 
     public ToastWindow()
     {
@@ -31,6 +35,19 @@ public sealed partial class ToastWindow : Window
         PlaceInCorner();
     }
 
+    /// <summary>
+    /// A hint with the app's own picture that stays until it is clicked or closed from outside:
+    /// the next step of something the person started, shown over whatever they are looking at.
+    /// </summary>
+    public static ToastWindow Hint(string eyebrow, string title, string detail)
+    {
+        var hint = new ToastWindow(eyebrow, title, detail, imageUrl: null) { _stays = true };
+        var assembly = typeof(ToastWindow).Assembly.GetName().Name;
+        using var picture = AssetLoader.Open(new Uri($"avares://{assembly}/Assets/app-256.png"));
+        hint.Picture.Source = Bitmap.DecodeToWidth(picture, 104);
+        return hint;
+    }
+
     /// <summary>The user clicked the notification.</summary>
     public event Action? Clicked;
 
@@ -40,7 +57,10 @@ public sealed partial class ToastWindow : Window
 
         // Again once the window exists for real: only now is its screen scaling certain.
         PlaceInCorner();
-        DispatcherTimer.RunOnce(Close, Lifetime);
+        if (!_stays)
+        {
+            DispatcherTimer.RunOnce(Close, Lifetime);
+        }
     }
 
     /// <summary>

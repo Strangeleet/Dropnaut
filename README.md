@@ -243,8 +243,9 @@ Dropnaut needs a Twitch session. There are four ways to give it one:
   are already signed in to your accounts, so there is nothing to type again. Twitch hands the
   session to its own site, not to the app: the sign-in ends on Twitch's home page with the
   session in the address (`https://www.twitch.tv/#access_token=…`). Copy that address (`Ctrl+L`,
-  then `Ctrl+C`) and come back to Dropnaut: it takes the address from the clipboard, empties the
-  clipboard and signs in. Nothing that is not that address is ever taken from the clipboard.
+  then `Ctrl+C`) and that is all: a small hint over the browser reminds you of it, and Dropnaut
+  notices the copy, takes the address from the clipboard, empties the clipboard and signs in.
+  While it waits it looks at what is copied for that address alone; nothing else is ever taken.
 
   That address is a key to your account. It stays in that tab, and in your browser's history,
   until you close the one and delete the other; use the next way if you would rather leave
@@ -330,7 +331,7 @@ Warnings are treated as errors, so the build has to end with 0 errors and 0 warn
 3. Create the release with that zip attached, tagged `v<version>`:
 
    ```powershell
-   gh release create v0.4.6 artifacts\release\Dropnaut-0.4.6-win-x64.zip --title "v0.4.6" --generate-notes
+   gh release create v0.4.7 artifacts\release\Dropnaut-0.4.7-win-x64.zip --title "v0.4.7" --generate-notes
    ```
 
 Installed copies find it on their next check. The updater takes the latest release that is not a

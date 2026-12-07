@@ -248,8 +248,9 @@ Dropnaut necesita una sesión de Twitch. Hay cuatro formas de dársela:
   escribir. Twitch entrega la sesión a su propio sitio, no a la app: el inicio de sesión termina
   en la página principal de Twitch con la sesión en la dirección
   (`https://www.twitch.tv/#access_token=…`). Copia esa dirección (`Ctrl+L` y luego `Ctrl+C`) y
-  vuelve a Dropnaut: toma la dirección del portapapeles, lo vacía e inicia sesión. Del
-  portapapeles nunca se toma nada que no sea esa dirección.
+  eso es todo: un aviso pequeño sobre el navegador te lo recuerda, y Dropnaut nota la copia, toma
+  la dirección del portapapeles, lo vacía e inicia sesión. Mientras espera solo mira lo que se
+  copia en busca de esa dirección; nunca toma nada más.
 
   Esa dirección es una llave de tu cuenta. Se queda en esa pestaña, y en el historial de tu
   navegador, hasta que cierres la una y borres lo otro; usa la forma siguiente si prefieres no
@@ -338,7 +339,7 @@ Las advertencias se tratan como errores, así que la compilación tiene que acab
 3. Crea la versión en GitHub con ese zip adjunto y la etiqueta `v<versión>`:
 
    ```powershell
-   gh release create v0.4.6 artifacts\release\Dropnaut-0.4.6-win-x64.zip --title "v0.4.6" --generate-notes
+   gh release create v0.4.7 artifacts\release\Dropnaut-0.4.7-win-x64.zip --title "v0.4.7" --generate-notes
    ```
 
 Las copias instaladas la encuentran en su siguiente comprobación. El actualizador toma la última

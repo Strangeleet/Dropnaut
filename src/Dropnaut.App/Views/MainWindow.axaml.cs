@@ -26,7 +26,7 @@ public sealed partial class MainWindow : Window
         viewModel.Login.ForgetClipboardText = ForgetClipboardTextAsync;
 
         // Coming back to the app is the moment to look for what it asked the person to copy.
-        Activated += async (_, _) => await viewModel.Login.OnWindowActivatedAsync();
+        Activated += async (_, _) => await viewModel.Login.TakeCopiedAddressAsync();
     }
 
     /// <summary>

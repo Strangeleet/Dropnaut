@@ -271,7 +271,7 @@
   "Session.Checking": "Comprobando la sesión…",
   "Session.Importing": "Importando la sesión…",
   "Session.Offline": "No se pudo contactar con Twitch. Se reintentará en {0} s.",
-  "Session.TabOpened": "1. Inicia sesión en Twitch en la pestaña que se abrió en tu navegador.\n2. Cuando aparezca la página principal de Twitch, copia la dirección de esa pestaña (Ctrl+L y luego Ctrl+C).\n3. Vuelve a esta ventana: la app la toma sola.",
+  "Session.TabOpened": "1. Inicia sesión en Twitch en la pestaña que se abrió en tu navegador.\n2. Cuando aparezca la página principal de Twitch, copia la dirección de esa pestaña (Ctrl+L y luego Ctrl+C).\n3. Eso es todo: la app nota la copia e inicia sesión.",
   "Session.AddressUnusable": "En el portapapeles no está la dirección en la que termina el inicio de sesión. Empieza por https://www.twitch.tv/#access_token= y está en la barra de direcciones de esa pestaña: cópiala e inténtalo de nuevo.",
   "Session.BrowserOpened": "Se abrió una ventana propia del navegador, sin ninguna sesión iniciada. Inicia sesión en Twitch ahí; la ventana se cerrará sola al terminar.",
   "Session.Rejected": "Twitch no aceptó la sesión. Inténtalo de nuevo.",
@@ -288,6 +288,9 @@
   "Picker.Title": "Elegir un archivo de sesión (cookies.jar)",
   "Picker.FileType": "Sesión guardada",
 
+  "Hint.SignIn": "DROPNAUT ESTÁ ESPERANDO",
+  "Hint.SignIn.Title": "Pulsa Ctrl+L y luego Ctrl+C",
+  "Hint.SignIn.Detail": "Cuando estés en la página principal de Twitch. Dropnaut hace el resto.",
   "Toast.Claimed": "DROP RECLAMADO",
   "Toast.Claimed.Title": "Drop reclamado",
   "Toast.Test.Title": "Notificación de prueba",

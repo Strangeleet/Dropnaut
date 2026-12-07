@@ -26,6 +26,11 @@ public sealed partial class App : Application
     private NativeMenuItem? _pauseItem;
     private NativeMenuItem? _exitItem;
     private ToastWindow? _toast;
+    private ToastWindow? _signInHint;
+    private DispatcherTimer? _clipboardWatch;
+    private uint _clipboardSequence;
+    private int _clipboardRetries;
+    private DateTime _clipboardWatchEnd;
     private CloseDialog? _closeDialog;
     private WindowState _restoreState = WindowState.Normal;
     private DispatcherTimer? _trimTimer;
@@ -65,6 +70,7 @@ public sealed partial class App : Application
 
             CreateTray(_viewModel);
             _host.NotificationRequested += OnNotificationRequested;
+            _host.SessionChanged += OnSessionChanged;
             _host.LanguageChanged += OnLanguageChanged;
             _host.RestartRequested += OnRestartRequested;
             Instance?.OnActivationRequested(() => Dispatcher.UIThread.Post(ShowWindow));
@@ -469,6 +475,106 @@ public sealed partial class App : Application
         toast.Show();
     }
 
+    // ───────────────────────────── Sign-in in the person's own browser ─────────────────────────────
+
+    private static readonly TimeSpan ClipboardWatchInterval = TimeSpan.FromMilliseconds(400);
+    private static readonly TimeSpan ClipboardWatchLimit = TimeSpan.FromMinutes(15);
+    private const int ClipboardReadRetries = 3;
+
+    /// <summary>
+    /// While the app waits for the address a sign-in in the person's browser ends on, it cannot
+    /// see that browser and they are not looking at the app. So it says what to do where they are
+    /// looking, in a hint over the browser, and notices by itself when they copy the address.
+    /// </summary>
+    private void OnSessionChanged(SessionView session)
+    {
+        if (!Dispatcher.UIThread.CheckAccess())
+        {
+            Dispatcher.UIThread.Post(() => OnSessionChanged(session));
+            return;
+        }
+
+        if (session.Phase == SessionPhase.AwaitingAddress && !_exiting)
+        {
+            ShowSignInHint();
+            StartClipboardWatch();
+        }
+        else
+        {
+            _signInHint?.Close();
+            _clipboardWatch?.Stop();
+        }
+    }
+
+    private void ShowSignInHint()
+    {
+        if (_signInHint is not null)
+        {
+            return;
+        }
+
+        var hint = ToastWindow.Hint(Loc.T("Hint.SignIn"), Loc.T("Hint.SignIn.Title"), Loc.T("Hint.SignIn.Detail"));
+        hint.Clicked += ShowWindow;
+        hint.Closed += (_, _) =>
+        {
+            if (ReferenceEquals(_signInHint, hint))
+            {
+                _signInHint = null;
+            }
+        };
+        _signInHint = hint;
+        hint.Show();
+    }
+
+    private void StartClipboardWatch()
+    {
+        if (_clipboardWatch is { IsEnabled: true })
+        {
+            return;
+        }
+
+        // What is on the clipboard already was not copied for this: only what comes next counts.
+        _clipboardSequence = ClipboardSequence.Current;
+        _clipboardRetries = 0;
+        _clipboardWatchEnd = DateTime.UtcNow + ClipboardWatchLimit;
+        _clipboardWatch ??= new DispatcherTimer(ClipboardWatchInterval, DispatcherPriority.Background, OnClipboardWatchTick);
+        _clipboardWatch.Start();
+    }
+
+    private async void OnClipboardWatchTick(object? sender, EventArgs e)
+    {
+        if (_exiting || DateTime.UtcNow > _clipboardWatchEnd || _viewModel is not { } viewModel)
+        {
+            // After a long wait it is left to the person: coming back to the app, or its button.
+            _clipboardWatch?.Stop();
+            return;
+        }
+
+        var sequence = ClipboardSequence.Current;
+        if (sequence == _clipboardSequence)
+        {
+            return;
+        }
+
+        switch (await viewModel.Login.TakeCopiedAddressAsync())
+        {
+            case ClipboardLook.Taken:
+                _clipboardSequence = sequence;
+                ShowWindow();
+                break;
+
+            case ClipboardLook.Unreadable when _clipboardRetries < ClipboardReadRetries:
+                // Whoever copied may still be holding the clipboard: look again in a moment.
+                _clipboardRetries++;
+                break;
+
+            default:
+                _clipboardSequence = sequence;
+                _clipboardRetries = 0;
+                break;
+        }
+    }
+
     // ───────────────────────────── Exit, restart and errors ─────────────────────────────
 
     /// <summary>A new version has been put in place: close down and let <see cref="Program"/> start it.</summary>
@@ -507,7 +613,9 @@ public sealed partial class App : Application
         SaveWindowSize();
         _exiting = true;
         _trimTimer?.Stop();
+        _clipboardWatch?.Stop();
         _toast?.Close();
+        _signInHint?.Close();
         _closeDialog?.Close();
         _window?.Hide();
         if (_tray is not null)
