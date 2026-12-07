@@ -13,7 +13,9 @@ internal static class StartupRegistration
     private const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
 
     /// <summary>Enables or disables launch at startup. Returns false if the change could not be applied.</summary>
-    public static bool Apply(bool enabled)
+    /// <param name="enabled">Whether Windows should start the app at sign-in.</param>
+    /// <param name="hidden">Whether that start goes straight to the tray, without showing the window.</param>
+    public static bool Apply(bool enabled, bool hidden)
     {
         try
         {
@@ -31,7 +33,7 @@ internal static class StartupRegistration
                     return false;
                 }
 
-                key.SetValue(AppInfo.Name, Command(executable), RegistryValueKind.String);
+                key.SetValue(AppInfo.Name, Command(executable, hidden), RegistryValueKind.String);
             }
             else
             {
@@ -51,7 +53,7 @@ internal static class StartupRegistration
     /// moved or renamed since. Never creates the entry: without one there is nothing to repair.
     /// Returns true when the entry was changed.
     /// </summary>
-    public static bool Repair()
+    public static bool Repair(bool hidden)
     {
         try
         {
@@ -62,7 +64,7 @@ internal static class StartupRegistration
                 return false;
             }
 
-            var wanted = Command(executable);
+            var wanted = Command(executable, hidden);
             if (string.Equals(current, wanted, StringComparison.OrdinalIgnoreCase))
             {
                 return false;
@@ -77,5 +79,8 @@ internal static class StartupRegistration
         }
     }
 
-    private static string Command(string executable) => $"\"{executable}\" {StartupOptions.MinimizedFlag}";
+    // The flag is what tells a start by Windows from the user opening the app, which always
+    // shows the window.
+    private static string Command(string executable, bool hidden) =>
+        hidden ? $"\"{executable}\" {StartupOptions.MinimizedFlag}" : $"\"{executable}\"";
 }

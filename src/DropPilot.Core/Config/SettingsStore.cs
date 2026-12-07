@@ -28,6 +28,7 @@ public sealed class SettingsStore
                 {
                     settings.Priority ??= [];
                     settings.Exclude ??= [];
+                    settings.Migrate();
                     return settings;
                 }
             }

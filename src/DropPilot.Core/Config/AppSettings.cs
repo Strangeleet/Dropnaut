@@ -24,6 +24,19 @@ public enum NotificationStyle
     Windows = 1,
 }
 
+/// <summary>What the window's close button does.</summary>
+public enum CloseAction
+{
+    /// <summary>Ask each time, until the user asks for the answer to be remembered.</summary>
+    Ask = 0,
+
+    /// <summary>Hide the window and keep running in the system tray.</summary>
+    Tray = 1,
+
+    /// <summary>Exit the app.</summary>
+    Exit = 2,
+}
+
 /// <summary>User preferences. Stored as JSON in the data folder.</summary>
 public sealed class AppSettings
 {
@@ -43,11 +56,16 @@ public sealed class AppSettings
     /// <summary>Confirm with Twitch that the channel really offers the campaign before watching it.</summary>
     public bool VerifyChannelDrops { get; set; } = true;
 
-    public bool StartMinimized { get; set; }
-
     public bool MinimizeToTray { get; set; } = true;
 
-    public bool CloseToTray { get; set; } = true;
+    /// <summary>What the close button does. A new installation asks.</summary>
+    public CloseAction CloseAction { get; set; } = CloseAction.Ask;
+
+    /// <summary>
+    /// Read only from files of earlier versions, where closing the window was a switch that was
+    /// on unless the user turned it off. See <see cref="Migrate"/>.
+    /// </summary>
+    public bool? CloseToTray { get; set; }
 
     public bool Notifications { get; set; } = true;
 
@@ -71,6 +89,12 @@ public sealed class AppSettings
     /// <summary>Mirrors the "start with Windows" option. Off by default.</summary>
     public bool StartWithWindows { get; set; }
 
+    /// <summary>
+    /// When Windows starts the app at sign-in, it starts hidden in the tray. Opening the app by
+    /// hand always shows the window, whatever this says.
+    /// </summary>
+    public bool StartHiddenWithWindows { get; set; } = true;
+
     /// <summary>Folder the session was imported from; used to re-import if the token expires.</summary>
     public string? ImportSource { get; set; }
 
@@ -87,6 +111,21 @@ public sealed class AppSettings
 
     public double? WindowHeight { get; set; }
 
+    /// <summary>
+    /// Carries over what a file written by an earlier version says. Only a deliberate choice is
+    /// kept: the old switch was on by default, so "on" says nothing and the user is asked, while
+    /// "off" was the user saying that closing the window should exit.
+    /// </summary>
+    public void Migrate()
+    {
+        if (CloseToTray is false && CloseAction == CloseAction.Ask)
+        {
+            CloseAction = CloseAction.Exit;
+        }
+
+        CloseToTray = null;
+    }
+
     public AppSettings Clone() => new()
     {
         Priority = [.. Priority],
@@ -94,8 +133,8 @@ public sealed class AppSettings
         PriorityMode = PriorityMode,
         IncludeBadgesAndEmotes = IncludeBadgesAndEmotes,
         VerifyChannelDrops = VerifyChannelDrops,
-        StartMinimized = StartMinimized,
         MinimizeToTray = MinimizeToTray,
+        CloseAction = CloseAction,
         CloseToTray = CloseToTray,
         Notifications = Notifications,
         NotificationStyle = NotificationStyle,
@@ -104,6 +143,7 @@ public sealed class AppSettings
         AutoInstallUpdates = AutoInstallUpdates,
         LastAutoUpdate = LastAutoUpdate,
         StartWithWindows = StartWithWindows,
+        StartHiddenWithWindows = StartHiddenWithWindows,
         ImportSource = ImportSource,
         PreferencesImported = PreferencesImported,
         AutoImportSession = AutoImportSession,

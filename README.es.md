@@ -62,9 +62,15 @@ quieras y ejecuta `DropPilot.exe`. Necesita Windows 10 u 11 de 64 bits y nada m�
 | **Actividad**  | Un registro legible de lo que va pasando. Se puede copiar y abrir la carpeta de registros.        |
 | **Ajustes**    | Opciones de drops, ventana y bandeja, notificaciones, idioma, actualizaciones, cuenta y datos.    |
 
-Cerrar o minimizar la ventana deja la app en la bandeja (se puede cambiar en *Ajustes*). Para
-salir, usa *Salir* en el menú del icono de la bandeja. Solo se ejecuta una instancia a la vez: al
-abrirla de nuevo se muestra la que ya está en marcha.
+**Al cerrar la ventana.** El botón de cerrar significa «ocultar» para unos y «salir» para otros,
+así que la primera vez que cierras la ventana la app pregunta: seguir en la bandeja o salir. Marca
+*Recordar mi elección* y deja de preguntar; en *Ajustes* está la misma elección (preguntar siempre,
+seguir en la bandeja, salir de la aplicación), así que siempre se puede cambiar. Minimizar también
+oculta la ventana en la bandeja, salvo que lo apagues. Desde la bandeja, *Salir* en el menú del
+icono cierra la app.
+
+**Al abrir la app** siempre se muestra su ventana. Solo se ejecuta una instancia a la vez: al
+abrirla de nuevo se muestra la que ya está en marcha, también si estaba oculta en la bandeja.
 
 **Las notificaciones** al reclamar un drop tienen dos estilos, que se eligen en *Ajustes*: la
 tarjeta propia de la app en la esquina de la pantalla, o una notificación estándar de Windows que
@@ -74,7 +80,8 @@ además queda en el centro de notificaciones. *Enviar una prueba* muestra cómo 
 de opciones que tú activas: la clave `Run` de tu usuario para *Iniciar con Windows* y el nombre de
 la app para las notificaciones de estilo Windows. Ambas se quitan al apagar la opción. Si mueves la
 carpeta de la app con *Iniciar con Windows* activado, la entrada se apunta al nuevo lugar la
-próxima vez que la app arranca.
+próxima vez que la app arranca. Cuando es Windows quien inicia la app, va directo a la bandeja sin
+mostrar la ventana; *Iniciar oculta en la bandeja* lo apaga.
 
 ### Historial
 
@@ -123,7 +130,7 @@ solo lleva el nombre y la versión de la app.
 
 | Opción                     | Efecto                                                                      |
 | -------------------------- | --------------------------------------------------------------------------- |
-| `--minimized`              | Arranca oculta en la bandeja.                                               |
+| `--minimized`              | Arranca oculta en la bandeja. Es lo que usa la entrada de *Iniciar con Windows*. |
 | `--data-dir <carpeta>`     | Usa otra carpeta de datos (permite instalaciones separadas).                |
 | `--import-from <carpeta>`  | Carpeta donde buscar el `cookies.jar` y el `settings.json` que importar.    |
 

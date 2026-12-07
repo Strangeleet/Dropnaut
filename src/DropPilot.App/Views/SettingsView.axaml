@@ -60,26 +60,24 @@
           <TextBlock Classes="h2" Text="{l:T Settings.Window.Title}" />
           <Grid Classes="setting" ColumnDefinitions="*,Auto">
             <StackPanel>
+              <TextBlock Text="{l:T Settings.CloseAction}" TextWrapping="Wrap" />
+              <TextBlock Classes="muted" TextWrapping="Wrap" Text="{l:T Settings.CloseAction.Detail}" />
+            </StackPanel>
+            <ComboBox ItemsSource="{Binding CloseActions}" SelectedItem="{Binding SelectedCloseAction}">
+              <ComboBox.ItemTemplate>
+                <DataTemplate DataType="vm:CloseActionOption">
+                  <TextBlock Text="{Binding Label}" />
+                </DataTemplate>
+              </ComboBox.ItemTemplate>
+            </ComboBox>
+          </Grid>
+          <Border Classes="divider" />
+          <Grid Classes="setting" ColumnDefinitions="*,Auto">
+            <StackPanel>
               <TextBlock Text="{l:T Settings.MinimizeToTray}" TextWrapping="Wrap" />
               <TextBlock Classes="muted" TextWrapping="Wrap" Text="{l:T Settings.MinimizeToTray.Detail}" />
             </StackPanel>
             <ToggleSwitch IsChecked="{Binding MinimizeToTray}" />
-          </Grid>
-          <Border Classes="divider" />
-          <Grid Classes="setting" ColumnDefinitions="*,Auto">
-            <StackPanel>
-              <TextBlock Text="{l:T Settings.CloseToTray}" TextWrapping="Wrap" />
-              <TextBlock Classes="muted" TextWrapping="Wrap" Text="{l:T Settings.CloseToTray.Detail}" />
-            </StackPanel>
-            <ToggleSwitch IsChecked="{Binding CloseToTray}" />
-          </Grid>
-          <Border Classes="divider" />
-          <Grid Classes="setting" ColumnDefinitions="*,Auto">
-            <StackPanel>
-              <TextBlock Text="{l:T Settings.StartMinimized}" TextWrapping="Wrap" />
-              <TextBlock Classes="muted" TextWrapping="Wrap" Text="{l:T Settings.StartMinimized.Detail}" />
-            </StackPanel>
-            <ToggleSwitch IsChecked="{Binding StartMinimized}" />
           </Grid>
           <Border Classes="divider" />
           <Grid Classes="setting" ColumnDefinitions="*,Auto">
@@ -91,6 +89,14 @@
                          IsVisible="{Binding StartWithWindowsNote, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
             </StackPanel>
             <ToggleSwitch IsChecked="{Binding StartWithWindows}" />
+          </Grid>
+          <Border Classes="divider" IsVisible="{Binding StartWithWindows}" />
+          <Grid Classes="setting" ColumnDefinitions="*,Auto" IsVisible="{Binding StartWithWindows}">
+            <StackPanel>
+              <TextBlock Text="{l:T Settings.StartHidden}" TextWrapping="Wrap" />
+              <TextBlock Classes="muted" TextWrapping="Wrap" Text="{l:T Settings.StartHidden.Detail}" />
+            </StackPanel>
+            <ToggleSwitch IsChecked="{Binding StartHiddenWithWindows}" />
           </Grid>
         </StackPanel>
       </Border>

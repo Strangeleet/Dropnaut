@@ -26,6 +26,7 @@ public sealed partial class App : Application
     private NativeMenuItem? _pauseItem;
     private NativeMenuItem? _exitItem;
     private ToastWindow? _toast;
+    private CloseDialog? _closeDialog;
     private WindowState _restoreState = WindowState.Normal;
     private DispatcherTimer? _trimTimer;
     private bool _exiting;
@@ -69,7 +70,10 @@ public sealed partial class App : Application
             Instance?.OnActivationRequested(() => Dispatcher.UIThread.Post(ShowWindow));
 
             _host.Start();
-            if (!Options.Minimized && !_host.Settings.StartMinimized)
+
+            // Opened by the user, the app always shows its window. Only a start that asks for it
+            // (Windows at sign-in, an update that restarts a hidden app) goes straight to the tray.
+            if (!Options.Minimized)
             {
                 desktop.MainWindow = _window;
                 _viewModel.IsWindowVisible = true;
@@ -246,13 +250,78 @@ public sealed partial class App : Application
         }
 
         e.Cancel = true;
-        if (_host?.Settings.CloseToTray == true)
+        switch (_host?.Settings.CloseAction)
         {
-            HideWindow();
+            case CloseAction.Tray:
+                HideWindow();
+                break;
+            case CloseAction.Exit:
+                _ = ExitAsync();
+                break;
+            default:
+                _ = AskHowToCloseAsync();
+                break;
+        }
+    }
+
+    /// <summary>
+    /// The close button means "hide" to some people and "exit" to others, and getting it wrong
+    /// either leaves an app running that was meant to stop or stops one that was meant to keep
+    /// earning drops. So, until the user settles it, the app asks. The answer can be remembered,
+    /// and changed later in Settings.
+    /// </summary>
+    private async Task AskHowToCloseAsync()
+    {
+        if (_window is not { IsVisible: true } window || _host is not { } host)
+        {
+            return;
+        }
+
+        if (_closeDialog is { } open)
+        {
+            open.Activate();
+            return;
+        }
+
+        // Closed from the taskbar while minimized: the question needs its window on screen.
+        if (window.WindowState == WindowState.Minimized)
+        {
+            window.WindowState = _restoreState;
+        }
+
+        var dialog = new CloseDialog();
+        _closeDialog = dialog;
+        try
+        {
+            await dialog.ShowDialog(window);
+        }
+        finally
+        {
+            _closeDialog = null;
+        }
+
+        if (_exiting || dialog.Choice is not { } choice)
+        {
+            return;
+        }
+
+        if (dialog.Remember)
+        {
+            host.Settings.CloseAction = choice;
+            host.SaveSettings();
+            _viewModel?.Settings.ReloadCloseAction();
+            host.Log.Info(choice == CloseAction.Tray
+                ? "Closing the window now keeps the app in the tray (it can be changed in Settings)."
+                : "Closing the window now exits the app (it can be changed in Settings).");
+        }
+
+        if (choice == CloseAction.Exit)
+        {
+            await ExitAsync();
         }
         else
         {
-            _ = ExitAsync();
+            HideWindow();
         }
     }
 
@@ -439,6 +508,7 @@ public sealed partial class App : Application
         _exiting = true;
         _trimTimer?.Stop();
         _toast?.Close();
+        _closeDialog?.Close();
         _window?.Hide();
         if (_tray is not null)
         {

@@ -62,9 +62,14 @@ run `DropPilot.exe`. It needs 64-bit Windows 10 or 11 and nothing else.
 | **Activity**  | A readable log of what is going on. It can be copied, and the log folder opened.                  |
 | **Settings**  | Drop options, window and tray behavior, notifications, language, updates, account and data.       |
 
-Closing or minimizing the window leaves the app in the tray (this can be changed in *Settings*). To
-quit, use *Exit* in the tray icon's menu. Only one instance runs at a time: opening it again shows
-the one already running.
+**Closing the window.** A close button means "hide" to some people and "exit" to others, so the
+first time you close the window the app asks: keep running in the tray, or exit. Tick *Remember my
+choice* and it stops asking; *Settings* has the same choice (ask every time, keep running in the
+tray, exit the app), so it can always be changed. Minimizing also hides the window in the tray,
+unless you turn that off. From the tray, *Exit* in the icon's menu quits.
+
+**Opening the app** always shows its window. Only one instance runs at a time: opening it again
+shows the one already running, also when it is hidden in the tray.
 
 **Notifications** when a drop is claimed come in two styles, chosen in *Settings*: the app's own
 card in the corner of the screen, or a standard Windows notification that also stays in the
@@ -74,7 +79,8 @@ notification center. *Send a test* shows what the chosen one looks like.
 of options you turn on: the `Run` key of your user for *Start with Windows*, and the app's name for
 Windows-style notifications. Both are removed when you turn the option off. If the app's folder is
 moved while *Start with Windows* is on, the entry is pointed at the new place the next time the app
-starts.
+starts. When it is Windows that starts the app, it goes straight to the tray without showing the
+window; *Start hidden in the tray* turns that off.
 
 ### History
 
@@ -121,7 +127,7 @@ and version.
 
 | Option                    | Effect                                                                     |
 | ------------------------- | -------------------------------------------------------------------------- |
-| `--minimized`             | Starts hidden in the tray.                                                 |
+| `--minimized`             | Starts hidden in the tray. It is what the *Start with Windows* entry uses. |
 | `--data-dir <folder>`     | Uses another data folder (allows separate installs).                       |
 | `--import-from <folder>`  | Folder to look in for the `cookies.jar` and `settings.json` to import.     |
 

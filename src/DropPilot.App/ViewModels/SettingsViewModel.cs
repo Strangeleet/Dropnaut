@@ -13,6 +13,11 @@ public sealed record NotificationStyleOption(NotificationStyle Style, string Lab
     public override string ToString() => Label;
 }
 
+public sealed record CloseActionOption(CloseAction Action, string Label)
+{
+    public override string ToString() => Label;
+}
+
 /// <summary>Application settings. Every change is saved right away.</summary>
 public sealed partial class SettingsViewModel : ObservableObject, IDisposable
 {
@@ -26,11 +31,17 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
         var settings = host.Settings;
         IncludeBadgesAndEmotes = settings.IncludeBadgesAndEmotes;
         VerifyChannelDrops = settings.VerifyChannelDrops;
-        StartMinimized = settings.StartMinimized;
         MinimizeToTray = settings.MinimizeToTray;
-        CloseToTray = settings.CloseToTray;
         Notifications = settings.Notifications;
         StartWithWindows = settings.StartWithWindows;
+        StartHiddenWithWindows = settings.StartHiddenWithWindows;
+        CloseActions =
+        [
+            new CloseActionOption(CloseAction.Ask, Loc.T("Settings.CloseAction.Ask")),
+            new CloseActionOption(CloseAction.Tray, Loc.T("Settings.CloseAction.Tray")),
+            new CloseActionOption(CloseAction.Exit, Loc.T("Settings.CloseAction.Exit")),
+        ];
+        SelectedCloseAction = CloseActions.First(option => option.Action == settings.CloseAction);
         DataFolder = host.Paths.DataDirectory;
 
         Languages = Loc.Languages;
@@ -65,6 +76,8 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
 
     public IReadOnlyList<NotificationStyleOption> NotificationStyles { get; }
 
+    public IReadOnlyList<CloseActionOption> CloseActions { get; }
+
     [ObservableProperty]
     public partial bool IncludeBadgesAndEmotes { get; set; }
 
@@ -72,13 +85,13 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
     public partial bool VerifyChannelDrops { get; set; }
 
     [ObservableProperty]
-    public partial bool StartMinimized { get; set; }
-
-    [ObservableProperty]
     public partial bool MinimizeToTray { get; set; }
 
     [ObservableProperty]
-    public partial bool CloseToTray { get; set; }
+    public partial CloseActionOption SelectedCloseAction { get; set; }
+
+    [ObservableProperty]
+    public partial bool StartHiddenWithWindows { get; set; }
 
     [ObservableProperty]
     public partial bool Notifications { get; set; }
@@ -111,11 +124,27 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
 
     partial void OnVerifyChannelDropsChanged(bool value) => StoreAndApply(settings => settings.VerifyChannelDrops = value);
 
-    partial void OnStartMinimizedChanged(bool value) => Store(settings => settings.StartMinimized = value);
-
     partial void OnMinimizeToTrayChanged(bool value) => Store(settings => settings.MinimizeToTray = value);
 
-    partial void OnCloseToTrayChanged(bool value) => Store(settings => settings.CloseToTray = value);
+    partial void OnSelectedCloseActionChanged(CloseActionOption value)
+    {
+        if (value is not null)
+        {
+            Store(settings => settings.CloseAction = value.Action);
+        }
+    }
+
+    /// <summary>
+    /// Shows the choice again after it changed somewhere else: the question asked when the window
+    /// is closed can store the answer.
+    /// </summary>
+    public void ReloadCloseAction()
+    {
+        var wasLoading = _loading;
+        _loading = true;
+        SelectedCloseAction = CloseActions.First(option => option.Action == _host.Settings.CloseAction);
+        _loading = wasLoading;
+    }
 
     partial void OnNotificationsChanged(bool value) => Store(settings => settings.Notifications = value);
 
@@ -170,9 +199,9 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
         }
 
         // The Windows sign-in entry is only written here, and only because the user asked for it.
-        if (StartupRegistration.Apply(value))
+        if (StartupRegistration.Apply(value, StartHiddenWithWindows))
         {
-            StartWithWindowsNote = value ? Loc.T("Settings.StartWithWindows.On") : string.Empty;
+            StartWithWindowsNote = StartNote(value, StartHiddenWithWindows);
             Store(settings => settings.StartWithWindows = value);
         }
         else
@@ -183,6 +212,33 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
             _loading = false;
         }
     }
+
+    partial void OnStartHiddenWithWindowsChanged(bool value)
+    {
+        if (_loading)
+        {
+            return;
+        }
+
+        // The entry carries how to start, so it is written again: only while the user has
+        // "start with Windows" on, and only because they changed this option.
+        if (!StartWithWindows || StartupRegistration.Apply(enabled: true, hidden: value))
+        {
+            StartWithWindowsNote = StartNote(StartWithWindows, value);
+            Store(settings => settings.StartHiddenWithWindows = value);
+        }
+        else
+        {
+            StartWithWindowsNote = Loc.T("Settings.StartWithWindows.Failed");
+            _loading = true;
+            StartHiddenWithWindows = !value;
+            _loading = false;
+        }
+    }
+
+    private static string StartNote(bool enabled, bool hidden) => !enabled
+        ? string.Empty
+        : Loc.T(hidden ? "Settings.StartWithWindows.On" : "Settings.StartWithWindows.OnShown");
 
     private void Store(Action<AppSettings> change)
     {

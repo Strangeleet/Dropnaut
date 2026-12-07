@@ -221,7 +221,7 @@ public sealed class AppHost
     private void RepairStartupEntry()
     {
 #if !DEBUG
-        if (Settings.StartWithWindows && string.IsNullOrWhiteSpace(_options.DataDirectory) && StartupRegistration.Repair())
+        if (Settings.StartWithWindows && string.IsNullOrWhiteSpace(_options.DataDirectory) && StartupRegistration.Repair(Settings.StartHiddenWithWindows))
         {
             Log.Info("The Windows start-up entry now points to this copy of the app.");
         }

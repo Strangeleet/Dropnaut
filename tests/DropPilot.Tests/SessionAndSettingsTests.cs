@@ -107,9 +107,10 @@ public sealed class SessionAndSettingsTests : IDisposable
         Assert.Equal(PriorityMode.PriorityOnly, settings.PriorityMode);
         Assert.False(settings.VerifyChannelDrops);
         Assert.False(settings.Notifications);
-        // Startup behavior (minimized or with Windows) is never changed by an import.
-        Assert.False(settings.StartMinimized);
+        // How the app starts and what its window does are never changed by an import.
         Assert.False(settings.StartWithWindows);
+        Assert.True(settings.StartHiddenWithWindows);
+        Assert.Equal(CloseAction.Ask, settings.CloseAction);
     }
 
     [Fact]
@@ -200,18 +201,56 @@ public sealed class SessionAndSettingsTests : IDisposable
         fresh.Priority = ["Fortnite", "Palworld"];
         fresh.Exclude = ["X"];
         fresh.PriorityMode = PriorityMode.LowAvailabilityFirst;
-        fresh.CloseToTray = false;
+        fresh.CloseAction = CloseAction.Exit;
         store.Save(fresh);
 
         var loaded = store.Load();
         Assert.Equal(["Fortnite", "Palworld"], loaded.Priority);
         Assert.Equal(PriorityMode.LowAvailabilityFirst, loaded.PriorityMode);
-        Assert.False(loaded.CloseToTray);
+        Assert.Equal(CloseAction.Exit, loaded.CloseAction);
         Assert.Contains("\"priorityMode\": \"LowAvailabilityFirst\"", File.ReadAllText(path));
+        Assert.Contains("\"closeAction\": \"Exit\"", File.ReadAllText(path));
 
         File.WriteAllText(path, "{ esto no es json");
         var recovered = store.Load();
         Assert.Empty(recovered.Priority);
+    }
+
+    [Fact]
+    public void A_new_installation_asks_what_the_close_button_does_and_starts_hidden_only_with_Windows()
+    {
+        var fresh = new SettingsStore(Path.Combine(_directory, "settings.json")).Load();
+        Assert.Equal(CloseAction.Ask, fresh.CloseAction);
+        Assert.True(fresh.MinimizeToTray);
+        Assert.False(fresh.StartWithWindows);
+        Assert.True(fresh.StartHiddenWithWindows);
+    }
+
+    [Theory]
+    [InlineData("\"closeToTray\": true", CloseAction.Ask)]
+    [InlineData("\"closeToTray\": false", CloseAction.Exit)]
+    [InlineData("\"closeToTray\": false, \"closeAction\": \"Tray\"", CloseAction.Tray)]
+    [InlineData("\"closeToTray\": true, \"closeAction\": \"Exit\"", CloseAction.Exit)]
+    [InlineData("\"closeAction\": \"Tray\"", CloseAction.Tray)]
+    public void Settings_of_an_earlier_version_keep_only_a_deliberate_choice(string json, CloseAction expected)
+    {
+        var path = Path.Combine(_directory, "settings.json");
+
+        // "startMinimized" used to hide the window on every start; it is no longer an option.
+        File.WriteAllText(path, "{ \"startMinimized\": true, \"startWithWindows\": true, " + json + " }");
+        var store = new SettingsStore(path);
+        var loaded = store.Load();
+        Assert.Equal(expected, loaded.CloseAction);
+        Assert.Null(loaded.CloseToTray);
+        Assert.True(loaded.StartWithWindows);
+        Assert.True(loaded.StartHiddenWithWindows);
+
+        // Once saved, the old names are gone and the choice stays as it was read.
+        store.Save(loaded);
+        var text = File.ReadAllText(path);
+        Assert.DoesNotContain("closeToTray", text);
+        Assert.DoesNotContain("startMinimized", text);
+        Assert.Equal(expected, store.Load().CloseAction);
     }
 
     [Fact]
