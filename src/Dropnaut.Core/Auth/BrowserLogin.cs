@@ -20,10 +20,13 @@ public enum BrowserLoginStatus
 public sealed record BrowserLoginResult(BrowserLoginStatus Status, string? AccessToken = null, string? Detail = null);
 
 /// <summary>
-/// Sign-in in a browser window of its own, for when signing in with a code is not an option.
-/// Twitch gives this client no sign-in codes (it answers "invalid client"), so the OAuth implicit
-/// flow is used in a real browser: the user signs in on the official Twitch page and, once done,
-/// Twitch redirects to an address that carries the token in the fragment (<c>#access_token=…</c>).
+/// The app's own sign-in, in a browser window of its own. Twitch shows the drop campaigns only
+/// to a few of its own clients, and to the one the app passes for it gives no sign-in codes (it
+/// answers "invalid client"; the clients that do get codes are not shown the campaigns, or have
+/// every request refused). So the OAuth implicit flow is used in a real browser: the user signs
+/// in on the official Twitch page and, once done, Twitch redirects to an address that carries
+/// the token in the fragment (<c>#access_token=…</c>). That address is why the window has to be
+/// one the app can watch, and cannot be a tab of the user's own browser.
 ///
 /// The app never sees the username or password. It opens an Edge/Chrome window with a temporary,
 /// isolated profile and only observes the tab addresses (through the browser's own local

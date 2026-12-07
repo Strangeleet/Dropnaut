@@ -9,8 +9,6 @@ namespace Dropnaut.App.ViewModels;
 public sealed partial class LoginViewModel : ObservableObject, IDisposable
 {
     private readonly AppHost _host;
-    private string? _codePage;
-    private int _copies;
 
     public LoginViewModel(AppHost host)
     {
@@ -21,9 +19,6 @@ public sealed partial class LoginViewModel : ObservableObject, IDisposable
 
     /// <summary>Opens the file picker to choose a session to import; assigned by the window.</summary>
     public Func<Task<string?>>? PickSessionFile { get; set; }
-
-    /// <summary>Puts a text on the clipboard and tells whether it got there; assigned by the window.</summary>
-    public Func<string, Task<bool>>? CopyText { get; set; }
 
     [ObservableProperty]
     public partial bool IsVisible { get; set; }
@@ -46,17 +41,6 @@ public sealed partial class LoginViewModel : ObservableObject, IDisposable
     [ObservableProperty]
     public partial bool CanRetry { get; set; }
 
-    /// <summary>While signing in with a code: the code to look for on the Twitch page.</summary>
-    [ObservableProperty]
-    public partial string Code { get; set; } = string.Empty;
-
-    [ObservableProperty]
-    public partial bool HasCode { get; set; }
-
-    /// <summary>The code has just been copied: the button says so for a moment.</summary>
-    [ObservableProperty]
-    public partial bool CodeCopied { get; set; }
-
     private void Apply(SessionView session)
     {
         IsVisible = session.Phase != SessionPhase.SignedIn;
@@ -64,10 +48,6 @@ public sealed partial class LoginViewModel : ObservableObject, IDisposable
         CanSignIn = session.Phase == SessionPhase.NeedsLogin;
         CanCancel = session.Phase == SessionPhase.SigningIn;
         CanRetry = session.Phase == SessionPhase.Offline;
-        _codePage = session.CodePage;
-        Code = session.Code ?? string.Empty;
-        HasCode = session is { Phase: SessionPhase.SigningIn, Code.Length: > 0 };
-        CodeCopied = false;
         Title = session.Phase switch
         {
             SessionPhase.Starting => Loc.T("Login.Connecting.Title"),
@@ -84,36 +64,7 @@ public sealed partial class LoginViewModel : ObservableObject, IDisposable
     }
 
     [RelayCommand]
-    private Task SignInAsync() => _host.LoginWithCodeAsync();
-
-    [RelayCommand]
-    private Task SignInWithWindowAsync() => _host.LoginWithBrowserAsync();
-
-    [RelayCommand]
-    private async Task CopyCodeAsync()
-    {
-        if (CopyText is null || Code.Length == 0)
-        {
-            return;
-        }
-
-        // Says "copied" only when it is true: the code can still be read and selected by hand.
-        if (!await CopyText(Code))
-        {
-            return;
-        }
-
-        var copy = ++_copies;
-        CodeCopied = true;
-        await Task.Delay(TimeSpan.FromSeconds(2));
-        if (copy == _copies)
-        {
-            CodeCopied = false;
-        }
-    }
-
-    [RelayCommand]
-    private void OpenCodePage() => _host.OpenUrl(_codePage);
+    private Task SignInAsync() => _host.LoginWithBrowserAsync();
 
     [RelayCommand]
     private void Cancel() => _host.CancelLogin();

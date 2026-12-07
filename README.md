@@ -73,9 +73,8 @@ claims each drop as soon as it is complete.
 
 **Your account, kept safe**
 
-- **Sign in like in any other app:** a Twitch page opens as one more tab of your own browser with
-  a code already in its address; you approve it and that is all. A separate browser window, a
-  session file or a session it finds work too.
+- **Three ways to sign in:** with your browser, by importing a session file, or by reusing a
+  session it finds.
 - The session is **encrypted with DPAPI** for your Windows user, sent **only to Twitch** and
   **never written to a log**.
 - The registry is written only for options you turn on, and cleaned when you turn them off.
@@ -238,18 +237,17 @@ and version.
 
 ## Twitch session
 
-Dropnaut needs a Twitch session. There are four ways to give it one:
+Dropnaut needs a Twitch session. There are three ways to give it one:
 
-- **Sign in with Twitch (the usual way).** The app asks Twitch for a sign-in code and opens
-  Twitch's own page as one more tab of your browser, with the code already in the address. You are
-  normally signed in there already, so all that is left is to check that the page shows the same
-  code as the app and approve it; the app notices by itself and carries on. Nothing is typed into
-  the app, your password never leaves your browser, and a code that nobody approves stops working
-  after half an hour.
-- **A separate browser window.** For when the code is not an option. Opens a window of Edge,
-  Chrome or another Chromium-based browser with a temporary profile of its own; you sign in to
-  Twitch from scratch and the window closes by itself. The temporary profile is deleted
-  afterwards.
+- **Sign in with the browser.** Opens a window of Edge, Chrome or another Chromium-based browser
+  with a temporary profile of its own, signed out of everything; you sign in to Twitch there and
+  the window closes by itself. The temporary profile is deleted afterwards.
+
+  It is a window of its own, and not one more tab of your browser, because of how Twitch works:
+  it shows the drop campaigns only to its own apps, so Dropnaut has to sign in the way one of
+  them does, and that sign-in ends on an address the app can only read in a window it opened
+  itself. Twitch's sign-in codes (its "activate your device" page) are no way around it: Twitch
+  gives them only to identities that are not shown the campaigns.
 - **Import from a file.** On the sign-in screen or in *Settings → Twitch account*, with
   *Import session…*: a `cookies.jar` file (a JSON list of cookies with `auth-token` and `unique_id`
   for `twitch.tv`).
@@ -260,8 +258,8 @@ Dropnaut needs a Twitch session. There are four ways to give it one:
 
 The token is a secret and is treated as one:
 
-- It is stored **encrypted with DPAPI** (Windows user scope) in `session.bin`, together with the
-  key Twitch gives to renew it. Only your user, on this computer, can decrypt it.
+- It is stored **encrypted with DPAPI** (Windows user scope) in `session.bin`. Only your user, on
+  this computer, can decrypt it.
 - It is only sent to `gql.twitch.tv` and `id.twitch.tv`, always over HTTPS, and to Twitch's
   websocket. Images and update checks use separate connections that never carry it.
 - It is never written to the logs: every text headed for a log first goes through a filter that
@@ -321,7 +319,7 @@ Warnings are treated as errors, so the build has to end with 0 errors and 0 warn
 3. Create the release with that zip attached, tagged `v<version>`:
 
    ```powershell
-   gh release create v0.4.4 artifacts\release\Dropnaut-0.4.4-win-x64.zip --title "v0.4.4" --generate-notes
+   gh release create v0.4.5 artifacts\release\Dropnaut-0.4.5-win-x64.zip --title "v0.4.5" --generate-notes
    ```
 
 Installed copies find it on their next check. The updater takes the latest release that is not a
@@ -355,7 +353,7 @@ Dropnaut.slnx
 Directory.Build.props         App name, version, repository and common build settings
 src/
   Dropnaut.Core/              Logic with no interface
-    Auth/                     Encrypted session, import and sign-in
+    Auth/                     Encrypted session, import and browser sign-in
     Config/                   Settings and paths
     Infra/                    Activity log, backoff, rate limiting
     Model/                    Campaigns, drops, games and channels
@@ -406,10 +404,8 @@ The screenshots are taken in the demo, so that they never show anybody's account
 - **The progress does not move and another app or tab is watching Twitch with the same account.**
   Twitch credits one stream at a time per account, so the minutes get split. Leave only one.
 - **"Offline".** The app retries by itself with growing waits; *Retry now* does it at once.
-- **It suddenly asks you to sign in.** Twitch invalidated the session. Sign in again or import a
-  new session.
-- **The Twitch page asks for a code.** It is the one the app shows, with a button to copy it.
-  *Open the page again* brings the page back if the tab was closed.
+- **It suddenly asks you to sign in.** Twitch invalidated the token. Sign in with the browser or
+  import a new session.
 - **A campaign is not being earned.** Look at its card in *Campaigns*: its account may not be
   linked, it may be excluded, or it may be off your list while the mode is *Only my list*.
 - **"You have the latest version" but a newer release exists.** The updater can only see releases
