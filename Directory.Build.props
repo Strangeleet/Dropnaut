@@ -1,0 +1,35 @@
+<Project>
+  <!--
+    App identity. To rename the app, just change AppName here: this value drives the exe name,
+    the window titles, the data folder under %LOCALAPPDATA%, the single-instance mutex name and
+    the launch-at-startup entry.
+  -->
+  <PropertyGroup>
+    <AppName>DropPilot</AppName>
+    <AppVersion>0.2.0</AppVersion>
+    <!-- GitHub repository ("owner/name") whose releases the app updates itself from. Empty turns updates off. -->
+    <AppRepository>Strangeleet/DropPilot</AppRepository>
+    <!-- Page opened by the "Support" button. Empty hides the button. -->
+    <AppSupportUrl>https://ko-fi.com/strangeleet</AppSupportUrl>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <AnalysisLevel>latest</AnalysisLevel>
+    <InvariantGlobalization>false</InvariantGlobalization>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <Version>$(AppVersion)</Version>
+    <Product>$(AppName)</Product>
+    <Company>$(AppName)</Company>
+    <Copyright></Copyright>
+    <IsAotCompatible>true</IsAotCompatible>
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+    <!-- All build output (bin, obj, publish) goes under artifacts\. -->
+    <UseArtifactsOutput>true</UseArtifactsOutput>
+    <ArtifactsPath>$(MSBuildThisFileDirectory)artifacts</ArtifactsPath>
+  </PropertyGroup>
+</Project>

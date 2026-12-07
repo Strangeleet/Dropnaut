@@ -1,0 +1,181 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:DropPilot.App.ViewModels"
+             xmlns:c="using:DropPilot.App.Controls"
+             xmlns:l="using:DropPilot.App.Localization"
+             x:Class="DropPilot.App.Views.CampaignsView"
+             x:DataType="vm:CampaignsViewModel">
+  <Grid RowDefinitions="Auto,*">
+
+    <!-- Filters and search -->
+    <Grid Grid.Row="0" ColumnDefinitions="*,Auto,Auto" Margin="28,6,28,14">
+      <ListBox Grid.Column="0" Classes="pills" ItemsSource="{Binding Filters}"
+               SelectedItem="{Binding SelectedFilter}" VerticalAlignment="Center">
+        <ListBox.ItemsPanel>
+          <ItemsPanelTemplate>
+            <StackPanel Orientation="Horizontal" />
+          </ItemsPanelTemplate>
+        </ListBox.ItemsPanel>
+        <ListBox.ItemTemplate>
+          <DataTemplate DataType="vm:FilterOption">
+            <StackPanel Orientation="Horizontal" Spacing="7">
+              <TextBlock Text="{Binding Label}" FontWeight="Medium" />
+              <TextBlock Text="{Binding Count}" Opacity="0.65" />
+            </StackPanel>
+          </DataTemplate>
+        </ListBox.ItemTemplate>
+      </ListBox>
+
+      <Button Grid.Column="1" Classes="btn ghost icon" Command="{Binding ReloadCommand}" Margin="0,0,8,0"
+              ToolTip.Tip="{Binding UpdatedText}">
+        <c:LineIcon Data="{StaticResource IconRefresh}" Width="15" Height="15" />
+      </Button>
+
+      <TextBox Grid.Column="2" Width="220" Text="{Binding SearchText}"
+               PlaceholderText="{l:T Campaigns.Search}" VerticalAlignment="Center">
+        <TextBox.InnerLeftContent>
+          <c:LineIcon Data="{StaticResource IconSearch}" Width="15" Height="15" Margin="12,0,-4,0"
+                      Foreground="{StaticResource MutedBrush}" />
+        </TextBox.InnerLeftContent>
+      </TextBox>
+    </Grid>
+
+    <!-- Empty states -->
+    <StackPanel Grid.Row="1" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="12"
+                IsVisible="{Binding IsLoading}" Margin="0,0,0,60">
+      <ProgressBar IsIndeterminate="True" Width="200" Height="3" MinWidth="0" />
+      <TextBlock Classes="secondary" Text="{l:T Campaigns.Loading}" HorizontalAlignment="Center" />
+    </StackPanel>
+    <StackPanel Grid.Row="1" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="10"
+                IsVisible="{Binding IsEmpty}" Margin="40,0,40,60" MaxWidth="460">
+      <c:LineIcon Data="{StaticResource IconGrid}" Width="34" Height="34" Foreground="{StaticResource MutedBrush}" />
+      <TextBlock Classes="secondary" Text="{Binding EmptyText}" TextAlignment="Center" TextWrapping="Wrap" />
+    </StackPanel>
+
+    <!-- Virtualized list -->
+    <ScrollViewer Grid.Row="1">
+      <ItemsControl ItemsSource="{Binding Items}" Margin="28,0,28,20">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate>
+            <VirtualizingStackPanel />
+          </ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate DataType="vm:CampaignItemViewModel">
+            <Border Classes="card" Padding="16" Margin="0,0,0,12">
+              <Grid ColumnDefinitions="Auto,*">
+                <Border Grid.Column="0" Width="72" Height="96" CornerRadius="10" ClipToBounds="True"
+                        Background="{StaticResource Surface2Brush}" VerticalAlignment="Top">
+                  <Image c:AsyncImage.DecodeWidth="144" c:AsyncImage.Url="{Binding ArtUrl}" Stretch="UniformToFill" />
+                </Border>
+
+                <StackPanel Grid.Column="1" Margin="16,0,0,0" Spacing="8">
+                  <Grid ColumnDefinitions="*,Auto">
+                    <StackPanel Grid.Column="0" Spacing="3">
+                      <TextBlock Classes="h2" Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                      <TextBlock Classes="secondary" TextTrimming="CharacterEllipsis">
+                        <Run Text="{Binding GameName}" FontWeight="Medium" />
+                        <Run Text="  ·  " />
+                        <Run Text="{Binding TimeText}" />
+                      </TextBlock>
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4" VerticalAlignment="Top"
+                                Margin="12,-2,0,0">
+                      <Button Classes="btn primary small" Command="{Binding OpenLinkCommand}"
+                              IsVisible="{Binding CanLink}"
+                              ToolTip.Tip="{l:T Campaigns.Link.Tip}">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                          <c:LineIcon Data="{StaticResource IconLink}" Width="13" Height="13" />
+                          <TextBlock Text="{l:T Campaigns.Link}" />
+                        </StackPanel>
+                      </Button>
+                      <Button Classes="btn ghost small" Command="{Binding TogglePriorityCommand}">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                          <c:LineIcon Data="{StaticResource IconStar}" Width="13" Height="13"
+                                      IsFilled="{Binding IsPrioritized}" />
+                          <TextBlock Text="{Binding PriorityLabel}" />
+                        </StackPanel>
+                      </Button>
+                      <Button Classes="btn ghost small" Command="{Binding ToggleExcludeCommand}">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                          <c:LineIcon Data="{StaticResource IconBan}" Width="13" Height="13" />
+                          <TextBlock Text="{Binding ExcludeLabel}" />
+                        </StackPanel>
+                      </Button>
+                      <Button Classes="btn ghost icon" Command="{Binding OpenDetailsCommand}"
+                              IsVisible="{Binding HasDetails}" ToolTip.Tip="{l:T Campaigns.Details.Tip}" AutomationProperties.Name="{l:T Campaigns.Details.Tip}">
+                        <c:LineIcon Data="{StaticResource IconExternal}" Width="14" Height="14" />
+                      </Button>
+                    </StackPanel>
+                  </Grid>
+
+                  <WrapPanel Orientation="Horizontal" ItemSpacing="6" LineSpacing="6">
+                    <Border Classes="chip success" IsVisible="{Binding IsWatching}">
+                      <TextBlock Text="{l:T Campaigns.Chip.Watching}" />
+                    </Border>
+                    <Border Classes="chip accent" IsVisible="{Binding IsInQueue}">
+                      <TextBlock Text="{Binding QueueText}" />
+                    </Border>
+                    <Border Classes="chip success" IsVisible="{Binding IsDone}">
+                      <TextBlock Text="{l:T Campaigns.Chip.Done}" />
+                    </Border>
+                    <Border Classes="chip" IsVisible="{Binding IsUpcoming}">
+                      <TextBlock Text="{l:T Campaigns.Chip.Upcoming}" />
+                    </Border>
+                    <Border Classes="chip" IsVisible="{Binding IsLinked}">
+                      <TextBlock Text="{l:T Campaigns.Chip.Linked}" />
+                    </Border>
+                    <Border Classes="chip warning" IsVisible="{Binding !IsLinked}">
+                      <TextBlock Text="{l:T Campaigns.Chip.Unlinked}" />
+                    </Border>
+                    <Border Classes="chip accent" IsVisible="{Binding IsPrioritized}">
+                      <TextBlock Text="{l:T Campaigns.Chip.Prioritized}" />
+                    </Border>
+                    <Border Classes="chip danger" IsVisible="{Binding IsExcluded}">
+                      <TextBlock Text="{l:T Campaigns.Chip.Excluded}" />
+                    </Border>
+                    <Border Classes="chip">
+                      <TextBlock Text="{Binding ChannelsText}" />
+                    </Border>
+                    <Border Classes="chip">
+                      <TextBlock Text="{Binding ProgressText}" />
+                    </Border>
+                  </WrapPanel>
+
+                  <ItemsControl ItemsSource="{Binding Drops}" Margin="0,2,0,0">
+                    <ItemsControl.ItemsPanel>
+                      <ItemsPanelTemplate>
+                        <WrapPanel Orientation="Horizontal" ItemSpacing="8" LineSpacing="8" />
+                      </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate DataType="vm:DropItemViewModel">
+                        <Border Classes="well drop" Width="230" Padding="8"
+                                Classes.active="{Binding IsActive}">
+                          <Grid ColumnDefinitions="Auto,*">
+                            <Border Grid.Column="0" Width="42" Height="42" CornerRadius="8" ClipToBounds="True"
+                                    Background="#22000000">
+                              <Image c:AsyncImage.DecodeWidth="84" c:AsyncImage.Url="{Binding ImageUrl}"
+                                     Stretch="Uniform" Margin="3" />
+                            </Border>
+                            <StackPanel Grid.Column="1" Margin="10,0,0,0" VerticalAlignment="Center" Spacing="5">
+                              <TextBlock Text="{Binding Name}" FontSize="12.5" FontWeight="Medium"
+                                         TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Name}" />
+                              <c:MeterBar Height="5" Value="{Binding Progress}" Classes.done="{Binding IsClaimed}" />
+                              <TextBlock Classes="muted" Text="{Binding Text}" FontSize="11" />
+                            </StackPanel>
+                          </Grid>
+                        </Border>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </StackPanel>
+              </Grid>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </ScrollViewer>
+  </Grid>
+</UserControl>

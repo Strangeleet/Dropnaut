@@ -1,0 +1,123 @@
+{
+ "data": {
+  "currentUser": {
+   "id": "100000001",
+   "inventory": {
+    "dropCampaignsInProgress": [
+     {
+      "id": "25190902-6dea-486d-831b-d39cfb8d0fd1",
+      "detailsURL": "https://www.fortnite.com/news/out-of-time-chapter-finale-event-or-december-5",
+      "accountLinkURL": "https://www.fortnite.com/twitch-drops",
+      "startAt": "2026-12-05T14:00:00Z",
+      "endAt": "2026-12-07T13:59:59.999Z",
+      "imageURL": "https://static-cdn.jtvnw.net/twitch-quests-assets/CAMPAIGN/47bc301c-ed01-4712-ae8b-9cabefb0feca.jpeg",
+      "name": "Golden Community Day",
+      "status": "ACTIVE",
+      "self": {
+       "isAccountConnected": true,
+       "__typename": "DropCampaignSelfEdge"
+      },
+      "game": {
+       "id": "33214",
+       "slug": "fortnite",
+       "name": "Fortnite",
+       "boxArtURL": "https://static-cdn.jtvnw.net/ttv-boxart/33214-285x380.jpg",
+       "__typename": "Game"
+      },
+      "allow": {
+       "channels": null,
+       "__typename": "DropCampaignACL"
+      },
+      "eventBasedDrops": [],
+      "timeBasedDrops": [
+       {
+        "id": "81b95aa7-edcf-11f1-a31f-0a58a9feac02",
+        "name": "Golden Jonesy Outfit",
+        "startAt": "2026-12-05T14:00:00Z",
+        "endAt": "2026-12-07T13:59:59.999Z",
+        "preconditionDrops": null,
+        "requiredMinutesWatched": 120,
+        "requiredSubs": 0,
+        "benefitEdges": [
+         {
+          "benefit": {
+           "id": "053158f5-f0a9-4fd1-8a04-8bb813ce130a_CUSTOM_ID_555E52DC48825897467B92A51B54A1F3",
+           "imageAssetURL": "https://static-cdn.jtvnw.net/twitch-quests-assets/REWARD/68622a89-72f1-4ca6-a4be-b51d5c68dadd.jpeg",
+           "name": "Golden Jonesy Outfit",
+           "distributionType": "DIRECT_ENTITLEMENT",
+           "__typename": "DropBenefit"
+          },
+          "entitlementLimit": 1,
+          "claimCount": 0,
+          "__typename": "DropBenefitEdge"
+         }
+        ],
+        "self": {
+         "hasPreconditionsMet": true,
+         "currentMinutesWatched": 3,
+         "currentSubs": 0,
+         "isClaimed": false,
+         "dropInstanceID": null,
+         "__typename": "TimeBasedDropSelfEdge"
+        },
+        "campaign": {
+         "id": "25190902-6dea-486d-831b-d39cfb8d0fd1",
+         "detailsURL": "https://www.fortnite.com/news/out-of-time-chapter-finale-event-or-december-5",
+         "accountLinkURL": "https://www.fortnite.com/twitch-drops",
+         "self": {
+          "isAccountConnected": true,
+          "__typename": "DropCampaignSelfEdge"
+         },
+         "__typename": "DropCampaign"
+        },
+        "localizedContent": {
+         "progress": "2% of {MinutesWatchedRequirement}",
+         "__typename": "DropTypeInventoryLocalizedContent"
+        },
+        "__typename": "TimeBasedDrop"
+       }
+      ],
+      "__typename": "DropCampaign"
+     }
+    ],
+    "gameEventDrops": [
+     {
+      "game": null,
+      "id": "34ffc0c1-772e-404a-bd90-d0e109afbff6_CUSTOM_ID_193",
+      "imageURL": "https://static-cdn.jtvnw.net/twitch-quests-assets/REWARD/sample.png",
+      "isConnected": true,
+      "lastAwardedAt": "2026-08-06T18:50:46Z",
+      "name": "Recompensa 1",
+      "requiredAccountLink": "https://example.com/link",
+      "totalCount": 1,
+      "__typename": "UserDropReward"
+     },
+     {
+      "game": null,
+      "id": "9620a89d-b07c-4160-a851-ae832fa6985e_CUSTOM_ID_2083530",
+      "imageURL": "https://static-cdn.jtvnw.net/twitch-quests-assets/REWARD/sample.png",
+      "isConnected": true,
+      "lastAwardedAt": "2026-09-15T19:59:39.948Z",
+      "name": "Recompensa 2",
+      "requiredAccountLink": "https://example.com/link",
+      "totalCount": 1,
+      "__typename": "UserDropReward"
+     },
+     {
+      "game": null,
+      "id": "931fd934-2149-4a85-a6d8-2190aa4439f3_CUSTOM_ID_2026-VAL-CHAMPSSHANGHAI-STAMPOFAPPROVAL",
+      "imageURL": "https://static-cdn.jtvnw.net/twitch-quests-assets/REWARD/sample.png",
+      "isConnected": true,
+      "lastAwardedAt": "2026-10-08T09:53:49.443Z",
+      "name": "Recompensa 3",
+      "requiredAccountLink": "https://example.com/link",
+      "totalCount": 1,
+      "__typename": "UserDropReward"
+     }
+    ],
+    "__typename": "Inventory"
+   },
+   "__typename": "User"
+  }
+ }
+}

@@ -1,0 +1,62 @@
+[
+ {
+  "data": {
+   "user": {
+    "id": "7154733",
+    "profileURL": "https://www.twitch.tv/typicalgamer",
+    "displayName": "TypicalGamer",
+    "login": "typicalgamer",
+    "profileImageURL": "https://static-cdn.jtvnw.net/jtv_user_pictures/802572df-0741-4154-bc69-adbc6884c0ac-profile_image-150x150.png",
+    "broadcastSettings": {
+     "id": "7154733",
+     "title": "(!DROPS ON) 🔴 WATCH 2 HOURS = FREE GOLD SKIN! 🔴 DAY 10 of 10 MARATHON! 🔴 !piratetoken",
+     "game": {
+      "id": "33214",
+      "displayName": "Fortnite",
+      "name": "Fortnite",
+      "slug": "fortnite",
+      "__typename": "Game"
+     },
+     "__typename": "BroadcastSettings"
+    },
+    "stream": {
+     "id": "318037758583",
+     "viewersCount": 18970,
+     "tags": [],
+     "__typename": "Stream"
+    },
+    "__typename": "User"
+   }
+  }
+ },
+ {
+  "data": {
+   "user": {
+    "id": "12826",
+    "profileURL": "https://www.twitch.tv/twitch",
+    "displayName": "Twitch",
+    "login": "twitch",
+    "profileImageURL": "https://static-cdn.jtvnw.net/jtv_user_pictures/af7f1cbd-d1a8-4688-bc45-b0758e932e18-profile_image-150x150.png",
+    "broadcastSettings": {
+     "id": "12826",
+     "title": "Creator Camp Live Ep19 | Fundraising for Charity With Your Chat w/ @snackless and @owengejuicetv",
+     "game": {
+      "id": "509658",
+      "displayName": "Just Chatting",
+      "name": "Just Chatting",
+      "slug": "just-chatting",
+      "__typename": "Game"
+     },
+     "__typename": "BroadcastSettings"
+    },
+    "stream": null,
+    "__typename": "User"
+   }
+  }
+ },
+ {
+  "data": {
+   "user": null
+  }
+ }
+]

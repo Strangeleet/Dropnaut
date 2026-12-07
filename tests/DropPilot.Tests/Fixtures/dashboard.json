@@ -1,0 +1,236 @@
+{
+ "data": {
+  "currentUser": {
+   "id": "100000001",
+   "login": "sampleuser",
+   "dropCampaigns": [
+    {
+     "id": "7372eede-5b2e-4a1d-b7d6-85df329ac4b9",
+     "name": "JS2 Weekly 11.30",
+     "owner": {
+      "id": "417c83f8-80bc-400e-9cde-0c3289ee0a47",
+      "name": "NetEase",
+      "__typename": "Organization"
+     },
+     "game": {
+      "id": "515474",
+      "displayName": "NARAKA: BLADEPOINT",
+      "boxArtURL": "https://static-cdn.jtvnw.net/ttv-boxart/515474_IGDB-120x160.jpg",
+      "__typename": "Game"
+     },
+     "status": "ACTIVE",
+     "startAt": "2026-11-30T04:00:00Z",
+     "endAt": "2026-12-07T03:59:59.999Z",
+     "detailsURL": "https://www.narakathegame.com/news/official/20250723/32172_1249209.html",
+     "accountLinkURL": "https://www.narakathegame.com/news/guide/20230710/35647_1097721.html",
+     "self": {
+      "isAccountConnected": false,
+      "__typename": "DropCampaignSelfEdge"
+     },
+     "__typename": "DropCampaign"
+    },
+    {
+     "id": "eb8a4f2e-db23-4b3b-85e0-0298cc9ea670",
+     "name": "Madden 27 Zero Chill 12/6",
+     "owner": {
+      "id": "fa395b5e-cadd-47d9-989d-fe511aa3dbb1",
+      "name": "Electronic Arts",
+      "__typename": "Organization"
+     },
+     "game": {
+      "id": "670138298",
+      "displayName": "Madden NFL 27",
+      "boxArtURL": "https://static-cdn.jtvnw.net/ttv-boxart/670138298_IGDB-120x160.jpg",
+      "__typename": "Game"
+     },
+     "status": "ACTIVE",
+     "startAt": "2026-12-06T05:00:00Z",
+     "endAt": "2026-12-07T04:59:59.999Z",
+     "detailsURL": "https://help.twitch.tv/s/article/mission-based-drops?language=en_US",
+     "accountLinkURL": "https://signin.ea.com/p/thirdparty/login?client_id=twitch_client&platformId=twitch",
+     "self": {
+      "isAccountConnected": false,
+      "__typename": "DropCampaignSelfEdge"
+     },
+     "__typename": "DropCampaign"
+    },
+    {
+     "id": "cb35d877-6cdc-469b-a540-a110082c829b",
+     "name": "DRAGON BALL LEGEND: Vol.1",
+     "owner": {
+      "id": "20035618-1b2e-43ba-8f80-894f2aee1808",
+      "name": "Bandai/Namco",
+      "__typename": "Organization"
+     },
+     "game": {
+      "id": "504921",
+      "displayName": "Dragon Ball Legends",
+      "boxArtURL": "https://static-cdn.jtvnw.net/ttv-boxart/504921_IGDB-120x160.jpg",
+      "__typename": "Game"
+     },
+     "status": "ACTIVE",
+     "startAt": "2026-11-21T05:00:00Z",
+     "endAt": "2026-12-07T05:59:59.999Z",
+     "detailsURL": "https://dble.bn-ent.net/news/en/other/8381/",
+     "accountLinkURL": "https://account.bandainamcoid.com/sns.html?client_id=lgndsdt_ww&redirect_uri=https%3A%2F%2Fwww.twitch.tv%2Fdrops%2Fcampaigns&backto=https%3A%2F%2Fwww.twitch.tv%2Fdrops%2Fcampaigns&sns=twitch",
+     "self": {
+      "isAccountConnected": false,
+      "__typename": "DropCampaignSelfEdge"
+     },
+     "__typename": "DropCampaign"
+    },
+    {
+     "id": "9f52d581-7398-4b14-be3d-ed991983669a",
+     "name": "Fast53",
+     "owner": {
+      "id": "d32de13d-937e-4196-8198-1a7f875f295a",
+      "name": "Twitch Gaming",
+      "__typename": "Organization"
+     },
+     "game": {
+      "id": "617198044",
+      "displayName": "Fast53",
+      "boxArtURL": "https://static-cdn.jtvnw.net/ttv-boxart/617198044-120x160.jpg",
+      "__typename": "Game"
+     },
+     "status": "ACTIVE",
+     "startAt": "2026-12-04T08:00:00Z",
+     "endAt": "2026-12-07T07:59:59.999Z",
+     "detailsURL": "https://help.twitch.tv/s/article/twitch-chat-badges-guide",
+     "accountLinkURL": "https://www.twitch.tv/",
+     "self": {
+      "isAccountConnected": false,
+      "__typename": "DropCampaignSelfEdge"
+     },
+     "__typename": "DropCampaign"
+    },
+    {
+     "id": "25190902-6dea-486d-831b-d39cfb8d0fd1",
+     "name": "Golden Community Day",
+     "owner": {
+      "id": "053158f5-f0a9-4fd1-8a04-8bb813ce130a",
+      "name": "Epic Games",
+      "__typename": "Organization"
+     },
+     "game": {
+      "id": "33214",
+      "displayName": "Fortnite",
+      "boxArtURL": "https://static-cdn.jtvnw.net/ttv-boxart/33214-120x160.jpg",
+      "__typename": "Game"
+     },
+     "status": "ACTIVE",
+     "startAt": "2026-12-05T14:00:00Z",
+     "endAt": "2026-12-07T13:59:59.999Z",
+     "detailsURL": "https://www.fortnite.com/news/out-of-time-chapter-finale-event-or-december-5",
+     "accountLinkURL": "https://www.fortnite.com/twitch-drops",
+     "self": {
+      "isAccountConnected": true,
+      "__typename": "DropCampaignSelfEdge"
+     },
+     "__typename": "DropCampaign"
+    },
+    {
+     "id": "c9a5f348-057c-4970-bda5-0bfeb6d53724",
+     "name": "Madden 27 Zero Chill 12/5",
+     "owner": {
+      "id": "fa395b5e-cadd-47d9-989d-fe511aa3dbb1",
+      "name": "Electronic Arts",
+      "__typename": "Organization"
+     },
+     "game": {
+      "id": "670138298",
+      "displayName": "Madden NFL 27",
+      "boxArtURL": "https://static-cdn.jtvnw.net/ttv-boxart/670138298_IGDB-120x160.jpg",
+      "__typename": "Game"
+     },
+     "status": "EXPIRED",
+     "startAt": "2026-12-05T05:00:00Z",
+     "endAt": "2026-12-06T04:59:59.999Z",
+     "detailsURL": "https://help.twitch.tv/s/article/mission-based-drops?language=en_US",
+     "accountLinkURL": "https://signin.ea.com/p/thirdparty/login?client_id=twitch_client&platformId=twitch",
+     "self": {
+      "isAccountConnected": false,
+      "__typename": "DropCampaignSelfEdge"
+     },
+     "__typename": "DropCampaign"
+    },
+    {
+     "id": "9bd1f752-0369-479d-992f-2e6bf59d8159",
+     "name": "Elite Series Match Day #2",
+     "owner": {
+      "id": "fa395b5e-cadd-47d9-989d-fe511aa3dbb1",
+      "name": "Electronic Arts",
+      "__typename": "Organization"
+     },
+     "game": {
+      "id": "1848745913",
+      "displayName": "Battlefield REDSEC",
+      "boxArtURL": "https://static-cdn.jtvnw.net/ttv-boxart/1848745913_IGDB-120x160.jpg",
+      "__typename": "Game"
+     },
+     "status": "EXPIRED",
+     "startAt": "2026-12-05T08:00:00Z",
+     "endAt": "2026-12-06T07:59:59.999Z",
+     "detailsURL": "https://www.ea.com/games/battlefield/battlefield-6/event/bf6-twitch-drops",
+     "accountLinkURL": "https://ea.com/twitchlinking",
+     "self": {
+      "isAccountConnected": false,
+      "__typename": "DropCampaignSelfEdge"
+     },
+     "__typename": "DropCampaign"
+    },
+    {
+     "id": "ade435a6-7e3f-4b13-a118-8f7691b280de",
+     "name": "Reign of Talon S5: Drives",
+     "owner": {
+      "id": "9620a89d-b07c-4160-a851-ae832fa6985e",
+      "name": "Blizzard",
+      "__typename": "Organization"
+     },
+     "game": {
+      "id": "515025",
+      "displayName": "Overwatch",
+      "boxArtURL": "https://static-cdn.jtvnw.net/ttv-boxart/515025-120x160.jpg",
+      "__typename": "Game"
+     },
+     "status": "ACTIVE",
+     "startAt": "2026-12-03T19:00:00Z",
+     "endAt": "2026-12-08T07:58:59.999Z",
+     "detailsURL": "https://us.forums.blizzard.com/en/overwatch/t/reign-of-talon-season-4-competitive-drives-twitch-drops/1041325",
+     "accountLinkURL": "https://account.battle.net/connections",
+     "self": {
+      "isAccountConnected": true,
+      "__typename": "DropCampaignSelfEdge"
+     },
+     "__typename": "DropCampaign"
+    },
+    {
+     "id": "a0a98fc0-ccc4-435c-bff4-877b5dc33902",
+     "name": "V4.7 Honkai: Star Rail",
+     "owner": {
+      "id": "4523e84a-450a-4ef5-8c6a-5f78706d1f0d",
+      "name": "Cognosphere",
+      "__typename": "Organization"
+     },
+     "game": {
+      "id": "213930085",
+      "displayName": "Honkai: Star Rail",
+      "boxArtURL": "https://static-cdn.jtvnw.net/ttv-boxart/213930085_IGDB-120x160.jpg",
+      "__typename": "Game"
+     },
+     "status": "ACTIVE",
+     "startAt": "2026-11-11T01:00:00Z",
+     "endAt": "2026-12-09T00:59:59.999Z",
+     "detailsURL": "https://act.hoyoverse.com/puzzle/hkrpg/pz_u8LiB2qvFN/index.html?game_biz=hkrpg_global&utm_source=twitch&utm_medium=push",
+     "accountLinkURL": "https://act.hoyoverse.com/puzzle/hkrpg/pz_u8LiB2qvFN/index.html?game_biz=hkrpg_global&utm_source=twitch&utm_medium=push",
+     "self": {
+      "isAccountConnected": true,
+      "__typename": "DropCampaignSelfEdge"
+     },
+     "__typename": "DropCampaign"
+    }
+   ],
+   "__typename": "User"
+  }
+ }
+}

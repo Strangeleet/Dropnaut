@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/DropPilot.App/DropPilot.App.csproj" />
+    <Project Path="src/DropPilot.Core/DropPilot.Core.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/DropPilot.Tests/DropPilot.Tests.csproj" />
+  </Folder>
+</Solution>

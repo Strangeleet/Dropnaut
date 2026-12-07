@@ -1,0 +1,42 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <RootNamespace>DropPilot.Core</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="System.Security.Cryptography.ProtectedData" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="DropPilot.Tests" />
+  </ItemGroup>
+
+  <!--
+    Generates AppInfo.g.cs (the Name, Version, Repository and SupportUrl constants) from the
+    values defined once in Directory.Build.props.
+  -->
+  <Target Name="WriteAppInfo" BeforeTargets="IncludeAppInfo"
+          Inputs="$(MSBuildThisFileDirectory)..\..\Directory.Build.props"
+          Outputs="$(IntermediateOutputPath)AppInfo.g.cs">
+    <ItemGroup>
+      <AppInfoLine Include="// &lt;auto-generated/&gt;" />
+      <AppInfoLine Include="namespace DropPilot.Core%3B" />
+      <AppInfoLine Include="public static partial class AppInfo" />
+      <AppInfoLine Include="{" />
+      <AppInfoLine Include="    public const string Name = &quot;$(AppName)&quot;%3B" />
+      <AppInfoLine Include="    public const string Version = &quot;$(AppVersion)&quot;%3B" />
+      <AppInfoLine Include="    public const string Repository = &quot;$(AppRepository)&quot;%3B" />
+      <AppInfoLine Include="    public const string SupportUrl = &quot;$(AppSupportUrl)&quot;%3B" />
+      <AppInfoLine Include="}" />
+    </ItemGroup>
+    <WriteLinesToFile File="$(IntermediateOutputPath)AppInfo.g.cs" Lines="@(AppInfoLine)" Overwrite="true" WriteOnlyWhenDifferent="true" />
+  </Target>
+  <Target Name="IncludeAppInfo" BeforeTargets="CoreCompile">
+    <ItemGroup>
+      <Compile Include="$(IntermediateOutputPath)AppInfo.g.cs" />
+      <FileWrites Include="$(IntermediateOutputPath)AppInfo.g.cs" />
+    </ItemGroup>
+  </Target>
+
+</Project>

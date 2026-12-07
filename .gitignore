@@ -1,0 +1,24 @@
+# Build and publish output
+artifacts/
+dist/
+bin/
+obj/
+publish/
+
+# Tools and editors
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+*.DotSettings.user
+
+# Test results
+TestResults/
+*.trx
+*.coverage
+
+# Must never be committed: sessions, local settings and logs
+session.bin
+cookies.jar
+*.log

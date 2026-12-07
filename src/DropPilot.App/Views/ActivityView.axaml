@@ -1,0 +1,74 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:DropPilot.App.ViewModels"
+             xmlns:c="using:DropPilot.App.Controls"
+             xmlns:l="using:DropPilot.App.Localization"
+             x:Class="DropPilot.App.Views.ActivityView"
+             x:DataType="vm:ActivityViewModel">
+  <Grid RowDefinitions="Auto,*" Margin="28,6,28,24">
+
+    <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="0,0,0,14">
+      <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+        <ToggleSwitch IsChecked="{Binding ShowDebug}" />
+        <TextBlock Classes="secondary" Text="{l:T Activity.ShowDebug}" VerticalAlignment="Center" />
+        <TextBlock Classes="muted" Text="{Binding Note}" VerticalAlignment="Center" Margin="8,0,0,0"
+                   IsVisible="{Binding HasNote}" />
+      </StackPanel>
+      <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
+        <Button Classes="btn ghost small" Command="{Binding CopyCommand}">
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <c:LineIcon Data="{StaticResource IconCopy}" Width="13" Height="13" />
+            <TextBlock Text="{l:T Activity.Copy}" />
+          </StackPanel>
+        </Button>
+        <Button Classes="btn ghost small" Command="{Binding OpenLogFolderCommand}">
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <c:LineIcon Data="{StaticResource IconFolder}" Width="13" Height="13" />
+            <TextBlock Text="{l:T Activity.OpenLogs}" />
+          </StackPanel>
+        </Button>
+        <Button Classes="btn ghost small" Command="{Binding ClearCommand}">
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <c:LineIcon Data="{StaticResource IconTrash}" Width="13" Height="13" />
+            <TextBlock Text="{l:T Activity.Clear}" />
+          </StackPanel>
+        </Button>
+      </StackPanel>
+    </Grid>
+
+    <Border Grid.Row="1" Classes="card" Padding="6,8">
+      <Panel>
+        <TextBlock Classes="secondary" Text="{l:T Activity.Empty}" IsVisible="{Binding IsEmpty}"
+                   HorizontalAlignment="Center" VerticalAlignment="Center" />
+        <ScrollViewer>
+          <ItemsControl ItemsSource="{Binding Entries}">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate>
+                <VirtualizingStackPanel />
+              </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate DataType="vm:LogEntryViewModel">
+                <Border Classes="row" Padding="12,6" CornerRadius="8">
+                  <Grid ColumnDefinitions="Auto,Auto,*">
+                    <TextBlock Grid.Column="0" Classes="muted" Text="{Binding Time}"
+                               FontFamily="Consolas,Cascadia Mono,monospace" FontSize="12" Margin="0,1,12,0" />
+                    <Ellipse Grid.Column="1" Classes="dot" Classes.success="{Binding IsSuccess}"
+                             Classes.warning="{Binding IsWarning}" Classes.error="{Binding IsError}"
+                             Width="7" Height="7" VerticalAlignment="Top" Margin="0,6,12,0" />
+                    <StackPanel Grid.Column="2" Spacing="2">
+                      <TextBlock Text="{Binding Message}" TextWrapping="Wrap"
+                                 Classes.secondary="{Binding IsDebug}" />
+                      <TextBlock Classes="muted" Text="{Binding Detail}" TextWrapping="Wrap"
+                                 IsVisible="{Binding HasDetail}" />
+                    </StackPanel>
+                  </Grid>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </ScrollViewer>
+      </Panel>
+    </Border>
+  </Grid>
+</UserControl>

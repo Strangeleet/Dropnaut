@@ -1,0 +1,426 @@
+{
+ "data": {
+  "game": {
+   "id": "33214",
+   "name": "Fortnite",
+   "displayName": "Fortnite",
+   "streams": {
+    "banners": null,
+    "edges": [
+     {
+      "cursor": "c",
+      "node": {
+       "id": "318037758583",
+       "title": "(!DROPS ON) 🔴 WATCH 2 HOURS = FREE GOLD SKIN! 🔴 DAY 10 of 10 MARATHON! 🔴 !piratetoken",
+       "viewersCount": 18970,
+       "previewImageURL": "https://static-cdn.jtvnw.net/previews-ttv/live_user_typicalgamer-640x360.jpg",
+       "verticalPreviewImageURL": "https://static-cdn.jtvnw.net/previews-ttv/live_user_typicalgamer-360x640.jpg",
+       "height": 1440,
+       "width": 2560,
+       "isDualFormat": false,
+       "broadcaster": {
+        "id": "7154733",
+        "login": "typicalgamer",
+        "displayName": "TypicalGamer",
+        "roles": {
+         "isPartner": true,
+         "isParticipatingDJ": false,
+         "__typename": "UserRoles"
+        },
+        "profileImageURL": "https://static-cdn.jtvnw.net/jtv_user_pictures/802572df-0741-4154-bc69-adbc6884c0ac-profile_image-50x50.png",
+        "primaryColorHex": "FF6400",
+        "__typename": "User"
+       },
+       "freeformTags": [
+        {
+         "id": "fft:CHANNEL:7154733:0",
+         "name": "English",
+         "__typename": "FreeformTag"
+        },
+        {
+         "id": "fft:CHANNEL:7154733:1",
+         "name": "PC",
+         "__typename": "FreeformTag"
+        },
+        {
+         "id": "fft:CHANNEL:7154733:2",
+         "name": "Multiplayer",
+         "__typename": "FreeformTag"
+        },
+        {
+         "id": "fft:CHANNEL:7154733:3",
+         "name": "PvP",
+         "__typename": "FreeformTag"
+        },
+        {
+         "id": "fft:CHANNEL:7154733:4",
+         "name": "Fortnite",
+         "__typename": "FreeformTag"
+        },
+        {
+         "id": "fft:CHANNEL:7154733:5",
+         "name": "DropsEnabled",
+         "__typename": "FreeformTag"
+        }
+       ],
+       "curatedTags": null,
+       "type": "live",
+       "game": {
+        "id": "33214",
+        "boxArtURL": "https://static-cdn.jtvnw.net/ttv-boxart/33214-40x56.jpg",
+        "name": "Fortnite",
+        "displayName": "Fortnite",
+        "slug": "fortnite",
+        "__typename": "Game"
+       },
+       "previewThumbnailProperties": {
+        "blurReason": "BLUR_NOT_REQUIRED",
+        "__typename": "PreviewThumbnailProperties"
+       },
+       "contentClassificationLabels": [],
+       "__typename": "Stream"
+      },
+      "trackingID": "e288c9ad-c9eb-4f2c-806d-07a8cfd01ddf:ddd38a79-9610-4341-a90f-1f1c1776978c:MF|category:RF|RANKER_DR_MMOE_50_BF_BASECG_DUP:CG|UNK:CR|UNK:BL|UNK:FC|UNK:RK|0:CRK|31",
+      "__typename": "StreamEdge"
+     },
+     {
+      "cursor": "c",
+      "node": {
+       "id": "318530015074",
+       "title": "EL CINE DE GREFG 🚬 EN DIRECTO 24 HORAS 🔴",
+       "viewersCount": 2358,
+       "previewImageURL": "https://static-cdn.jtvnw.net/previews-ttv/live_user_thegrefg-640x360.jpg",
+       "verticalPreviewImageURL": "https://static-cdn.jtvnw.net/previews-ttv/live_user_thegrefg-360x640.jpg",
+       "height": 1080,
+       "width": 1920,
+       "isDualFormat": false,
+       "broadcaster": {
+        "id": "48878319",
+        "login": "thegrefg",
+        "displayName": "TheGrefg",
+        "roles": {
+         "isPartner": true,
+         "isParticipatingDJ": false,
+         "__typename": "UserRoles"
+        },
+        "profileImageURL": "https://static-cdn.jtvnw.net/jtv_user_pictures/6422fac8-0c24-4369-b276-c5835a427a38-profile_image-50x50.png",
+        "primaryColorHex": "24B2FF",
+        "__typename": "User"
+       },
+       "freeformTags": [
+        {
+         "id": "fft:CHANNEL:48878319:0",
+         "name": "Español",
+         "__typename": "FreeformTag"
+        },
+        {
+         "id": "fft:CHANNEL:48878319:1",
+         "name": "DropsActivados",
+         "__typename": "FreeformTag"
+        }
+       ],
+       "curatedTags": null,
+       "type": "live",
+       "game": {
+        "id": "33214",
+        "boxArtURL": "https://static-cdn.jtvnw.net/ttv-boxart/33214-40x56.jpg",
+        "name": "Fortnite",
+        "displayName": "Fortnite",
+        "slug": "fortnite",
+        "__typename": "Game"
+       },
+       "previewThumbnailProperties": {
+        "blurReason": "BLUR_NOT_REQUIRED",
+        "__typename": "PreviewThumbnailProperties"
+       },
+       "contentClassificationLabels": [],
+       "__typename": "Stream"
+      },
+      "trackingID": "e288c9ad-c9eb-4f2c-806d-07a8cfd01ddf:71c9efb7-e1a4-4963-bec5-2251c68a2f1c:MF|category:RF|RANKER_DR_MMOE_50_BF_BASECG_DUP:CG|UNK:CR|UNK:BL|UNK:FC|UNK:RK|1:CRK|1",
+      "__typename": "StreamEdge"
+     },
+     {
+      "cursor": "c",
+      "node": {
+       "id": "321487249118",
+       "title": "PROBANDO LO NUEVO DE FORTNITEEEEE #epicpartner",
+       "viewersCount": 1128,
+       "previewImageURL": "https://static-cdn.jtvnw.net/previews-ttv/live_user_amablitz-640x360.jpg",
+       "verticalPreviewImageURL": "https://static-cdn.jtvnw.net/previews-ttv/live_user_amablitz-360x640.jpg",
+       "height": 1080,
+       "width": 1920,
+       "isDualFormat": false,
+       "broadcaster": {
+        "id": "280408230",
+        "login": "amablitz",
+        "displayName": "amablitz",
+        "roles": {
+         "isPartner": true,
+         "isParticipatingDJ": false,
+         "__typename": "UserRoles"
+        },
+        "profileImageURL": "https://static-cdn.jtvnw.net/jtv_user_pictures/ea5096eb-a8bf-4fd9-80a0-8e1be81452c8-profile_image-50x50.png",
+        "primaryColorHex": null,
+        "__typename": "User"
+       },
+       "freeformTags": [
+        {
+         "id": "fft:CHANNEL:280408230:0",
+         "name": "español",
+         "__typename": "FreeformTag"
+        },
+        {
+         "id": "fft:CHANNEL:280408230:1",
+         "name": "amablitz",
+         "__typename": "FreeformTag"
+        },
+        {
+         "id": "fft:CHANNEL:280408230:2",
+         "name": "irl",
+         "__typename": "FreeformTag"
+        },
+        {
+         "id": "fft:CHANNEL:280408230:3",
+         "name": "Español",
+         "__typename": "FreeformTag"
+        },
+        {
+         "id": "fft:CHANNEL:280408230:4",
+         "name": "DropsActivados",
+         "__typename": "FreeformTag"
+        }
+       ],
+       "curatedTags": null,
+       "type": "live",
+       "game": {
+        "id": "33214",
+        "boxArtURL": "https://static-cdn.jtvnw.net/ttv-boxart/33214-40x56.jpg",
+        "name": "Fortnite",
+        "displayName": "Fortnite",
+        "slug": "fortnite",
+        "__typename": "Game"
+       },
+       "previewThumbnailProperties": {
+        "blurReason": "BLUR_NOT_REQUIRED",
+        "__typename": "PreviewThumbnailProperties"
+       },
+       "contentClassificationLabels": [],
+       "__typename": "Stream"
+      },
+      "trackingID": "e288c9ad-c9eb-4f2c-806d-07a8cfd01ddf:c4649594-f7c6-4efc-b99e-5be27c94d439:MF|category:RF|RANKER_DR_MMOE_50_BF_BASECG_DUP:CG|UNK:CR|UNK:BL|UNK:FC|UNK:RK|2:CRK|0",
+      "__typename": "StreamEdge"
+     },
+     {
+      "cursor": "c",
+      "node": {
+       "id": "322768146523",
+       "title": "NOOOOOO MI TOKEEEEEN /nueva temporada alv",
+       "viewersCount": 139,
+       "previewImageURL": "https://static-cdn.jtvnw.net/previews-ttv/live_user_patricio_fr-640x360.jpg",
+       "verticalPreviewImageURL": "https://static-cdn.jtvnw.net/previews-ttv/live_user_patricio_fr-360x640.jpg",
+       "height": 1080,
+       "width": 1920,
+       "isDualFormat": false,
+       "broadcaster": {
+        "id": "698847855",
+        "login": "patricio_fr",
+        "displayName": "Patricio_fr",
+        "roles": {
+         "isPartner": true,
+         "isParticipatingDJ": false,
+         "__typename": "UserRoles"
+        },
+        "profileImageURL": "https://static-cdn.jtvnw.net/jtv_user_pictures/81bdad45-88f4-423f-9a88-8bd35a42bd96-profile_image-50x50.png",
+        "primaryColorHex": "7662C6",
+        "__typename": "User"
+       },
+       "freeformTags": [
+        {
+         "id": "fft:CHANNEL:698847855:0",
+         "name": "Mèxico",
+         "__typename": "FreeformTag"
+        },
+        {
+         "id": "fft:CHANNEL:698847855:1",
+         "name": "Español",
+         "__typename": "FreeformTag"
+        },
+        {
+         "id": "fft:CHANNEL:698847855:2",
+         "name": "DropsActivados",
+         "__typename": "FreeformTag"
+        }
+       ],
+       "curatedTags": null,
+       "type": "live",
+       "game": {
+        "id": "33214",
+        "boxArtURL": "https://static-cdn.jtvnw.net/ttv-boxart/33214-40x56.jpg",
+        "name": "Fortnite",
+        "displayName": "Fortnite",
+        "slug": "fortnite",
+        "__typename": "Game"
+       },
+       "previewThumbnailProperties": {
+        "blurReason": "BLUR_NOT_REQUIRED",
+        "__typename": "PreviewThumbnailProperties"
+       },
+       "contentClassificationLabels": [],
+       "__typename": "Stream"
+      },
+      "trackingID": "e288c9ad-c9eb-4f2c-806d-07a8cfd01ddf:28cf6eb4-1afc-47bc-8d48-3fb51e0e93dd:MF|category:RF|RANKER_DR_MMOE_50_BF_BASECG_DUP:CG|UNK:CR|UNK:BL|UNK:FC|UNK:RK|3:CRK|2",
+      "__typename": "StreamEdge"
+     },
+     {
+      "cursor": "c",
+      "node": {
+       "id": "320177442391",
+       "title": "🔴HELLO🔴SICK AF🔴NEW FORTNITE INFINITE SEASON W THE GUYS🔴#EpicPartner🔴#fortniteissoepic #iloveyoufortnite",
+       "viewersCount": 10090,
+       "previewImageURL": "https://static-cdn.jtvnw.net/previews-ttv/live_user_jasontheween-640x360.jpg",
+       "verticalPreviewImageURL": "https://static-cdn.jtvnw.net/previews-ttv/live_user_jasontheween-360x640.jpg",
+       "height": 1080,
+       "width": 1920,
+       "isDualFormat": false,
+       "broadcaster": {
+        "id": "107117952",
+        "login": "jasontheween",
+        "displayName": "jasontheween",
+        "roles": {
+         "isPartner": true,
+         "isParticipatingDJ": false,
+         "__typename": "UserRoles"
+        },
+        "profileImageURL": "https://static-cdn.jtvnw.net/jtv_user_pictures/a04be2b0-9cc1-403c-a4b0-47b32d1fe640-profile_image-50x50.png",
+        "primaryColorHex": "8205B3",
+        "__typename": "User"
+       },
+       "freeformTags": [
+        {
+         "id": "fft:CHANNEL:107117952:0",
+         "name": "English",
+         "__typename": "FreeformTag"
+        },
+        {
+         "id": "fft:CHANNEL:107117952:1",
+         "name": "DropsEnabled",
+         "__typename": "FreeformTag"
+        }
+       ],
+       "curatedTags": null,
+       "type": "live",
+       "game": {
+        "id": "33214",
+        "boxArtURL": "https://static-cdn.jtvnw.net/ttv-boxart/33214-40x56.jpg",
+        "name": "Fortnite",
+        "displayName": "Fortnite",
+        "slug": "fortnite",
+        "__typename": "Game"
+       },
+       "previewThumbnailProperties": {
+        "blurReason": "BLUR_NOT_REQUIRED",
+        "__typename": "PreviewThumbnailProperties"
+       },
+       "contentClassificationLabels": [],
+       "__typename": "Stream"
+      },
+      "trackingID": "e288c9ad-c9eb-4f2c-806d-07a8cfd01ddf:863681d0-6be2-43c0-b3ef-10bbfbafa860:MF|category:RF|RANKER_DR_MMOE_50_BF_BASECG_DUP:CG|UNK:CR|UNK:BL|UNK:FC|UNK:RK|4:CRK|3",
+      "__typename": "StreamEdge"
+     },
+     {
+      "cursor": "c",
+      "node": {
+       "id": "316714516973",
+       "title": "🎁!DROPS ON 🔴FREE GOLD SKIN! FORTNITE 🔥 LOCKED IN (RERUN)🔥!drops !watchtime !giveaway @rawrat22",
+       "viewersCount": 36,
+       "previewImageURL": "https://static-cdn.jtvnw.net/previews-ttv/live_user_rawrat22-640x360.jpg",
+       "verticalPreviewImageURL": "https://static-cdn.jtvnw.net/previews-ttv/live_user_rawrat22-360x640.jpg",
+       "height": 1080,
+       "width": 1920,
+       "isDualFormat": false,
+       "broadcaster": {
+        "id": "1470814165",
+        "login": "rawrat22",
+        "displayName": "RawRat22",
+        "roles": {
+         "isPartner": false,
+         "isParticipatingDJ": false,
+         "__typename": "UserRoles"
+        },
+        "profileImageURL": "https://static-cdn.jtvnw.net/jtv_user_pictures/8113c2c5-27a2-4261-8303-25cd406f9c8c-profile_image-50x50.png",
+        "primaryColorHex": "FFA3EE",
+        "__typename": "User"
+       },
+       "freeformTags": [
+        {
+         "id": "fft:CHANNEL:1470814165:0",
+         "name": "English",
+         "__typename": "FreeformTag"
+        },
+        {
+         "id": "fft:CHANNEL:1470814165:1",
+         "name": "gta",
+         "__typename": "FreeformTag"
+        },
+        {
+         "id": "fft:CHANNEL:1470814165:2",
+         "name": "Vtuber",
+         "__typename": "FreeformTag"
+        },
+        {
+         "id": "fft:CHANNEL:1470814165:3",
+         "name": "LurkerFriendly",
+         "__typename": "FreeformTag"
+        },
+        {
+         "id": "fft:CHANNEL:1470814165:4",
+         "name": "Charity",
+         "__typename": "FreeformTag"
+        },
+        {
+         "id": "fft:CHANNEL:1470814165:5",
+         "name": "DropsEnabled",
+         "__typename": "FreeformTag"
+        },
+        {
+         "id": "fft:CHANNEL:1470814165:6",
+         "name": "seasonofgive",
+         "__typename": "FreeformTag"
+        },
+        {
+         "id": "fft:CHANNEL:1470814165:7",
+         "name": "Rerun",
+         "__typename": "FreeformTag"
+        }
+       ],
+       "curatedTags": null,
+       "type": "live",
+       "game": {
+        "id": "33214",
+        "boxArtURL": "https://static-cdn.jtvnw.net/ttv-boxart/33214-40x56.jpg",
+        "name": "Fortnite",
+        "displayName": "Fortnite",
+        "slug": "fortnite",
+        "__typename": "Game"
+       },
+       "previewThumbnailProperties": {
+        "blurReason": "BLUR_NOT_REQUIRED",
+        "__typename": "PreviewThumbnailProperties"
+       },
+       "contentClassificationLabels": [],
+       "__typename": "Stream"
+      },
+      "trackingID": "e288c9ad-c9eb-4f2c-806d-07a8cfd01ddf:c802212b-7d54-4e0f-a62d-37e4e9199961:MF|category:RF|RANKER_DR_MMOE_50_BF_BASECG_DUP:CG|UNK:CR|UNK:BL|UNK:FC|UNK:RK|5:CRK|18",
+      "__typename": "StreamEdge"
+     }
+    ],
+    "pageInfo": {
+     "hasNextPage": true,
+     "__typename": "PageInfo"
+    },
+    "__typename": "StreamConnection"
+   },
+   "__typename": "Game"
+  }
+ }
+}

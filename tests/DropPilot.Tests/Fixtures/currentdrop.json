@@ -1,0 +1,25 @@
+{
+ "data": {
+  "currentUser": {
+   "id": "100000001",
+   "dropCurrentSession": {
+    "channel": {
+     "id": "7154733",
+     "name": "typicalgamer",
+     "displayName": "TypicalGamer",
+     "__typename": "Channel"
+    },
+    "game": {
+     "id": "33214",
+     "displayName": "Fortnite",
+     "__typename": "Game"
+    },
+    "currentMinutesWatched": 6,
+    "requiredMinutesWatched": 120,
+    "dropID": "81b95aa7-edcf-11f1-a31f-0a58a9feac02",
+    "__typename": "DropCurrentSession"
+   },
+   "__typename": "User"
+  }
+ }
+}

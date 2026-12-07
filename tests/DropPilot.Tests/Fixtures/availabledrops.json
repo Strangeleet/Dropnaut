@@ -1,0 +1,70 @@
+{
+ "data": {
+  "channel": {
+   "id": "7154733",
+   "viewerDropCampaigns": [
+    {
+     "id": "25190902-6dea-486d-831b-d39cfb8d0fd1",
+     "name": "Golden Community Day",
+     "game": {
+      "id": "33214",
+      "name": "Fortnite",
+      "__typename": "Game"
+     },
+     "detailsURL": "https://www.fortnite.com/news/out-of-time-chapter-finale-event-or-december-5",
+     "endAt": "2026-12-07T13:59:59.999Z",
+     "imageURL": "https://static-cdn.jtvnw.net/twitch-quests-assets/CAMPAIGN/47bc301c-ed01-4712-ae8b-9cabefb0feca.jpeg",
+     "eventBasedDrops": [],
+     "timeBasedDrops": [
+      {
+       "id": "81b95aa7-edcf-11f1-a31f-0a58a9feac02",
+       "name": "Golden Jonesy Outfit",
+       "startAt": "2026-12-05T14:00:00Z",
+       "endAt": "2026-12-07T13:59:59.999Z",
+       "benefitEdges": [
+        {
+         "benefit": {
+          "id": "053158f5-f0a9-4fd1-8a04-8bb813ce130a_CUSTOM_ID_555E52DC48825897467B92A51B54A1F3",
+          "name": "Golden Jonesy Outfit",
+          "game": {
+           "name": "Fortnite",
+           "id": "33214",
+           "__typename": "Game"
+          },
+          "imageAssetURL": "https://static-cdn.jtvnw.net/twitch-quests-assets/REWARD/68622a89-72f1-4ca6-a4be-b51d5c68dadd.jpeg",
+          "__typename": "DropBenefit"
+         },
+         "entitlementLimit": 1,
+         "__typename": "DropBenefitEdge"
+        }
+       ],
+       "requiredMinutesWatched": 120,
+       "requiredSubs": 0,
+       "__typename": "TimeBasedDrop"
+      }
+     ],
+     "summary": {
+      "includesMWRequirement": true,
+      "includesSubRequirement": false,
+      "isSitewide": false,
+      "isRewardCampaign": false,
+      "isPermanentlyDismissible": false,
+      "__typename": "DropCampaignSummary"
+     },
+     "localizedContent": {
+      "title": "Watch to earn Drops!",
+      "earnInstructions": "Get rewards by watching {Channel} while they're live in <x:bold>{Category}</x:bold>",
+      "actionItems": null,
+      "endDateText": "Ends on {EndDate}.",
+      "permanentDismissText": null,
+      "ctaText": "View Details",
+      "dismissText": "Dismiss",
+      "__typename": "DropCommunityHighlightCampaignLocalizedContent"
+     },
+     "__typename": "DropCampaign"
+    }
+   ],
+   "__typename": "Channel"
+  }
+ }
+}

@@ -1,0 +1,270 @@
+# DropPilot
+
+[![Última versión](https://img.shields.io/github/v/release/Strangeleet/DropPilot?label=descargar)](https://github.com/Strangeleet/DropPilot/releases/latest)
+[![Apoyar en Ko-fi](https://img.shields.io/badge/Ko--fi-Apoyar-ff5e5b?logo=ko-fi&logoColor=white)](https://ko-fi.com/strangeleet)
+
+*[Read in English](README.md)*
+
+Una app de escritorio para Windows que consigue drops de Twitch por ti. Elige la campaña de mayor
+prioridad que puedes conseguir, busca un canal en directo que la ofrezca, lo ve en tu nombre,
+muestra el progreso y reclama cada drop en cuanto se completa.
+
+- Interfaz oscura y de aspecto nativo hecha con [Avalonia](https://avaloniaui.net/), en inglés y
+  español (cada idioma nuevo es un solo archivo).
+- Vive en la bandeja del sistema, con el progreso en el texto del icono.
+- Hecha para no detenerse: reconecta con esperas crecientes, detecta el progreso atascado y cambia
+  de canal o de campaña solo cuando hace falta.
+- Ejecutable nativo (NativeAOT): no necesita instalar .NET y arranca en bastante menos de un segundo.
+- Se actualiza sola desde las versiones publicadas en este repositorio.
+
+## Qué hace
+
+1. **Comprueba tu sesión de Twitch** y carga el inventario y las campañas actuales y próximas.
+2. **Decide qué ver** según tu lista de prioridad, tus exclusiones y si la cuenta del juego está
+   vinculada.
+3. **Elige el mejor canal en directo** con drops activados (dentro de los canales que permite cada
+   campaña) y confirma con Twitch que la campaña se puede conseguir ahí. También puedes elegir el
+   canal tú.
+4. **Muestra el progreso** tal como lo informa Twitch: escucha los avisos en directo y, cuando no
+   llegan, se lo pregunta a Twitch.
+5. **Reclama** los drops completados y pasa al siguiente.
+6. **Se recupera sola**: cuando el directo termina, cambia de juego o pierde los drops, cuando los
+   minutos dejan de contar o se cae la red, reintenta, cambia de canal o recarga su estado.
+
+### Cada cuánto se actualiza el progreso
+
+Twitch cuenta el tiempo visto en minutos enteros y lo informa más o menos una vez por minuto, así
+que ese es el ritmo real de los números. Debajo de la barra de progreso la app indica cuándo llegó
+el último dato, de dónde vino (un aviso en directo o una consulta) y cuándo toca el siguiente.
+Entre uno y otro la barra avanza como estimación.
+
+### Cuando un canal deja de emitir
+
+La app lo detecta (el directo termina, el canal cambia de juego, se desactivan los drops o los
+minutos dejan de contar) y pasa a otro por su cuenta. No elige al azar: ordena los canales en
+directo y gana el que tiene más espectadores entre los que Twitch confirma para la campaña. Un
+canal elegido a mano se mantiene mientras siga en directo y contando.
+
+## Instalación
+
+Descarga `DropPilot-<versión>-win-x64.zip` desde la
+[última versión](https://github.com/Strangeleet/DropPilot/releases/latest), descomprímelo donde
+quieras y ejecuta `DropPilot.exe`. Necesita Windows 10 u 11 de 64 bits y nada más.
+
+## Uso
+
+| Página         | Para qué sirve                                                                                   |
+| -------------- | ------------------------------------------------------------------------------------------------ |
+| **Inicio**     | El drop en curso (imagen, progreso, tiempo restante, canal y juego), la cola y un resumen. Aquí se puede cambiar de canal. |
+| **Campañas**   | Todas las campañas con sus drops. Filtros, búsqueda y botones para priorizar, excluir o vincular la cuenta. |
+| **Prioridad**  | El orden de tu lista, los juegos excluidos y qué hacer cuando no queda nada de la lista. Los juegos se añaden desde un desplegable con los juegos que tienen campañas. |
+| **Actividad**  | Un registro legible de lo que va pasando. Se puede copiar y abrir la carpeta de registros.        |
+| **Ajustes**    | Opciones de drops, ventana y bandeja, notificaciones, idioma, actualizaciones, cuenta y datos.    |
+
+Cerrar o minimizar la ventana deja la app en la bandeja (se puede cambiar en *Ajustes*). Para
+salir, usa *Salir* en el menú del icono de la bandeja. Solo se ejecuta una instancia a la vez: al
+abrirla de nuevo se muestra la que ya está en marcha.
+
+**Las notificaciones** al reclamar un drop tienen dos estilos, que se eligen en *Ajustes*: la
+tarjeta propia de la app en la esquina de la pantalla, o una notificación estándar de Windows que
+además queda en el centro de notificaciones. *Enviar una prueba* muestra cómo se ve la elegida.
+
+**Iniciar con Windows** viene apagado. La app solo escribe en el registro de Windows como resultado
+de opciones que tú activas: la clave `Run` de tu usuario para *Iniciar con Windows* y el nombre de
+la app para las notificaciones de estilo Windows. Ambas se quitan al apagar la opción. Si mueves la
+carpeta de la app con *Iniciar con Windows* activado, la entrada se apunta al nuevo lugar la
+próxima vez que la app arranca.
+
+### Idioma
+
+El inglés es el idioma base y el español viene incluido; se elige en *Ajustes → Idioma*. El cambio
+se aplica al momento. El registro de actividad y los archivos de registro se escriben siempre en
+inglés.
+
+Para añadir un idioma, copia [`src/DropPilot.App/Assets/Lang/en.json`](src/DropPilot.App/Assets/Lang/en.json)
+como `<código>.json` (por ejemplo `pt.json`), traduce los textos y pon en `Language.Name` el nombre
+del idioma en ese mismo idioma. Para probar una traducción sin recompilar, deja el archivo en
+`%LOCALAPPDATA%\DropPilot\lang\`. Lo que le falte a una traducción se muestra en inglés, y las
+pruebas comprueban que todos los idiomas tienen los mismos textos y marcadores.
+
+### Actualizaciones
+
+Poco después de arrancar, y luego dos veces al día, la app pregunta a GitHub si hay una versión más
+nueva en este repositorio. Cuando la hay, aparece un botón en la parte superior de la ventana y en
+*Ajustes → Actualizaciones*; *Actualizar y reiniciar* la descarga, la verifica y reinicia la app.
+Tanto la comprobación como la instalación automática se pueden activar o desactivar ahí.
+
+La actualización se comprueba antes de instalarse: tiene que venir de las versiones de este
+repositorio, coincidir con el tamaño y el SHA-256 que GitHub publica para el archivo, y contener el
+ejecutable de la app. Los archivos en uso se apartan y los nuevos ocupan su lugar; si algo falla,
+se restauran los anteriores. No se envía nada sobre ti ni sobre tu cuenta de Twitch: la petición
+solo lleva el nombre y la versión de la app.
+
+### Opciones de línea de comandos
+
+| Opción                     | Efecto                                                                      |
+| -------------------------- | --------------------------------------------------------------------------- |
+| `--minimized`              | Arranca oculta en la bandeja.                                               |
+| `--data-dir <carpeta>`     | Usa otra carpeta de datos (permite instalaciones separadas).                |
+| `--import-from <carpeta>`  | Carpeta donde buscar el `cookies.jar` y el `settings.json` que importar.    |
+
+## Sesión de Twitch
+
+DropPilot necesita una sesión de Twitch. Hay tres formas de dársela:
+
+- **Iniciar sesión con el navegador.** Abre una ventana de Edge, Chrome u otro navegador basado en
+  Chromium con un perfil temporal; inicias sesión en Twitch y la ventana se cierra sola. El perfil
+  temporal se borra después.
+- **Importar desde un archivo.** En la pantalla de inicio de sesión o en *Ajustes → Cuenta de
+  Twitch*, con *Importar sesión…*: un archivo `cookies.jar` (una lista JSON de cookies con
+  `auth-token` y `unique_id` para `twitch.tv`).
+- **Reutilizar una sesión que encuentre (automático).** Si no tiene sesión propia, al arrancar
+  busca un `cookies.jar` en su carpeta y en las carpetas superiores. Si Twitch acepta el token, se
+  usa sin preguntar. Si junto a él hay un `settings.json`, se importan una sola vez la lista de
+  prioridad, las exclusiones y el modo de prioridad. Nunca cambia por su cuenta las opciones de
+  arranque.
+
+El token es un secreto y se trata como tal:
+
+- Se guarda **cifrado con DPAPI** (ámbito de usuario de Windows) en `session.bin`. Solo tu usuario,
+  en este equipo, puede descifrarlo.
+- Solo se envía a `gql.twitch.tv` e `id.twitch.tv`, siempre por HTTPS, y al websocket de Twitch.
+  Las imágenes y la búsqueda de actualizaciones usan conexiones aparte que nunca lo llevan.
+- Nunca se escribe en los registros: todo texto que va a un registro pasa antes por un filtro que
+  lo oculta.
+
+Si cierras sesión desde *Ajustes*, la app deja de importar sesiones automáticamente hasta que
+vuelvas a iniciar sesión o a importar una.
+
+## Dónde se guardan los datos
+
+Todo está en `%LOCALAPPDATA%\DropPilot\` (o en la carpeta indicada con `--data-dir`):
+
+| Elemento         | Contenido                                                          |
+| ---------------- | ------------------------------------------------------------------ |
+| `settings.json`  | Preferencias: prioridad, exclusiones y opciones.                   |
+| `session.bin`    | La sesión de Twitch, cifrada con DPAPI.                            |
+| `cache\`         | Carátulas e iconos descargados (se limpian a los 30 días) y la lista de juegos conocidos. |
+| `logs\`          | Un registro por día y, si alguna vez lo hay, `crash.log`.          |
+| `lang\`          | Traducciones adicionales opcionales.                               |
+| `update\`        | Carpeta de trabajo del actualizador.                               |
+
+Borrar esa carpeta deja la app como recién instalada.
+
+## Compilar
+
+| Para…                 | Necesitas                                                                    |
+| --------------------- | ---------------------------------------------------------------------------- |
+| Compilar y probar     | El [SDK de .NET 10](https://dotnet.microsoft.com/download).                   |
+| Publicar (NativeAOT)  | Además, Visual Studio o Build Tools con *Desarrollo para el escritorio con C++*. |
+
+```powershell
+dotnet build
+```
+
+```powershell
+dotnet test --project tests/DropPilot.Tests
+```
+
+```powershell
+dotnet run --project src/DropPilot.App
+```
+
+Las advertencias se tratan como errores, así que la compilación tiene que acabar con 0 errores y
+0 advertencias.
+
+### Publicar una versión
+
+1. Pon la nueva versión en `AppVersion`, en [`Directory.Build.props`](Directory.Build.props).
+2. Publica y empaqueta:
+
+   ```powershell
+   .\publish.ps1
+   ```
+
+   Deja la app en `dist\` (`DropPilot.exe` y las tres bibliotecas nativas del motor gráfico que van
+   a su lado) y el paquete en `artifacts\release\DropPilot-<versión>-win-x64.zip`.
+3. Crea la versión en GitHub con ese zip adjunto y la etiqueta `v<versión>`:
+
+   ```powershell
+   gh release create v0.2.0 artifacts\release\DropPilot-0.2.0-win-x64.zip --title "v0.2.0" --generate-notes
+   ```
+
+Las copias instaladas la encuentran en su siguiente comprobación. El actualizador toma la última
+versión que no sea borrador ni preliminar y, dentro de ella, el archivo cuyo nombre termina en
+`-win-x64.zip`. Las versiones tienen que poder leerse sin iniciar sesión, así que el repositorio
+debe ser público para que las actualizaciones funcionen.
+
+`publish.ps1` ejecuta `dotnet publish src/DropPilot.App -c Release -o dist` después de añadir la
+carpeta del instalador de Visual Studio al `PATH`, porque en algunos equipos el enlazador falla con
+`'vswhere.exe' is not recognized` si no se hace.
+
+### Por qué NativeAOT
+
+Se midieron las dos opciones con el mismo código en el mismo equipo:
+
+| Medida                              | NativeAOT (elegida)         | ReadyToRun + recorte (un solo archivo) |
+| ----------------------------------- | --------------------------- | -------------------------------------- |
+| Ventana visible, arranque en caliente | ~0,2 s                    | ~0,55 s                                |
+| Ventana visible, primer arranque    | ~2,5 s                      | ~4,4 s                                 |
+| Memoria con la ventana abierta      | ~158 MB (118 MB privados)   | ~196 MB (128 MB privados)              |
+| Hilos                               | 37                          | 45                                     |
+| Tamaño publicado                    | 44 MB (exe + 3 DLL)         | 70 MB (un exe)                         |
+
+NativeAOT arranca más del doble de rápido, usa menos memoria y ocupa menos. Su único inconveniente
+es que publica el exe junto a tres bibliotecas nativas en vez de un único archivo. Oculta en la
+bandeja, la app suelta las imágenes que tiene cargadas y devuelve a Windows la memoria que no usa.
+
+## Organización del código
+
+```
+DropPilot.slnx
+Directory.Build.props         Nombre de la app, versión, repositorio y ajustes comunes de compilación
+src/
+  DropPilot.Core/             Lógica sin interfaz
+    Auth/                     Sesión cifrada, importación e inicio de sesión con navegador
+    Config/                   Ajustes y rutas
+    Infra/                    Registro de actividad, esperas crecientes, límite de peticiones
+    Model/                    Campañas, drops, juegos y canales
+    Twitch/                   Cliente GQL, websocket, reproducción y lectura de respuestas
+    Engine/                   Reglas, planificador, selector de canal, vigilante y el motor
+    Update/                   Búsqueda de versiones, descarga, verificación y cambio de archivos
+  DropPilot.App/              Interfaz Avalonia (MVVM con CommunityToolkit.Mvvm)
+    Services/                 Anfitrión de la app, caché de imágenes, instancia única, notificaciones
+    Localization/             Carga de idiomas y la extensión de textos para XAML
+    Assets/Lang/              Un archivo JSON de textos por idioma
+    ViewModels/  Views/       Un par por página
+    Controls/  Styles/        Controles propios, paleta, iconos y estilos
+tests/
+  DropPilot.Tests/            Pruebas de lectura, reglas, selección, motor, actualizador e idiomas
+```
+
+El motor es un único bucle que recibe señales (avisos en directo, resultados de la reproducción,
+órdenes de la interfaz) y, después de cada una, vuelve a comprobar qué debería estar viendo. Todo
+el trabajo de red ocurre fuera del hilo de la interfaz.
+
+### Cambiar el nombre de la app
+
+El nombre, el repositorio desde el que se actualiza y el enlace de apoyo se definen en un solo
+lugar: `AppName`, `AppRepository` y `AppSupportUrl` en `Directory.Build.props`. De ahí salen el
+nombre del ejecutable, el título de la ventana, la carpeta de datos, el nombre de la instancia
+única y la entrada de inicio. Dejar vacío `AppRepository` o `AppSupportUrl` quita el actualizador o
+el botón de apoyo.
+
+## Solución de problemas
+
+- **El progreso no avanza y hay otra app o pestaña viendo Twitch con la misma cuenta.** Twitch
+  acredita un solo directo a la vez por cuenta, así que los minutos se reparten. Deja solo una.
+- **«Sin conexión».** La app reintenta sola con esperas crecientes; *Reintentar ahora* lo hace al
+  momento.
+- **De pronto pide iniciar sesión.** Twitch invalidó el token. Inicia sesión con el navegador o
+  importa una sesión nueva.
+- **Una campaña no se está consiguiendo.** Mira su tarjeta en *Campañas*: puede que su cuenta no
+  esté vinculada, que esté excluida, o que esté fuera de tu lista con el modo *Solo mi lista*.
+- **«Tienes la última versión» pero existe una más nueva.** El actualizador solo ve las versiones
+  públicas.
+
+## Apoyo
+
+DropPilot es gratis. Si te ahorra tiempo, puedes
+[invitarme un café en Ko-fi](https://ko-fi.com/strangeleet).

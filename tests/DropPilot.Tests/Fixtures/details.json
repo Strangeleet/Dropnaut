@@ -1,0 +1,649 @@
+[
+ {
+  "data": {
+   "user": {
+    "id": "100000001",
+    "dropCampaign": {
+     "id": "25190902-6dea-486d-831b-d39cfb8d0fd1",
+     "self": {
+      "isAccountConnected": true,
+      "__typename": "DropCampaignSelfEdge"
+     },
+     "allow": {
+      "channels": null,
+      "isEnabled": false,
+      "__typename": "DropCampaignACL"
+     },
+     "accountLinkURL": "https://www.fortnite.com/twitch-drops",
+     "description": "Tune into any Fortnite stream on Twitch between 9 AM ET on Saturday, December 5 and 9 AM ET on Monday, December 7 to earn the Solid Gold Jonesy Outfit. Drop is not exclusive to this campaign and can be refeatured in the Shop or a future Drop.",
+     "detailsURL": "https://www.fortnite.com/news/out-of-time-chapter-finale-event-or-december-5",
+     "endAt": "2026-12-07T13:59:59.999Z",
+     "eventBasedDrops": [],
+     "game": {
+      "id": "33214",
+      "slug": "fortnite",
+      "displayName": "Fortnite",
+      "__typename": "Game"
+     },
+     "imageURL": "https://static-cdn.jtvnw.net/twitch-quests-assets/CAMPAIGN/47bc301c-ed01-4712-ae8b-9cabefb0feca.jpeg",
+     "name": "Golden Community Day",
+     "owner": {
+      "id": "053158f5-f0a9-4fd1-8a04-8bb813ce130a",
+      "name": "Epic Games",
+      "__typename": "Organization"
+     },
+     "startAt": "2026-12-05T14:00:00Z",
+     "status": "ACTIVE",
+     "timeBasedDrops": [
+      {
+       "id": "81b95aa7-edcf-11f1-a31f-0a58a9feac02",
+       "requiredSubs": 0,
+       "benefitEdges": [
+        {
+         "benefit": {
+          "id": "053158f5-f0a9-4fd1-8a04-8bb813ce130a_CUSTOM_ID_555E52DC48825897467B92A51B54A1F3",
+          "createdAt": "2026-12-01T21:33:26.505Z",
+          "entitlementLimit": 1,
+          "game": {
+           "id": "33214",
+           "name": "Fortnite",
+           "__typename": "Game"
+          },
+          "imageAssetURL": "https://static-cdn.jtvnw.net/twitch-quests-assets/REWARD/68622a89-72f1-4ca6-a4be-b51d5c68dadd.jpeg",
+          "isIosAvailable": false,
+          "name": "Golden Jonesy Outfit",
+          "ownerOrganization": {
+           "id": "053158f5-f0a9-4fd1-8a04-8bb813ce130a",
+           "name": "Epic Games",
+           "__typename": "Organization"
+          },
+          "distributionType": "DIRECT_ENTITLEMENT",
+          "__typename": "DropBenefit"
+         },
+         "entitlementLimit": 1,
+         "__typename": "DropBenefitEdge"
+        }
+       ],
+       "endAt": "2026-12-07T13:59:59.999Z",
+       "name": "Golden Jonesy Outfit",
+       "preconditionDrops": null,
+       "requiredMinutesWatched": 120,
+       "startAt": "2026-12-05T14:00:00Z",
+       "__typename": "TimeBasedDrop"
+      }
+     ],
+     "__typename": "DropCampaign"
+    },
+    "__typename": "User"
+   }
+  }
+ },
+ {
+  "data": {
+   "user": {
+    "id": "100000001",
+    "dropCampaign": {
+     "id": "7372eede-5b2e-4a1d-b7d6-85df329ac4b9",
+     "self": {
+      "isAccountConnected": false,
+      "__typename": "DropCampaignSelfEdge"
+     },
+     "allow": {
+      "channels": null,
+      "isEnabled": false,
+      "__typename": "DropCampaignACL"
+     },
+     "accountLinkURL": "https://www.narakathegame.com/news/guide/20230710/35647_1097721.html",
+     "description": "Watch livestreams to claim your drops!",
+     "detailsURL": "https://www.narakathegame.com/news/official/20250723/32172_1249209.html",
+     "endAt": "2026-12-07T03:59:59.999Z",
+     "eventBasedDrops": [],
+     "game": {
+      "id": "515474",
+      "slug": "naraka-bladepoint",
+      "displayName": "NARAKA: BLADEPOINT",
+      "__typename": "Game"
+     },
+     "imageURL": "https://static-cdn.jtvnw.net/twitch-quests-assets/CAMPAIGN/26e84724-aa72-426d-a1dc-e42b0f650b4d.png",
+     "name": "JS2 Weekly 11.30",
+     "owner": {
+      "id": "417c83f8-80bc-400e-9cde-0c3289ee0a47",
+      "name": "NetEase",
+      "__typename": "Organization"
+     },
+     "startAt": "2026-11-30T04:00:00Z",
+     "status": "ACTIVE",
+     "timeBasedDrops": [
+      {
+       "id": "be4fd521-c3b4-11f1-a068-0a58a9feac02",
+       "requiredSubs": 0,
+       "benefitEdges": [
+        {
+         "benefit": {
+          "id": "417c83f8-80bc-400e-9cde-0c3289ee0a47_CUSTOM_ID_9135638",
+          "createdAt": "2026-10-09T05:13:43.955Z",
+          "entitlementLimit": 1,
+          "game": {
+           "id": "515474",
+           "name": "NARAKA: BLADEPOINT",
+           "__typename": "Game"
+          },
+          "imageAssetURL": "https://static-cdn.jtvnw.net/twitch-quests-assets/REWARD/5e195fb4-18a8-4700-8d30-fd628324dca6.png",
+          "isIosAvailable": false,
+          "name": "Special Random Gift",
+          "ownerOrganization": {
+           "id": "417c83f8-80bc-400e-9cde-0c3289ee0a47",
+           "name": "NetEase",
+           "__typename": "Organization"
+          },
+          "distributionType": "DIRECT_ENTITLEMENT",
+          "__typename": "DropBenefit"
+         },
+         "entitlementLimit": 1,
+         "__typename": "DropBenefitEdge"
+        }
+       ],
+       "endAt": "2026-12-07T03:59:59.999Z",
+       "name": "Special Random Gift",
+       "preconditionDrops": null,
+       "requiredMinutesWatched": 60,
+       "startAt": "2026-11-30T04:00:00Z",
+       "__typename": "TimeBasedDrop"
+      }
+     ],
+     "__typename": "DropCampaign"
+    },
+    "__typename": "User"
+   }
+  }
+ },
+ {
+  "data": {
+   "user": {
+    "id": "100000001",
+    "dropCampaign": {
+     "id": "eb8a4f2e-db23-4b3b-85e0-0298cc9ea670",
+     "self": {
+      "isAccountConnected": false,
+      "__typename": "DropCampaignSelfEdge"
+     },
+     "allow": {
+      "channels": null,
+      "isEnabled": false,
+      "__typename": "DropCampaignACL"
+     },
+     "accountLinkURL": "https://signin.ea.com/p/thirdparty/login?client_id=twitch_client&platformId=twitch",
+     "description": "Celebrate Zero Chill by watching your favorite creators play Madden NFL 27 Daily and earn drops to power up your ultimate team! ",
+     "detailsURL": "https://help.twitch.tv/s/article/mission-based-drops?language=en_US",
+     "endAt": "2026-12-07T04:59:59.999Z",
+     "eventBasedDrops": [],
+     "game": {
+      "id": "670138298",
+      "slug": "madden-nfl-27",
+      "displayName": "Madden NFL 27",
+      "__typename": "Game"
+     },
+     "imageURL": "https://static-cdn.jtvnw.net/twitch-quests-assets/CAMPAIGN/c5918fbb-41da-4b37-8053-e60b11775a3b.png",
+     "name": "Madden 27 Zero Chill 12/6",
+     "owner": {
+      "id": "fa395b5e-cadd-47d9-989d-fe511aa3dbb1",
+      "name": "Electronic Arts",
+      "__typename": "Organization"
+     },
+     "startAt": "2026-12-06T05:00:00Z",
+     "status": "ACTIVE",
+     "timeBasedDrops": [
+      {
+       "id": "e3b8312b-ee8c-11f1-a5e4-0a58a9feac02",
+       "requiredSubs": 0,
+       "benefitEdges": [
+        {
+         "benefit": {
+          "id": "fa395b5e-cadd-47d9-989d-fe511aa3dbb1_CUSTOM_ID_M27-Twitch-164",
+          "createdAt": "2026-12-02T19:50:12.263Z",
+          "entitlementLimit": 1,
+          "game": {
+           "id": "670138298",
+           "name": "Madden NFL 27",
+           "__typename": "Game"
+          },
+          "imageAssetURL": "https://static-cdn.jtvnw.net/twitch-quests-assets/REWARD/bca0f6f3-05cb-467c-b5c4-654b8a3579ea.png",
+          "isIosAvailable": false,
+          "name": "Madden Twitch Pack",
+          "ownerOrganization": {
+           "id": "fa395b5e-cadd-47d9-989d-fe511aa3dbb1",
+           "name": "Electronic Arts",
+           "__typename": "Organization"
+          },
+          "distributionType": "DIRECT_ENTITLEMENT",
+          "__typename": "DropBenefit"
+         },
+         "entitlementLimit": 1,
+         "__typename": "DropBenefitEdge"
+        }
+       ],
+       "endAt": "2026-12-07T04:59:59.999Z",
+       "name": "Madden Twitch Pack",
+       "preconditionDrops": null,
+       "requiredMinutesWatched": 15,
+       "startAt": "2026-12-06T05:00:00Z",
+       "__typename": "TimeBasedDrop"
+      },
+      {
+       "id": "e6aa60fd-ee8c-11f1-a1a7-0a58a9feac02",
+       "requiredSubs": 0,
+       "benefitEdges": [
+        {
+         "benefit": {
+          "id": "fa395b5e-cadd-47d9-989d-fe511aa3dbb1_CUSTOM_ID_M27-Twitch-165",
+          "createdAt": "2026-12-02T19:50:29.368Z",
+          "entitlementLimit": 1,
+          "game": {
+           "id": "670138298",
+           "name": "Madden NFL 27",
+           "__typename": "Game"
+          },
+          "imageAssetURL": "https://static-cdn.jtvnw.net/twitch-quests-assets/REWARD/cecd62ec-516d-4b76-894a-a8de2041c85d.png",
+          "isIosAvailable": false,
+          "name": "Madden Twitch Pack",
+          "ownerOrganization": {
+           "id": "fa395b5e-cadd-47d9-989d-fe511aa3dbb1",
+           "name": "Electronic Arts",
+           "__typename": "Organization"
+          },
+          "distributionType": "DIRECT_ENTITLEMENT",
+          "__typename": "DropBenefit"
+         },
+         "entitlementLimit": 1,
+         "__typename": "DropBenefitEdge"
+        }
+       ],
+       "endAt": "2026-12-07T04:59:59.999Z",
+       "name": "Madden Twitch Pack",
+       "preconditionDrops": null,
+       "requiredMinutesWatched": 30,
+       "startAt": "2026-12-06T05:00:00Z",
+       "__typename": "TimeBasedDrop"
+      }
+     ],
+     "__typename": "DropCampaign"
+    },
+    "__typename": "User"
+   }
+  }
+ },
+ {
+  "data": {
+   "user": {
+    "id": "100000001",
+    "dropCampaign": {
+     "id": "cb35d877-6cdc-469b-a540-a110082c829b",
+     "self": {
+      "isAccountConnected": false,
+      "__typename": "DropCampaignSelfEdge"
+     },
+     "allow": {
+      "channels": null,
+      "isEnabled": false,
+      "__typename": "DropCampaignACL"
+     },
+     "accountLinkURL": "https://account.bandainamcoid.com/sns.html?client_id=lgndsdt_ww&redirect_uri=https%3A%2F%2Fwww.twitch.tv%2Fdrops%2Fcampaigns&backto=https%3A%2F%2Fwww.twitch.tv%2Fdrops%2Fcampaigns&sns=twitch",
+     "description": "\"DRAGON BALL LEGENDS\" LEGENDS FESTIVAL 2026 Twitch Drops: Vol.1 is Here! \nDon't miss out on the chance to get in-game items such as Chrono Crystals!",
+     "detailsURL": "https://dble.bn-ent.net/news/en/other/8381/",
+     "endAt": "2026-12-07T05:59:59.999Z",
+     "eventBasedDrops": [],
+     "game": {
+      "id": "504921",
+      "slug": "dragon-ball-legends",
+      "displayName": "Dragon Ball Legends",
+      "__typename": "Game"
+     },
+     "imageURL": "https://static-cdn.jtvnw.net/twitch-quests-assets/CAMPAIGN/c5c2ab45-bff9-473a-8707-6bc8c9cead3b.png",
+     "name": "DRAGON BALL LEGEND: Vol.1",
+     "owner": {
+      "id": "20035618-1b2e-43ba-8f80-894f2aee1808",
+      "name": "Bandai/Namco",
+      "__typename": "Organization"
+     },
+     "startAt": "2026-11-21T05:00:00Z",
+     "status": "ACTIVE",
+     "timeBasedDrops": [
+      {
+       "id": "7d987e87-e26f-11f1-8253-0a58a9feac02",
+       "requiredSubs": 0,
+       "benefitEdges": [
+        {
+         "benefit": {
+          "id": "20035618-1b2e-43ba-8f80-894f2aee1808_CUSTOM_ID_DBL_Series1_15m",
+          "createdAt": "2026-11-17T02:37:24.066Z",
+          "entitlementLimit": 1,
+          "game": {
+           "id": "504921",
+           "name": "Dragon Ball Legends",
+           "__typename": "Game"
+          },
+          "imageAssetURL": "https://static-cdn.jtvnw.net/twitch-quests-assets/REWARD/68879e89-9e53-41a6-8dba-033facb40319.png",
+          "isIosAvailable": true,
+          "name": "Chrono Crystal x100",
+          "ownerOrganization": {
+           "id": "20035618-1b2e-43ba-8f80-894f2aee1808",
+           "name": "Bandai/Namco",
+           "__typename": "Organization"
+          },
+          "distributionType": "DIRECT_ENTITLEMENT",
+          "__typename": "DropBenefit"
+         },
+         "entitlementLimit": 1,
+         "__typename": "DropBenefitEdge"
+        }
+       ],
+       "endAt": "2026-12-07T05:59:59.999Z",
+       "name": "Chrono Crystal x100",
+       "preconditionDrops": null,
+       "requiredMinutesWatched": 15,
+       "startAt": "2026-11-21T05:00:00Z",
+       "__typename": "TimeBasedDrop"
+      },
+      {
+       "id": "9745a090-e26f-11f1-95ae-0a58a9feac02",
+       "requiredSubs": 0,
+       "benefitEdges": [
+        {
+         "benefit": {
+          "id": "20035618-1b2e-43ba-8f80-894f2aee1808_CUSTOM_ID_DBL_Series1_30m",
+          "createdAt": "2026-11-17T02:40:22.307Z",
+          "entitlementLimit": 1,
+          "game": {
+           "id": "504921",
+           "name": "Dragon Ball Legends",
+           "__typename": "Game"
+          },
+          "imageAssetURL": "https://static-cdn.jtvnw.net/twitch-quests-assets/REWARD/a024eaa0-ee93-400b-a952-db261b844609.png",
+          "isIosAvailable": true,
+          "name": "Chrono Crystal x100",
+          "ownerOrganization": {
+           "id": "20035618-1b2e-43ba-8f80-894f2aee1808",
+           "name": "Bandai/Namco",
+           "__typename": "Organization"
+          },
+          "distributionType": "DIRECT_ENTITLEMENT",
+          "__typename": "DropBenefit"
+         },
+         "entitlementLimit": 1,
+         "__typename": "DropBenefitEdge"
+        }
+       ],
+       "endAt": "2026-12-07T05:59:59.999Z",
+       "name": "Chrono Crystal x100",
+       "preconditionDrops": null,
+       "requiredMinutesWatched": 30,
+       "startAt": "2026-11-21T05:00:00Z",
+       "__typename": "TimeBasedDrop"
+      },
+      {
+       "id": "b0090b4d-e26f-11f1-b4a4-0a58a9feac02",
+       "requiredSubs": 0,
+       "benefitEdges": [
+        {
+         "benefit": {
+          "id": "20035618-1b2e-43ba-8f80-894f2aee1808_CUSTOM_ID_DBL_Series1_45m",
+          "createdAt": "2026-11-17T02:40:56.726Z",
+          "entitlementLimit": 1,
+          "game": {
+           "id": "504921",
+           "name": "Dragon Ball Legends",
+           "__typename": "Game"
+          },
+          "imageAssetURL": "https://static-cdn.jtvnw.net/twitch-quests-assets/REWARD/1e48c280-af81-4afb-91bc-cdef6d767f20.png",
+          "isIosAvailable": true,
+          "name": "Chrono Crystal x100",
+          "ownerOrganization": {
+           "id": "20035618-1b2e-43ba-8f80-894f2aee1808",
+           "name": "Bandai/Namco",
+           "__typename": "Organization"
+          },
+          "distributionType": "DIRECT_ENTITLEMENT",
+          "__typename": "DropBenefit"
+         },
+         "entitlementLimit": 1,
+         "__typename": "DropBenefitEdge"
+        }
+       ],
+       "endAt": "2026-12-07T05:59:59.999Z",
+       "name": "Chrono Crystal x100",
+       "preconditionDrops": null,
+       "requiredMinutesWatched": 45,
+       "startAt": "2026-11-21T05:00:00Z",
+       "__typename": "TimeBasedDrop"
+      },
+      {
+       "id": "c6580c47-e26f-11f1-8940-0a58a9feac02",
+       "requiredSubs": 0,
+       "benefitEdges": [
+        {
+         "benefit": {
+          "id": "20035618-1b2e-43ba-8f80-894f2aee1808_CUSTOM_ID_DBL_Series1_60m",
+          "createdAt": "2026-11-17T02:42:34.875Z",
+          "entitlementLimit": 1,
+          "game": {
+           "id": "504921",
+           "name": "Dragon Ball Legends",
+           "__typename": "Game"
+          },
+          "imageAssetURL": "https://static-cdn.jtvnw.net/twitch-quests-assets/REWARD/964489c0-dd0f-4449-ba62-22bfba43a676.png",
+          "isIosAvailable": true,
+          "name": "EN Tank +100 x3",
+          "ownerOrganization": {
+           "id": "20035618-1b2e-43ba-8f80-894f2aee1808",
+           "name": "Bandai/Namco",
+           "__typename": "Organization"
+          },
+          "distributionType": "DIRECT_ENTITLEMENT",
+          "__typename": "DropBenefit"
+         },
+         "entitlementLimit": 1,
+         "__typename": "DropBenefitEdge"
+        }
+       ],
+       "endAt": "2026-12-07T05:59:59.999Z",
+       "name": "EN Tank +100 x3",
+       "preconditionDrops": null,
+       "requiredMinutesWatched": 60,
+       "startAt": "2026-11-21T05:00:00Z",
+       "__typename": "TimeBasedDrop"
+      },
+      {
+       "id": "d34e31ea-e26f-11f1-8253-0a58a9feac02",
+       "requiredSubs": 0,
+       "benefitEdges": [
+        {
+         "benefit": {
+          "id": "20035618-1b2e-43ba-8f80-894f2aee1808_CUSTOM_ID_DBL_Series1_90m",
+          "createdAt": "2026-11-17T02:41:44.005Z",
+          "entitlementLimit": 1,
+          "game": {
+           "id": "504921",
+           "name": "Dragon Ball Legends",
+           "__typename": "Game"
+          },
+          "imageAssetURL": "https://static-cdn.jtvnw.net/twitch-quests-assets/REWARD/6f0c3bce-3116-4808-889a-dcb15e36da1a.png",
+          "isIosAvailable": true,
+          "name": "Chrono Crystal x100",
+          "ownerOrganization": {
+           "id": "20035618-1b2e-43ba-8f80-894f2aee1808",
+           "name": "Bandai/Namco",
+           "__typename": "Organization"
+          },
+          "distributionType": "DIRECT_ENTITLEMENT",
+          "__typename": "DropBenefit"
+         },
+         "entitlementLimit": 1,
+         "__typename": "DropBenefitEdge"
+        }
+       ],
+       "endAt": "2026-12-07T05:59:59.999Z",
+       "name": "Chrono Crystal x100",
+       "preconditionDrops": null,
+       "requiredMinutesWatched": 90,
+       "startAt": "2026-11-21T05:00:00Z",
+       "__typename": "TimeBasedDrop"
+      },
+      {
+       "id": "e0dc1013-e26f-11f1-a385-0a58a9feac02",
+       "requiredSubs": 0,
+       "benefitEdges": [
+        {
+         "benefit": {
+          "id": "20035618-1b2e-43ba-8f80-894f2aee1808_CUSTOM_ID_DBL_Series1_120m",
+          "createdAt": "2026-11-17T02:43:51.588Z",
+          "entitlementLimit": 1,
+          "game": {
+           "id": "504921",
+           "name": "Dragon Ball Legends",
+           "__typename": "Game"
+          },
+          "imageAssetURL": "https://static-cdn.jtvnw.net/twitch-quests-assets/REWARD/77e18c09-c291-4a4b-a7a2-d30bcb105979.png",
+          "isIosAvailable": true,
+          "name": "Slot Remover x50",
+          "ownerOrganization": {
+           "id": "20035618-1b2e-43ba-8f80-894f2aee1808",
+           "name": "Bandai/Namco",
+           "__typename": "Organization"
+          },
+          "distributionType": "DIRECT_ENTITLEMENT",
+          "__typename": "DropBenefit"
+         },
+         "entitlementLimit": 1,
+         "__typename": "DropBenefitEdge"
+        }
+       ],
+       "endAt": "2026-12-07T05:59:59.999Z",
+       "name": "Slot Remover x50",
+       "preconditionDrops": null,
+       "requiredMinutesWatched": 120,
+       "startAt": "2026-11-21T05:00:00Z",
+       "__typename": "TimeBasedDrop"
+      },
+      {
+       "id": "e74ec7c5-e26f-11f1-b4a4-0a58a9feac02",
+       "requiredSubs": 0,
+       "benefitEdges": [
+        {
+         "benefit": {
+          "id": "20035618-1b2e-43ba-8f80-894f2aee1808_CUSTOM_ID_DBL_Series1_180m",
+          "createdAt": "2026-11-17T02:44:55.981Z",
+          "entitlementLimit": 1,
+          "game": {
+           "id": "504921",
+           "name": "Dragon Ball Legends",
+           "__typename": "Game"
+          },
+          "imageAssetURL": "https://static-cdn.jtvnw.net/twitch-quests-assets/REWARD/20e2e810-f51f-4f43-951a-d29d829ba3ad.png",
+          "isIosAvailable": true,
+          "name": "Slot Remover x50",
+          "ownerOrganization": {
+           "id": "20035618-1b2e-43ba-8f80-894f2aee1808",
+           "name": "Bandai/Namco",
+           "__typename": "Organization"
+          },
+          "distributionType": "DIRECT_ENTITLEMENT",
+          "__typename": "DropBenefit"
+         },
+         "entitlementLimit": 1,
+         "__typename": "DropBenefitEdge"
+        }
+       ],
+       "endAt": "2026-12-07T05:59:59.999Z",
+       "name": "Slot Remover x50",
+       "preconditionDrops": null,
+       "requiredMinutesWatched": 180,
+       "startAt": "2026-11-21T05:00:00Z",
+       "__typename": "TimeBasedDrop"
+      }
+     ],
+     "__typename": "DropCampaign"
+    },
+    "__typename": "User"
+   }
+  }
+ },
+ {
+  "data": {
+   "user": {
+    "id": "100000001",
+    "dropCampaign": {
+     "id": "9f52d581-7398-4b14-be3d-ed991983669a",
+     "self": {
+      "isAccountConnected": false,
+      "__typename": "DropCampaignSelfEdge"
+     },
+     "allow": {
+      "channels": null,
+      "isEnabled": false,
+      "__typename": "DropCampaignACL"
+     },
+     "accountLinkURL": "https://www.twitch.tv/",
+     "description": "Tune into Ludwig's Fast53 to earn a badge.",
+     "detailsURL": "https://help.twitch.tv/s/article/twitch-chat-badges-guide",
+     "endAt": "2026-12-07T07:59:59.999Z",
+     "eventBasedDrops": [],
+     "game": {
+      "id": "617198044",
+      "slug": "fast53",
+      "displayName": "Fast53",
+      "__typename": "Game"
+     },
+     "imageURL": "https://static-cdn.jtvnw.net/twitch-quests-assets/CAMPAIGN/d2e06f80-c889-4179-bf50-6895fbeec472.png",
+     "name": "Fast53",
+     "owner": {
+      "id": "d32de13d-937e-4196-8198-1a7f875f295a",
+      "name": "Twitch Gaming",
+      "__typename": "Organization"
+     },
+     "startAt": "2026-12-04T08:00:00Z",
+     "status": "ACTIVE",
+     "timeBasedDrops": [
+      {
+       "id": "2d9f3bd6-eda8-11f1-94c6-0a58a9feac02",
+       "requiredSubs": 0,
+       "benefitEdges": [
+        {
+         "benefit": {
+          "id": "bda2b98c-eeab-11f1-9d9c-0a58a9feac02",
+          "createdAt": "2026-12-02T23:54:41.357Z",
+          "entitlementLimit": 1,
+          "game": {
+           "id": "617198044",
+           "name": "Fast53",
+           "__typename": "Game"
+          },
+          "imageAssetURL": "https://static-cdn.jtvnw.net/twitch-quests-assets/REWARD/87033e40-f55e-4132-931c-f13acae13daa.png",
+          "isIosAvailable": false,
+          "name": "Fast53",
+          "ownerOrganization": {
+           "id": "d32de13d-937e-4196-8198-1a7f875f295a",
+           "name": "Twitch Gaming",
+           "__typename": "Organization"
+          },
+          "distributionType": "BADGE",
+          "__typename": "DropBenefit"
+         },
+         "entitlementLimit": 1,
+         "__typename": "DropBenefitEdge"
+        }
+       ],
+       "endAt": "2026-12-07T07:59:59.999Z",
+       "name": "Fast53",
+       "preconditionDrops": null,
+       "requiredMinutesWatched": 600,
+       "startAt": "2026-12-04T08:00:00Z",
+       "__typename": "TimeBasedDrop"
+      }
+     ],
+     "__typename": "DropCampaign"
+    },
+    "__typename": "User"
+   }
+  }
+ }
+]

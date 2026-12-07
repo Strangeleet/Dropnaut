@@ -1,0 +1,171 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:DropPilot.App.ViewModels"
+        xmlns:v="using:DropPilot.App.Views"
+        xmlns:c="using:DropPilot.App.Controls"
+        xmlns:l="using:DropPilot.App.Localization"
+        xmlns:chrome="using:Avalonia.Controls.Chrome"
+        x:Class="DropPilot.App.Views.MainWindow"
+        x:DataType="vm:MainViewModel"
+        Title="{Binding AppName}"
+        Icon="/Assets/app.ico"
+        Width="1140" Height="760"
+        MinWidth="940" MinHeight="620"
+        WindowStartupLocation="CenterScreen"
+        ExtendClientAreaToDecorationsHint="True"
+        ExtendClientAreaTitleBarHeightHint="48"
+        chrome:WindowDrawnDecorations.TitleBarDecorations="MinimizeButton, MaximizeButton, CloseButton"
+        Background="{StaticResource BgBrush}"
+        Foreground="{StaticResource TextBrush}"
+        FontSize="13">
+
+  <Window.DataTemplates>
+    <DataTemplate DataType="vm:HomeViewModel">
+      <v:HomeView />
+    </DataTemplate>
+    <DataTemplate DataType="vm:CampaignsViewModel">
+      <v:CampaignsView />
+    </DataTemplate>
+    <DataTemplate DataType="vm:PriorityViewModel">
+      <v:PriorityView />
+    </DataTemplate>
+    <DataTemplate DataType="vm:ActivityViewModel">
+      <v:ActivityView />
+    </DataTemplate>
+    <DataTemplate DataType="vm:SettingsViewModel">
+      <v:SettingsView />
+    </DataTemplate>
+  </Window.DataTemplates>
+
+  <Grid ColumnDefinitions="228,*">
+
+    <!-- ───────── Side rail ───────── -->
+    <Border Grid.Column="0"
+            Background="{StaticResource RailBrush}"
+            BorderBrush="{StaticResource LineBrush}"
+            BorderThickness="0,0,1,0">
+      <DockPanel Margin="14,0,14,14">
+
+        <Border DockPanel.Dock="Top" Height="64" Background="Transparent"
+                chrome:WindowDecorationProperties.ElementRole="TitleBar">
+          <StackPanel Orientation="Horizontal" Spacing="10" Margin="6,6,0,0" IsHitTestVisible="False">
+            <Image Source="/Assets/app-256.png" Width="28" Height="28"
+                   RenderOptions.BitmapInterpolationMode="HighQuality" />
+            <TextBlock Text="{Binding AppName}" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center" />
+          </StackPanel>
+        </Border>
+
+        <TextBlock DockPanel.Dock="Bottom" Classes="muted" Text="{Binding VersionText}"
+                   FontSize="11" Margin="8,10,0,0" />
+
+        <Button DockPanel.Dock="Bottom" Classes="btn ghost small" HorizontalAlignment="Stretch"
+                Margin="0,8,0,0" Command="{Binding OpenSupportCommand}" IsVisible="{Binding HasSupport}"
+                ToolTip.Tip="{l:T Support.Tip}">
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <c:LineIcon Data="{StaticResource IconCoffee}" Width="15" Height="15"
+                        Foreground="{StaticResource Accent2Brush}" />
+            <TextBlock Text="{l:T Support.Button}" />
+          </StackPanel>
+        </Button>
+
+        <Border DockPanel.Dock="Bottom" Classes="well" Padding="10" IsVisible="{Binding IsSignedIn}">
+          <Grid ColumnDefinitions="Auto,*">
+            <Border Width="32" Height="32" CornerRadius="16" Background="{StaticResource AccentSoftBrush}">
+              <TextBlock Text="{Binding AccountInitial}" HorizontalAlignment="Center" VerticalAlignment="Center"
+                         FontWeight="SemiBold" Foreground="{StaticResource AccentTextBrush}" />
+            </Border>
+            <StackPanel Grid.Column="1" Margin="10,0,0,0" VerticalAlignment="Center" Spacing="2">
+              <TextBlock Text="{Binding AccountName}" FontWeight="Medium" TextTrimming="CharacterEllipsis" />
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <Ellipse Classes="dot" Classes.on="{Binding IsRealtimeConnected}" Width="6" Height="6" />
+                <TextBlock Classes="muted" Text="{Binding RealtimeText}" FontSize="11" />
+              </StackPanel>
+            </StackPanel>
+          </Grid>
+        </Border>
+
+        <ListBox Classes="nav" SelectedIndex="{Binding SelectedIndex}" Margin="0,6,0,0">
+          <ListBoxItem>
+            <StackPanel Orientation="Horizontal" Spacing="12">
+              <c:LineIcon Data="{StaticResource IconHome}" />
+              <TextBlock Text="{l:T Nav.Home}" VerticalAlignment="Center" />
+            </StackPanel>
+          </ListBoxItem>
+          <ListBoxItem>
+            <StackPanel Orientation="Horizontal" Spacing="12">
+              <c:LineIcon Data="{StaticResource IconGrid}" />
+              <TextBlock Text="{l:T Nav.Campaigns}" VerticalAlignment="Center" />
+            </StackPanel>
+          </ListBoxItem>
+          <ListBoxItem>
+            <StackPanel Orientation="Horizontal" Spacing="12">
+              <c:LineIcon Data="{StaticResource IconPriority}" />
+              <TextBlock Text="{l:T Nav.Priority}" VerticalAlignment="Center" />
+            </StackPanel>
+          </ListBoxItem>
+          <ListBoxItem>
+            <StackPanel Orientation="Horizontal" Spacing="12">
+              <c:LineIcon Data="{StaticResource IconActivity}" />
+              <TextBlock Text="{l:T Nav.Activity}" VerticalAlignment="Center" />
+            </StackPanel>
+          </ListBoxItem>
+          <ListBoxItem>
+            <StackPanel Orientation="Horizontal" Spacing="12">
+              <c:LineIcon Data="{StaticResource IconSettings}" />
+              <TextBlock Text="{l:T Nav.Settings}" VerticalAlignment="Center" />
+            </StackPanel>
+          </ListBoxItem>
+        </ListBox>
+      </DockPanel>
+    </Border>
+
+    <!-- ───────── Content ───────── -->
+    <Grid Grid.Column="1" RowDefinitions="56,*">
+      <Panel Grid.Row="0">
+        <Border Background="Transparent" chrome:WindowDecorationProperties.ElementRole="TitleBar" />
+        <Grid ColumnDefinitions="Auto,Auto,*,Auto" Margin="28,0,150,0">
+          <TextBlock Grid.Column="0" Text="{Binding PageTitle}" FontSize="19" FontWeight="SemiBold"
+                     VerticalAlignment="Center" IsHitTestVisible="False" />
+          <Border Grid.Column="1" Classes="chip" Margin="14,2,0,0" IsHitTestVisible="False">
+            <StackPanel Orientation="Horizontal" Spacing="7">
+              <Ellipse Classes="dot" Classes.on="{Binding IsWatching}" Classes.paused="{Binding IsPaused}"
+                       Classes.warn="{Binding IsTroubled}" Width="7" Height="7" />
+              <TextBlock Text="{Binding StatusText}" />
+            </StackPanel>
+          </Border>
+          <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center"
+                      IsVisible="{Binding IsSignedIn}"
+                      chrome:WindowDecorationProperties.ElementRole="User">
+            <Button Classes="btn primary small" Command="{Binding ShowSettingsCommand}" Margin="0,0,6,0"
+                    IsVisible="{Binding Updates.IsAvailable}">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <c:LineIcon Data="{StaticResource IconDownload}" Width="13" Height="13" />
+                <TextBlock Text="{Binding Updates.BadgeText}" />
+              </StackPanel>
+            </Button>
+            <Button Classes="btn ghost icon" Command="{Binding ReloadCommand}"
+                    ToolTip.Tip="{l:T Tooltip.ReloadInventory}" AutomationProperties.Name="{l:T Tooltip.ReloadInventory}">
+              <c:LineIcon Data="{StaticResource IconRefresh}" Width="16" Height="16" />
+            </Button>
+            <Button Classes="btn ghost small" Command="{Binding TogglePauseCommand}">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <Panel>
+                  <c:LineIcon Data="{StaticResource IconPause}" Width="14" Height="14" IsVisible="{Binding !IsPaused}" />
+                  <c:LineIcon Data="{StaticResource IconPlay}" Width="14" Height="14" IsVisible="{Binding IsPaused}" />
+                </Panel>
+                <TextBlock Text="{Binding PauseLabel}" />
+              </StackPanel>
+            </Button>
+          </StackPanel>
+        </Grid>
+      </Panel>
+
+      <ContentControl Grid.Row="1" Content="{Binding CurrentPage}" />
+    </Grid>
+
+    <!-- ───────── Signed out ───────── -->
+    <Panel Grid.Column="0" Grid.ColumnSpan="2" IsVisible="{Binding Login.IsVisible}">
+      <v:LoginView DataContext="{Binding Login}" />
+    </Panel>
+  </Grid>
+</Window>

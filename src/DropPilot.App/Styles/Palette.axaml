@@ -1,0 +1,57 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <!-- App palette. Changing the colors here changes the whole UI. -->
+  <Color x:Key="BgColor">#0D0F14</Color>
+  <Color x:Key="AccentColor">#7C5CFF</Color>
+  <Color x:Key="Accent2Color">#22D3EE</Color>
+
+  <SolidColorBrush x:Key="BgBrush" Color="#0D0F14" />
+  <SolidColorBrush x:Key="RailBrush" Color="#0A0C10" />
+  <SolidColorBrush x:Key="SurfaceBrush" Color="#141821" />
+  <SolidColorBrush x:Key="Surface2Brush" Color="#1B2030" />
+  <SolidColorBrush x:Key="Surface3Brush" Color="#242B3D" />
+  <SolidColorBrush x:Key="LineBrush" Color="#222838" />
+  <SolidColorBrush x:Key="LineStrongBrush" Color="#333C52" />
+  <SolidColorBrush x:Key="TextBrush" Color="#E8EBF2" />
+  <SolidColorBrush x:Key="Text2Brush" Color="#9AA3B5" />
+  <SolidColorBrush x:Key="MutedBrush" Color="#667089" />
+  <SolidColorBrush x:Key="AccentBrush" Color="#7C5CFF" />
+  <SolidColorBrush x:Key="AccentSoftBrush" Color="#267C5CFF" />
+  <SolidColorBrush x:Key="AccentTextBrush" Color="#B4A2FF" />
+  <SolidColorBrush x:Key="Accent2Brush" Color="#22D3EE" />
+  <SolidColorBrush x:Key="SuccessBrush" Color="#34D399" />
+  <SolidColorBrush x:Key="SuccessSoftBrush" Color="#2234D399" />
+  <SolidColorBrush x:Key="WarningBrush" Color="#FBBF24" />
+  <SolidColorBrush x:Key="WarningSoftBrush" Color="#22FBBF24" />
+  <SolidColorBrush x:Key="DangerBrush" Color="#F87171" />
+  <SolidColorBrush x:Key="DangerSoftBrush" Color="#22F87171" />
+
+  <LinearGradientBrush x:Key="AccentGradient" StartPoint="0%,50%" EndPoint="100%,50%">
+    <GradientStop Offset="0" Color="#7C5CFF" />
+    <GradientStop Offset="1" Color="#22D3EE" />
+  </LinearGradientBrush>
+
+  <LinearGradientBrush x:Key="HeroGradient" StartPoint="0%,0%" EndPoint="100%,100%">
+    <GradientStop Offset="0" Color="#1D1A38" />
+    <GradientStop Offset="0.55" Color="#151A26" />
+    <GradientStop Offset="1" Color="#10202A" />
+  </LinearGradientBrush>
+
+  <!-- Overrides on the base theme so the standard controls follow the palette. -->
+  <SolidColorBrush x:Key="TextControlBackground" Color="#1B2030" />
+  <SolidColorBrush x:Key="TextControlBackgroundPointerOver" Color="#1F2537" />
+  <SolidColorBrush x:Key="TextControlBackgroundFocused" Color="#11141B" />
+  <SolidColorBrush x:Key="TextControlBorderBrush" Color="#222838" />
+  <SolidColorBrush x:Key="TextControlBorderBrushPointerOver" Color="#333C52" />
+  <SolidColorBrush x:Key="TextControlBorderBrushFocused" Color="#7C5CFF" />
+  <SolidColorBrush x:Key="TextControlForeground" Color="#E8EBF2" />
+  <SolidColorBrush x:Key="TextControlForegroundPointerOver" Color="#E8EBF2" />
+  <SolidColorBrush x:Key="TextControlForegroundFocused" Color="#E8EBF2" />
+  <SolidColorBrush x:Key="TextControlPlaceholderForeground" Color="#667089" />
+  <SolidColorBrush x:Key="TextControlPlaceholderForegroundPointerOver" Color="#667089" />
+  <SolidColorBrush x:Key="TextControlPlaceholderForegroundFocused" Color="#667089" />
+  <Thickness x:Key="TextControlBorderThemeThickness">1</Thickness>
+  <Thickness x:Key="TextControlBorderThemeThicknessFocused">1</Thickness>
+  <CornerRadius x:Key="ControlCornerRadius">10</CornerRadius>
+  <CornerRadius x:Key="OverlayCornerRadius">12</CornerRadius>
+</ResourceDictionary>
