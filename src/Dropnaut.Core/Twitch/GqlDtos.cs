@@ -360,6 +360,45 @@ internal sealed class ValidateDto
     public long? ExpiresIn { get; init; }
 }
 
+// id.twitch.tv/oauth2/device
+internal sealed class DeviceCodeDto
+{
+    [JsonPropertyName("device_code")]
+    public string? DeviceCode { get; init; }
+
+    [JsonPropertyName("user_code")]
+    public string? UserCode { get; init; }
+
+    [JsonPropertyName("verification_uri")]
+    public string? VerificationUri { get; init; }
+
+    [JsonPropertyName("interval")]
+    public double? Interval { get; init; }
+
+    [JsonPropertyName("expires_in")]
+    public double? ExpiresIn { get; init; }
+}
+
+// id.twitch.tv/oauth2/token
+internal sealed class TokenDto
+{
+    [JsonPropertyName("access_token")]
+    public string? AccessToken { get; init; }
+
+    [JsonPropertyName("refresh_token")]
+    public string? RefreshToken { get; init; }
+}
+
+// What id.twitch.tv answers when it says no.
+internal sealed class OAuthErrorDto
+{
+    [JsonPropertyName("message")]
+    public string? Message { get; init; }
+
+    [JsonPropertyName("error")]
+    public string? Error { get; init; }
+}
+
 [JsonSourceGenerationOptions(
     PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase,
     NumberHandling = JsonNumberHandling.AllowReadingFromString)]
@@ -373,4 +412,7 @@ internal sealed class ValidateDto
 [JsonSerializable(typeof(CurrentDropData))]
 [JsonSerializable(typeof(ClaimData))]
 [JsonSerializable(typeof(ValidateDto))]
+[JsonSerializable(typeof(DeviceCodeDto))]
+[JsonSerializable(typeof(TokenDto))]
+[JsonSerializable(typeof(OAuthErrorDto))]
 internal sealed partial class TwitchJsonContext : JsonSerializerContext;

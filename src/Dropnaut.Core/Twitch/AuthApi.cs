@@ -5,12 +5,17 @@ using System.Text.Json;
 namespace Dropnaut.Core.Twitch;
 
 /// <summary>Result of validating a token against Twitch.</summary>
-public sealed record TokenInfo(string UserId, string Login, string ClientId);
+/// <param name="ExpiresIn">For how long Twitch says the token is still good; null when it does not say.</param>
+public sealed record TokenInfo(string UserId, string Login, string ClientId, TimeSpan? ExpiresIn = null);
 
-/// <summary>Token validation and device id retrieval.</summary>
+/// <summary>A token renewed by Twitch, with the key to renew it the next time.</summary>
+public sealed record RenewedToken(string AccessToken, string? RefreshToken);
+
+/// <summary>Token validation, renewal and device id retrieval.</summary>
 public sealed class AuthApi
 {
     private static readonly Uri ValidateEndpoint = new("https://id.twitch.tv/oauth2/validate");
+    private static readonly Uri TokenEndpoint = new("https://id.twitch.tv/oauth2/token");
     private static readonly TimeSpan RequestTimeout = TimeSpan.FromSeconds(15);
 
     private readonly TwitchHttp _http;
@@ -56,12 +61,79 @@ public sealed class AuthApi
         {
             var dto = JsonSerializer.Deserialize(result.Body, TwitchJsonContext.Default.ValidateDto);
             return dto is { UserId: { Length: > 0 } userId, ClientId: { Length: > 0 } clientId }
-                ? new TokenInfo(userId, dto.Login ?? userId, clientId)
+                ? new TokenInfo(userId, dto.Login ?? userId, clientId, dto.ExpiresIn is > 0 ? TimeSpan.FromSeconds(dto.ExpiresIn.Value) : null)
                 : null;
         }
         catch (JsonException exception)
         {
             throw new TwitchUnavailableException("Session validation returned an unexpected format.", exception);
+        }
+    }
+
+    /// <summary>
+    /// Trades the renewal key of an expired token for a new token. Null when Twitch does not
+    /// accept the key any more; network failures propagate as <see cref="TwitchUnavailableException"/>.
+    /// </summary>
+    public async Task<RenewedToken?> RenewAsync(ClientProfile profile, string refreshToken, CancellationToken cancellationToken)
+    {
+        HttpResult result;
+        try
+        {
+            using var request = new HttpRequestMessage(HttpMethod.Post, TokenEndpoint)
+            {
+                Content = new FormUrlEncodedContent(
+                [
+                    new("client_id", profile.ClientId),
+                    new("grant_type", "refresh_token"),
+                    new("refresh_token", refreshToken),
+                ]),
+            };
+            request.Headers.TryAddWithoutValidation("User-Agent", profile.UserAgents[0]);
+            result = await _http.SendAsync(request, RequestTimeout, cancellationToken).ConfigureAwait(false);
+        }
+        catch (Exception exception) when (TwitchHttp.IsTransient(exception))
+        {
+            throw new TwitchUnavailableException("Could not reach Twitch to renew the session.", exception);
+        }
+
+        // Being told to slow down says nothing about the key: only a plain refusal ends the session.
+        if ((int)result.Status is >= 400 and < 500 && result.Status != HttpStatusCode.TooManyRequests)
+        {
+            return null;
+        }
+
+        if (!result.IsSuccess)
+        {
+            throw new TwitchUnavailableException($"Renewing the session returned HTTP {(int)result.Status}.");
+        }
+
+        return ReadToken(result.Body) is { AccessToken: { Length: > 0 } token } dto
+            ? new RenewedToken(token, dto.RefreshToken)
+            : null;
+    }
+
+    internal static TokenDto? ReadToken(byte[] body)
+    {
+        try
+        {
+            return JsonSerializer.Deserialize(body, TwitchJsonContext.Default.TokenDto);
+        }
+        catch (JsonException)
+        {
+            return null;
+        }
+    }
+
+    /// <summary>The reason Twitch gives when it says no, if it gives one.</summary>
+    internal static string? ReadError(byte[] body)
+    {
+        try
+        {
+            return JsonSerializer.Deserialize(body, TwitchJsonContext.Default.OAuthErrorDto) is { } dto ? dto.Message ?? dto.Error : null;
+        }
+        catch (JsonException)
+        {
+            return null;
         }
     }
 

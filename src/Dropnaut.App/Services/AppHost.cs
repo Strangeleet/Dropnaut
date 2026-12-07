@@ -26,7 +26,15 @@ public enum SessionPhase
 /// Session state as the interface shows it. The message is kept as a translation key so it can be
 /// shown again in another language.
 /// </summary>
-public sealed record SessionView(SessionPhase Phase, string? Login = null, string? MessageKey = null, object? MessageArgument = null)
+/// <param name="Code">While signing in with a code: the code Twitch shows on its page.</param>
+/// <param name="CodePage">The Twitch page where that code is approved.</param>
+public sealed record SessionView(
+    SessionPhase Phase,
+    string? Login = null,
+    string? MessageKey = null,
+    object? MessageArgument = null,
+    string? Code = null,
+    string? CodePage = null)
 {
     public string? Message => MessageKey is null ? null : Loc.T(MessageKey, MessageArgument);
 }
@@ -435,8 +443,17 @@ public sealed class AppHost
         SaveSettings();
     }
 
-    /// <summary>Opens the browser to sign in to Twitch and waits for the outcome.</summary>
-    public async Task LoginWithBrowserAsync()
+    /// <summary>
+    /// Signs in with a code: Twitch hands one out, its page opens as one more tab of the user's own
+    /// browser, where they are usually signed in already, and the app waits for the approval.
+    /// </summary>
+    public Task LoginWithCodeAsync() => SignInAsync(SignInWithCodeAsync);
+
+    /// <summary>Signs in through a separate browser window, kept apart from the user's own browser.</summary>
+    public Task LoginWithBrowserAsync() => SignInAsync(SignInWithWindowAsync);
+
+    /// <summary>What every way of signing in shares: one at a time, cancellable, and never a silent failure.</summary>
+    private async Task SignInAsync(Func<int, CancellationToken, Task> method)
     {
         if (_demo is not null)
         {
@@ -452,58 +469,23 @@ public sealed class AppHost
         var epoch = ++_epoch;
         using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(_shutdown.Token);
         _loginCancellation = cancellation;
-        SetSession(new SessionView(SessionPhase.SigningIn, MessageKey: "Session.BrowserOpened"));
         try
         {
-            var login = await Task.Run(
-                () => new BrowserLogin().RunAsync(ClientProfile.AndroidApp, Paths.LoginProfileDirectory, cancellation.Token),
-                cancellation.Token);
-            if (epoch != _epoch)
-            {
-                return;
-            }
-
-            switch (login.Status)
-            {
-                case BrowserLoginStatus.Success:
-                    _redactor.Register(login.AccessToken);
-                    var accepted = await Task.Run(() => _sessions.AcceptTokenAsync(login.AccessToken!, cancellation.Token), cancellation.Token);
-                    if (epoch != _epoch)
-                    {
-                        return;
-                    }
-
-                    if (accepted.Outcome == SessionOutcome.Ready)
-                    {
-                        Settings.AutoImportSession = true;
-                        OnSessionReady(accepted.Session!, importDirectory: null);
-                    }
-                    else
-                    {
-                        SetSession(new SessionView(SessionPhase.NeedsLogin, MessageKey: ProblemKey(accepted.Problem) ?? "Session.Rejected"));
-                    }
-
-                    break;
-
-                case BrowserLoginStatus.BrowserNotFound:
-                    SetSession(new SessionView(SessionPhase.NeedsLogin, MessageKey: "Session.BrowserNotFound"));
-                    break;
-
-                case BrowserLoginStatus.WindowClosed:
-                    SetSession(new SessionView(SessionPhase.NeedsLogin, MessageKey: "Session.WindowClosed"));
-                    break;
-
-                default:
-                    Log.Warn("Browser sign-in failed.", login.Detail);
-                    SetSession(new SessionView(SessionPhase.NeedsLogin, MessageKey: "Session.LoginFailed"));
-                    break;
-            }
+            await method(epoch, cancellation.Token);
         }
         catch (OperationCanceledException)
         {
             if (epoch == _epoch && !_shutdown.IsCancellationRequested)
             {
                 SetSession(new SessionView(SessionPhase.NeedsLogin, MessageKey: "Session.LoginCanceled"));
+            }
+        }
+        catch (TwitchUnavailableException exception)
+        {
+            Log.Warn("Could not reach Twitch to sign in.", exception.Message);
+            if (epoch == _epoch)
+            {
+                SetSession(new SessionView(SessionPhase.NeedsLogin, MessageKey: "Session.SignInOffline"));
             }
         }
         catch (Exception exception)
@@ -517,6 +499,107 @@ public sealed class AppHost
         finally
         {
             _loginCancellation = null;
+        }
+    }
+
+    private async Task SignInWithCodeAsync(int epoch, CancellationToken cancellationToken)
+    {
+        SetSession(new SessionView(SessionPhase.SigningIn, MessageKey: "Session.RequestingCode"));
+        var profile = ClientProfile.Tv;
+        var login = new CodeLogin(_http);
+        var code = await Task.Run(() => login.RequestCodeAsync(profile, cancellationToken), cancellationToken);
+        if (epoch != _epoch)
+        {
+            return;
+        }
+
+        if (code is null)
+        {
+            Log.Warn("Twitch did not hand out a sign-in code; opening a separate browser window instead.");
+            await SignInWithWindowAsync(epoch, cancellationToken);
+            return;
+        }
+
+        var page = code.Page.AbsoluteUri;
+        Log.Info("Sign-in page opened in the browser; waiting for the code to be approved there.");
+        OpenUrl(page);
+        SetSession(new SessionView(SessionPhase.SigningIn, MessageKey: "Session.CodeOpened", Code: code.UserCode, CodePage: page));
+
+        var result = await Task.Run(() => login.WaitAsync(profile, code, cancellationToken), cancellationToken);
+        if (epoch != _epoch)
+        {
+            return;
+        }
+
+        switch (result.Status)
+        {
+            case CodeLoginStatus.Success:
+                await AcceptSignInAsync(epoch, result.AccessToken!, result.RefreshToken, cancellationToken);
+                break;
+
+            case CodeLoginStatus.Expired:
+                SetSession(new SessionView(SessionPhase.NeedsLogin, MessageKey: "Session.CodeExpired"));
+                break;
+
+            default:
+                Log.Warn("Twitch turned the sign-in code down.", result.Detail);
+                SetSession(new SessionView(SessionPhase.NeedsLogin, MessageKey: "Session.LoginFailed"));
+                break;
+        }
+    }
+
+    private async Task SignInWithWindowAsync(int epoch, CancellationToken cancellationToken)
+    {
+        SetSession(new SessionView(SessionPhase.SigningIn, MessageKey: "Session.BrowserOpened"));
+        var login = await Task.Run(
+            () => new BrowserLogin().RunAsync(ClientProfile.AndroidApp, Paths.LoginProfileDirectory, cancellationToken),
+            cancellationToken);
+        if (epoch != _epoch)
+        {
+            return;
+        }
+
+        switch (login.Status)
+        {
+            case BrowserLoginStatus.Success:
+                await AcceptSignInAsync(epoch, login.AccessToken!, refreshToken: null, cancellationToken);
+                break;
+
+            case BrowserLoginStatus.BrowserNotFound:
+                SetSession(new SessionView(SessionPhase.NeedsLogin, MessageKey: "Session.BrowserNotFound"));
+                break;
+
+            case BrowserLoginStatus.WindowClosed:
+                SetSession(new SessionView(SessionPhase.NeedsLogin, MessageKey: "Session.WindowClosed"));
+                break;
+
+            default:
+                Log.Warn("Browser sign-in failed.", login.Detail);
+                SetSession(new SessionView(SessionPhase.NeedsLogin, MessageKey: "Session.LoginFailed"));
+                break;
+        }
+    }
+
+    /// <summary>Checks a freshly obtained session with Twitch, stores it and starts working with it.</summary>
+    private async Task AcceptSignInAsync(int epoch, string accessToken, string? refreshToken, CancellationToken cancellationToken)
+    {
+        _redactor.Register(accessToken);
+        _redactor.Register(refreshToken);
+        SetSession(new SessionView(SessionPhase.SigningIn, MessageKey: "Session.Checking"));
+        var accepted = await Task.Run(() => _sessions.AcceptTokenAsync(accessToken, cancellationToken, refreshToken), cancellationToken);
+        if (epoch != _epoch)
+        {
+            return;
+        }
+
+        if (accepted.Outcome == SessionOutcome.Ready)
+        {
+            Settings.AutoImportSession = true;
+            OnSessionReady(accepted.Session!, importDirectory: null);
+        }
+        else
+        {
+            SetSession(new SessionView(SessionPhase.NeedsLogin, MessageKey: ProblemKey(accepted.Problem) ?? "Session.Rejected"));
         }
     }
 

@@ -17,6 +17,12 @@ public sealed class StoredSession
 
     public string? Login { get; init; }
 
+    /// <summary>The client the token was issued for.</summary>
+    public string? ClientId { get; init; }
+
+    /// <summary>The key to renew the token when it expires, for the sessions that come with one.</summary>
+    public string? RefreshToken { get; init; }
+
     public DateTimeOffset SavedAt { get; init; }
 }
 

@@ -74,8 +74,9 @@ muestra el progreso y reclama cada drop en cuanto se completa.
 
 **Tu cuenta, a salvo**
 
-- **Tres formas de iniciar sesión:** con tu navegador, importando un archivo de sesión o
-  reutilizando una sesión que encuentre.
+- **Inicias sesión como en cualquier otra app:** se abre una página de Twitch como una pestaña más
+  de tu navegador, con un código ya puesto en la dirección; lo autorizas y listo. También sirven
+  una ventana aparte del navegador, un archivo de sesión o una sesión que encuentre.
 - La sesión se guarda **cifrada con DPAPI** para tu usuario de Windows, se envía **solo a Twitch**
   y **nunca se escribe en un registro**.
 - El registro de Windows solo se toca por opciones que tú enciendes, y se limpia al apagarlas.
@@ -241,11 +242,17 @@ solo lleva el nombre y la versión de la app.
 
 ## Sesión de Twitch
 
-Dropnaut necesita una sesión de Twitch. Hay tres formas de dársela:
+Dropnaut necesita una sesión de Twitch. Hay cuatro formas de dársela:
 
-- **Iniciar sesión con el navegador.** Abre una ventana de Edge, Chrome u otro navegador basado en
-  Chromium con un perfil temporal; inicias sesión en Twitch y la ventana se cierra sola. El perfil
-  temporal se borra después.
+- **Iniciar sesión con Twitch (la habitual).** La app pide a Twitch un código de inicio de sesión
+  y abre la página del propio Twitch como una pestaña más de tu navegador, con el código ya puesto
+  en la dirección. Lo normal es que ahí ya tengas la sesión iniciada, así que solo queda comprobar
+  que la página muestra el mismo código que la app y autorizarlo; la app se entera sola y continúa.
+  No se escribe nada en la app, tu contraseña nunca sale de tu navegador y un código que nadie
+  autoriza deja de servir a la media hora.
+- **Una ventana aparte del navegador.** Para cuando el código no es una opción. Abre una ventana de
+  Edge, Chrome u otro navegador basado en Chromium con un perfil temporal propio; inicias sesión en
+  Twitch desde cero y la ventana se cierra sola. El perfil temporal se borra después.
 - **Importar desde un archivo.** En la pantalla de inicio de sesión o en *Ajustes → Cuenta de
   Twitch*, con *Importar sesión…*: un archivo `cookies.jar` (una lista JSON de cookies con
   `auth-token` y `unique_id` para `twitch.tv`).
@@ -257,8 +264,8 @@ Dropnaut necesita una sesión de Twitch. Hay tres formas de dársela:
 
 El token es un secreto y se trata como tal:
 
-- Se guarda **cifrado con DPAPI** (ámbito de usuario de Windows) en `session.bin`. Solo tu usuario,
-  en este equipo, puede descifrarlo.
+- Se guarda **cifrado con DPAPI** (ámbito de usuario de Windows) en `session.bin`, junto con la
+  clave que da Twitch para renovarlo. Solo tu usuario, en este equipo, puede descifrarlo.
 - Solo se envía a `gql.twitch.tv` e `id.twitch.tv`, siempre por HTTPS, y al websocket de Twitch.
   Las imágenes y la búsqueda de actualizaciones usan conexiones aparte que nunca lo llevan.
 - Nunca se escribe en los registros: todo texto que va a un registro pasa antes por un filtro que
@@ -354,7 +361,7 @@ Dropnaut.slnx
 Directory.Build.props         Nombre de la app, versión, repositorio y ajustes comunes de compilación
 src/
   Dropnaut.Core/              Lógica sin interfaz
-    Auth/                     Sesión cifrada, importación e inicio de sesión con navegador
+    Auth/                     Sesión cifrada, importación e inicio de sesión
     Config/                   Ajustes y rutas
     Infra/                    Registro de actividad, esperas crecientes, límite de peticiones
     Model/                    Campañas, drops, juegos y canales
@@ -410,8 +417,10 @@ inventada.
   acredita un solo directo a la vez por cuenta, así que los minutos se reparten. Deja solo una.
 - **«Sin conexión».** La app reintenta sola con esperas crecientes; *Reintentar ahora* lo hace al
   momento.
-- **De pronto pide iniciar sesión.** Twitch invalidó el token. Inicia sesión con el navegador o
-  importa una sesión nueva.
+- **De pronto pide iniciar sesión.** Twitch invalidó la sesión. Vuelve a iniciar sesión o importa
+  una sesión nueva.
+- **La página de Twitch pide un código.** Es el que muestra la app, con un botón para copiarlo.
+  *Abrir la página otra vez* la recupera si cerraste la pestaña.
 - **Una campaña no se está consiguiendo.** Mira su tarjeta en *Campañas*: puede que su cuenta no
   esté vinculada, que esté excluida, o que esté fuera de tu lista con el modo *Solo mi lista*.
 - **«Tienes la última versión» pero existe una más nueva.** El actualizador solo ve las versiones

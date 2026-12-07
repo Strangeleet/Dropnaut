@@ -22,9 +22,30 @@ public sealed partial class MainWindow : Window
         viewModel.Activity.CopyText = CopyTextAsync;
         viewModel.Settings.PickSessionFile = PickSessionFileAsync;
         viewModel.Login.PickSessionFile = PickSessionFileAsync;
+        viewModel.Login.CopyText = CopyTextAsync;
     }
 
-    private Task CopyTextAsync(string text) => Clipboard?.SetTextAsync(text) ?? Task.CompletedTask;
+    /// <summary>
+    /// Copies a text. The clipboard belongs to every program at once, so Windows may refuse it
+    /// for a moment while another one holds it: that is a copy that did not happen, not an error.
+    /// </summary>
+    private async Task<bool> CopyTextAsync(string text)
+    {
+        if (Clipboard is not { } clipboard)
+        {
+            return false;
+        }
+
+        try
+        {
+            await clipboard.SetTextAsync(text);
+            return true;
+        }
+        catch (Exception exception) when (exception is System.Runtime.InteropServices.ExternalException or InvalidOperationException or TimeoutException)
+        {
+            return false;
+        }
+    }
 
     private async Task<string?> PickSessionFileAsync()
     {

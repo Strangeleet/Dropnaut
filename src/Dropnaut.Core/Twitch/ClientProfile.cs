@@ -21,6 +21,27 @@ public sealed record ClientProfile(string ClientId, Uri SiteUrl, IReadOnlyList<s
             $"Dalvik/2.1.0 (Linux; U; Android 14; SM-X306B Build/UP1A.231005.007) {AndroidAppVersion}",
         ]);
 
+    /// <summary>
+    /// The TV app. It is the client Twitch hands sign-in codes to, so a session obtained with a
+    /// code belongs to it.
+    /// </summary>
+    public static ClientProfile Tv { get; } = new(
+        "ue6666qo983tsx6so1t0vnawi233wa",
+        new Uri("https://android.tv.twitch.tv"),
+        [
+            "Mozilla/5.0 (Linux; Android 12; Chromecast Build/STTE.230319.008.H1; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/126.0.6478.134 Safari/537.36",
+            "Mozilla/5.0 (Linux; Android 11; SHIELD Android TV Build/RQ1A.210105.003; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/126.0.6478.134 Safari/537.36",
+            "Mozilla/5.0 (Linux; Android 10; BRAVIA 4K VH2 Build/QTG3.200305.006.S292; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/126.0.6478.134 Safari/537.36",
+            "Mozilla/5.0 (Linux; Android 11; AFTKA Build/RS8101.1849N; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/126.0.6478.134 Safari/537.36",
+        ]);
+
+    /// <summary>The clients whose sessions the app can use.</summary>
+    public static IReadOnlyList<ClientProfile> Known { get; } = [AndroidApp, Tv];
+
+    /// <summary>The known client a token was issued for; null if it is none of them.</summary>
+    public static ClientProfile? Find(string? clientId) =>
+        Known.FirstOrDefault(profile => string.Equals(profile.ClientId, clientId, StringComparison.Ordinal));
+
     /// <summary>Origin (no trailing slash) for the Origin and Referer headers.</summary>
     public string Origin => SiteUrl.GetLeftPart(UriPartial.Authority);
 
