@@ -1,9 +1,18 @@
-# Dropnaut
+<p align="center">
+  <img src="src/Dropnaut.App/Assets/app-256.png" width="128" alt="The Dropnaut icon: a drop in a pilot's cap">
+</p>
 
-[![Latest release](https://img.shields.io/github/v/release/Strangeleet/Dropnaut?label=download)](https://github.com/Strangeleet/Dropnaut/releases/latest)
-[![Support on Ko-fi](https://img.shields.io/badge/Ko--fi-Support-ff5e5b?logo=ko-fi&logoColor=white)](https://ko-fi.com/strangeleet)
+<h1 align="center">Dropnaut</h1>
 
-*[Leer en español](README.es.md)*
+<p align="center">
+  <a href="https://github.com/Strangeleet/Dropnaut/releases/latest"><img src="https://img.shields.io/github/v/release/Strangeleet/Dropnaut?label=download" alt="Latest release"></a>
+</p>
+
+<p align="center">
+  <a href="https://ko-fi.com/strangeleet"><img src="docs/support-en.svg" width="520" alt="Support Dropnaut on Ko-fi"></a>
+</p>
+
+<p align="center"><em><a href="README.es.md">Leer en español</a></em></p>
 
 A Windows desktop app that earns Twitch drops for you. It picks the highest-priority campaign you
 can earn, finds a live channel that offers it, watches it on your behalf, shows the progress and
@@ -209,7 +218,7 @@ Warnings are treated as errors, so the build has to end with 0 errors and 0 warn
 3. Create the release with that zip attached, tagged `v<version>`:
 
    ```powershell
-   gh release create v0.4.0 artifacts\release\Dropnaut-0.4.0-win-x64.zip --title "v0.4.0" --generate-notes
+   gh release create v0.4.1 artifacts\release\Dropnaut-0.4.1-win-x64.zip --title "v0.4.1" --generate-notes
    ```
 
 Installed copies find it on their next check. The updater takes the latest release that is not a
@@ -242,7 +251,7 @@ tray, the app drops the images it holds and hands unused memory back to Windows.
 Dropnaut.slnx
 Directory.Build.props         App name, version, repository and common build settings
 src/
-  Dropnaut.Core/             Logic with no interface
+  Dropnaut.Core/              Logic with no interface
     Auth/                     Encrypted session, import and browser sign-in
     Config/                   Settings and paths
     Infra/                    Activity log, backoff, rate limiting
@@ -251,7 +260,7 @@ src/
     Engine/                   Rules, planner, channel picker, watchdog and the watch engine
     History/                  Record of claimed rewards and finished campaigns
     Update/                   Release lookup, download, verification and file swap
-  Dropnaut.App/              Avalonia interface (MVVM with CommunityToolkit.Mvvm)
+  Dropnaut.App/               Avalonia interface (MVVM with CommunityToolkit.Mvvm)
     Services/                 App host, image cache, single instance, notifications
     Localization/             Language loading and the XAML text extension
     Assets/Lang/              One JSON file of texts per language
@@ -259,8 +268,10 @@ src/
     Controls/  Styles/        Own controls, palette, icons and styles
 tools/
   make-icon.py                Draws the app icon in every size
+  make-support-button.py      Draws the animated support button of this page
+docs/                         Pictures used by this page
 tests/
-  Dropnaut.Tests/            Parsing, rules, selection, engine, history, updater and language tests
+  Dropnaut.Tests/             Parsing, rules, selection, engine, history, updater and language tests
 ```
 
 The watch engine is a single loop that takes signals (live updates, playback results, commands from
@@ -280,7 +291,8 @@ data folder, reads the session saved under the old name and saves it under the n
 *Start with Windows* on, replaces the start-up entry. Nobody has to sign in again.
 
 The icon is drawn by a script, so it can be changed and produced again in every size (needs Python
-with Pillow): `python tools/make-icon.py src/Dropnaut.App/Assets`.
+with Pillow): `python tools/make-icon.py src/Dropnaut.App/Assets`. The support button at the top of
+this page is drawn from the same character: `python tools/make-support-button.py docs`.
 
 ## Troubleshooting
 
@@ -296,5 +308,9 @@ with Pillow): `python tools/make-icon.py src/Dropnaut.App/Assets`.
 
 ## Support
 
-Dropnaut is free. If it saves you time, you can
-[buy me a coffee on Ko-fi](https://ko-fi.com/strangeleet).
+Dropnaut is free. If it saves you time, you can buy me a coffee on Ko-fi: donations are what
+keeps this project going.
+
+<p align="center">
+  <a href="https://ko-fi.com/strangeleet"><img src="docs/support-en.svg" width="520" alt="Support Dropnaut on Ko-fi"></a>
+</p>

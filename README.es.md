@@ -1,9 +1,18 @@
-# Dropnaut
+<p align="center">
+  <img src="src/Dropnaut.App/Assets/app-256.png" width="128" alt="El icono de Dropnaut: una gota con gorro de piloto">
+</p>
 
-[![Última versión](https://img.shields.io/github/v/release/Strangeleet/Dropnaut?label=descargar)](https://github.com/Strangeleet/Dropnaut/releases/latest)
-[![Apoyar en Ko-fi](https://img.shields.io/badge/Ko--fi-Apoyar-ff5e5b?logo=ko-fi&logoColor=white)](https://ko-fi.com/strangeleet)
+<h1 align="center">Dropnaut</h1>
 
-*[Read in English](README.md)*
+<p align="center">
+  <a href="https://github.com/Strangeleet/Dropnaut/releases/latest"><img src="https://img.shields.io/github/v/release/Strangeleet/Dropnaut?label=descargar" alt="Última versión"></a>
+</p>
+
+<p align="center">
+  <a href="https://ko-fi.com/strangeleet"><img src="docs/support-es.svg" width="520" alt="Apoya a Dropnaut en Ko-fi"></a>
+</p>
+
+<p align="center"><em><a href="README.md">Read in English</a></em></p>
 
 Una app de escritorio para Windows que consigue drops de Twitch por ti. Elige la campaña de mayor
 prioridad que puedes conseguir, busca un canal en directo que la ofrezca, lo ve en tu nombre,
@@ -214,7 +223,7 @@ Las advertencias se tratan como errores, así que la compilación tiene que acab
 3. Crea la versión en GitHub con ese zip adjunto y la etiqueta `v<versión>`:
 
    ```powershell
-   gh release create v0.4.0 artifacts\release\Dropnaut-0.4.0-win-x64.zip --title "v0.4.0" --generate-notes
+   gh release create v0.4.1 artifacts\release\Dropnaut-0.4.1-win-x64.zip --title "v0.4.1" --generate-notes
    ```
 
 Las copias instaladas la encuentran en su siguiente comprobación. El actualizador toma la última
@@ -248,7 +257,7 @@ bandeja, la app suelta las imágenes que tiene cargadas y devuelve a Windows la 
 Dropnaut.slnx
 Directory.Build.props         Nombre de la app, versión, repositorio y ajustes comunes de compilación
 src/
-  Dropnaut.Core/             Lógica sin interfaz
+  Dropnaut.Core/              Lógica sin interfaz
     Auth/                     Sesión cifrada, importación e inicio de sesión con navegador
     Config/                   Ajustes y rutas
     Infra/                    Registro de actividad, esperas crecientes, límite de peticiones
@@ -257,7 +266,7 @@ src/
     Engine/                   Reglas, planificador, selector de canal, vigilante y el motor
     History/                  Registro de recompensas reclamadas y campañas terminadas
     Update/                   Búsqueda de versiones, descarga, verificación y cambio de archivos
-  Dropnaut.App/              Interfaz Avalonia (MVVM con CommunityToolkit.Mvvm)
+  Dropnaut.App/               Interfaz Avalonia (MVVM con CommunityToolkit.Mvvm)
     Services/                 Anfitrión de la app, caché de imágenes, instancia única, notificaciones
     Localization/             Carga de idiomas y la extensión de textos para XAML
     Assets/Lang/              Un archivo JSON de textos por idioma
@@ -265,8 +274,10 @@ src/
     Controls/  Styles/        Controles propios, paleta, iconos y estilos
 tools/
   make-icon.py                Dibuja el icono de la app en todos los tamaños
+  make-support-button.py      Dibuja el botón de apoyo animado de esta página
+docs/                         Imágenes que usa esta página
 tests/
-  Dropnaut.Tests/            Pruebas de lectura, reglas, selección, motor, historial, actualizador e idiomas
+  Dropnaut.Tests/             Pruebas de lectura, reglas, selección, motor, historial, actualizador e idiomas
 ```
 
 El motor es un único bucle que recibe señales (avisos en directo, resultados de la reproducción,
@@ -288,7 +299,9 @@ nuevo y, con *Iniciar con Windows* activado, sustituye la entrada de inicio. Nad
 a iniciar sesión.
 
 El icono lo dibuja un script, así que se puede cambiar y volver a generar en todos los tamaños
-(necesita Python con Pillow): `python tools/make-icon.py src/Dropnaut.App/Assets`.
+(necesita Python con Pillow): `python tools/make-icon.py src/Dropnaut.App/Assets`. El botón de apoyo
+del principio de esta página se dibuja a partir del mismo personaje:
+`python tools/make-support-button.py docs`.
 
 ## Solución de problemas
 
@@ -305,5 +318,9 @@ El icono lo dibuja un script, así que se puede cambiar y volver a generar en to
 
 ## Apoyo
 
-Dropnaut es gratis. Si te ahorra tiempo, puedes
-[invitarme un café en Ko-fi](https://ko-fi.com/strangeleet).
+Dropnaut es gratis. Si te ahorra tiempo, puedes invitarme un café en Ko-fi: las donaciones son lo
+que mantiene vivo este proyecto.
+
+<p align="center">
+  <a href="https://ko-fi.com/strangeleet"><img src="docs/support-es.svg" width="520" alt="Apoya a Dropnaut en Ko-fi"></a>
+</p>

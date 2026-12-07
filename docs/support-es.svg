@@ -1,0 +1,152 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 168" width="520" height="168" role="img" aria-label="Apoya a Dropnaut en Ko-fi">
+  <title>Apoya a Dropnaut en Ko-fi</title>
+  <defs>
+    <linearGradient id="face" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#a98dff"/><stop offset="1" stop-color="#6c49f4"/>
+    </linearGradient>
+    <clipPath id="inside"><rect x="4" y="36" width="512" height="96" rx="48.0"/></clipPath>
+    <linearGradient id="fade0" gradientUnits="userSpaceOnUse" x1="396" y1="-77" x2="-12" y2="320"><stop offset="0" stop-color="#b094ff"/><stop offset="1" stop-color="#7452ff"/></linearGradient>
+    <linearGradient id="fade1" gradientUnits="userSpaceOnUse" x1="-12" y1="-77" x2="-12" y2="320"><stop offset="0" stop-color="#dea060"/><stop offset="1" stop-color="#b06e3a"/></linearGradient>
+    <linearGradient id="fade2" gradientUnits="userSpaceOnUse" x1="-12" y1="-77" x2="-12" y2="320"><stop offset="0" stop-color="#5448a0"/><stop offset="1" stop-color="#322a68"/></linearGradient>
+  </defs>
+  <style>
+    .bob { animation: bob 2.8s ease-in-out infinite alternate; }
+    .lean { animation: lean 8s ease-in-out infinite; }
+    .open { animation: open 8s linear infinite; }
+    .closed { opacity: 0; animation: closed 8s linear infinite; }
+    .smile { opacity: 0; animation: smile 8s ease-in-out infinite; }
+    .cup { animation: cup 8s ease-in-out infinite; }
+    .steam { animation: steam 8s linear infinite; }
+    .wisp { opacity: 0; animation: wisp 2.4s ease-out infinite; }
+    .wisp.late { animation-delay: 1.2s; }
+    .beat { animation: beat 1.6s ease-in-out infinite; }
+    .float { opacity: 0; animation: float 8s ease-out infinite; }
+    .float.late { animation-name: float-late; }
+    .shine { animation: shine 8s ease-in-out infinite; }
+    .nudge { animation: nudge 1.1s ease-in-out infinite alternate; }
+    @keyframes bob { from { transform: translateY(3px); } to { transform: translateY(-5px); } }
+    @keyframes lean {
+      0%, 20% { transform: rotate(0deg) scale(1, 1); }
+      30%, 50% { transform: rotate(-4deg) scale(1, 1); }
+      60% { transform: rotate(0deg) scale(1, 1); }
+      70% { transform: rotate(1.6deg) scale(1.02, 0.98); }
+      80% { transform: rotate(-1.2deg) scale(0.99, 1.012); }
+      90%, 100% { transform: rotate(0deg) scale(1, 1); }
+    }
+    @keyframes open {
+      0%, 7% { transform: translateY(0px) scaleY(1); opacity: 1; }
+      8.5% { transform: translateY(14px) scaleY(0.12); opacity: 1; }
+      10%, 23% { transform: translateY(0px) scaleY(1); opacity: 1; }
+      26% { transform: translateY(14px) scaleY(0.12); opacity: 1; }
+      26.4%, 89.6% { transform: translateY(14px) scaleY(0.12); opacity: 0; }
+      90% { transform: translateY(14px) scaleY(0.12); opacity: 1; }
+      93%, 100% { transform: translateY(0px) scaleY(1); opacity: 1; }
+    }
+    @keyframes closed { 0%, 26% { opacity: 0; } 26.4%, 89.6% { opacity: 1; } 90%, 100% { opacity: 0; } }
+    @keyframes smile { 0%, 56% { opacity: 0; } 63%, 86% { opacity: 1; } 90%, 100% { opacity: 0; } }
+    @keyframes cup {
+      0%, 18% { transform: translate(0px, 0px) rotate(0deg); }
+      28% { transform: translate(-138px, 0px) rotate(-8deg); }
+      36%, 46% { transform: translate(-138px, -6px) rotate(-18deg); }
+      52% { transform: translate(-138px, 0px) rotate(-8deg); }
+      62%, 100% { transform: translate(0px, 0px) rotate(0deg); }
+    }
+    @keyframes steam { 0%, 15% { opacity: 1; } 19%, 62% { opacity: 0; } 68%, 100% { opacity: 1; } }
+    @keyframes wisp {
+      0% { opacity: 0; transform: translateY(12px); }
+      30% { opacity: 0.95; }
+      100% { opacity: 0; transform: translateY(-30px); }
+    }
+    @keyframes beat {
+      0%, 28%, 56%, 100% { transform: scale(1); }
+      14% { transform: scale(1.22); }
+      42% { transform: scale(1.14); }
+    }
+    @keyframes float {
+      0%, 60% { opacity: 0; transform: translate(0px, 0px) scale(0.4); }
+      66% { opacity: 1; transform: translate(6px, -26px) scale(1); }
+      86%, 100% { opacity: 0; transform: translate(-8px, -120px) scale(1.1); }
+    }
+    @keyframes float-late {
+      0%, 68% { opacity: 0; transform: translate(0px, 0px) scale(0.4); }
+      74% { opacity: 1; transform: translate(-6px, -22px) scale(0.8); }
+      92%, 100% { opacity: 0; transform: translate(8px, -100px) scale(0.9); }
+    }
+    @keyframes shine { 0%, 62% { transform: translateX(-140px); } 88%, 100% { transform: translateX(700px); } }
+    @keyframes nudge { from { transform: translateX(-2px); } to { transform: translateX(3px); } }
+    @media (prefers-reduced-motion: reduce) {
+      * { animation: none !important; }
+      .open { opacity: 0; }
+      .closed, .smile, .wisp { opacity: 1; }
+    }
+  </style>
+
+  <rect x="4" y="42" width="512" height="96" rx="48.0" fill="#4a2fb8"/>
+  <rect x="4" y="36" width="512" height="96" rx="48.0" fill="url(#face)"/>
+  <rect x="5.5" y="37.5" width="509" height="93" rx="46.5" fill="none" stroke="#ffffff" stroke-opacity="0.3" stroke-width="1.5"/>
+  <g clip-path="url(#inside)">
+    <g class="shine"><rect x="0" y="0" width="64" height="168" fill="#ffffff" fill-opacity="0.22" transform="skewX(-20)"/></g>
+  </g>
+
+  <circle cx="80" cy="89.0" r="76" fill="#4a2fb8"/>
+  <circle cx="80" cy="84.0" r="76" fill="#ffffff"/>
+  <circle cx="80" cy="84.0" r="74.5" fill="none" stroke="#8f6fff" stroke-width="3"/>
+
+  <g transform="translate(80 84.0) scale(0.2820) translate(-208 -144)">
+    <ellipse cx="192" cy="370" rx="150" ry="13" fill="#4a2fb8" fill-opacity="0.14"/>
+    <g class="bob">
+      <g transform="translate(192 320)"><g class="lean"><g transform="translate(-192 -320)">
+        <polygon fill="url(#fade0)" points="303,0 308,0 312,1 317,1 321,2 326,3 330,5 334,6 338,8 342,10 346,12 350,15 354,18 357,21 360,24 363,27 366,30 369,34 372,38 374,42 376,46 378,50 379,54 381,58 382,63 383,67 383,72 384,76 384,81 384,239 384,244 383,248 383,253 382,257 381,262 379,266 378,270 376,274 374,278 372,282 369,286 366,290 363,293 360,296 357,299 354,302 350,305 346,308 342,310 338,312 334,314 330,315 326,317 321,318 317,319 312,319 308,320 303,320 81,320 76,320 72,319 67,319 63,318 58,317 54,315 50,314 46,312 42,310 38,308 34,305 30,302 27,299 24,296 21,293 18,290 15,286 12,282 10,278 8,274 6,270 5,266 3,262 2,257 1,253 1,248 0,244 0,239 0,81 0,76 1,72 1,67 2,63 3,58 5,54 6,50 8,46 10,42 12,38 15,34 18,30 21,27 24,24 27,21 30,18 34,15 38,12 42,10 46,8 50,6 54,5 58,3 63,2 67,1 72,1 76,0 81,0"/>
+        <polygon fill="url(#fade0)" points="234,-35 234,-31 233,-27 232,-23 231,-19 229,-15 227,-12 224,-8 222,-5 219,-3 215,-0 212,2 208,4 204,5 200,6 196,7 192,7 188,7 184,6 180,5 176,4 172,2 169,-0 165,-3 162,-5 160,-8 157,-12 155,-15 153,-19 152,-23 151,-27 150,-31 150,-35 150,-39 151,-43 152,-47 153,-51 155,-55 157,-58 160,-62 162,-65 165,-68 169,-70 172,-72 176,-74 180,-75 184,-76 188,-77 192,-77 196,-77 200,-76 204,-75 208,-74 212,-72 215,-70 219,-68 222,-65 224,-62 227,-58 229,-55 231,-51 232,-47 233,-43 234,-39 234,-35"/>
+        <polygon fill="url(#fade1)" points="303,-12 309,-12 314,-11 319,-11 324,-10 329,-8 334,-7 339,-5 344,-3 348,-0 353,2 357,5 361,8 365,12 369,15 372,19 376,23 379,27 382,31 384,36 387,40 389,45 391,50 392,55 394,60 395,65 395,70 396,75 396,81 396,118 -12,118 -12,81 -12,75 -11,70 -11,65 -10,60 -8,55 -7,50 -5,45 -3,40 -0,36 2,31 5,27 8,23 12,19 15,15 19,12 23,8 27,5 31,2 36,-0 40,-3 45,-5 50,-7 55,-8 60,-10 65,-11 70,-11 75,-12 81,-12"/>
+        <polygon fill="url(#fade1)" points="30,58 33,59 37,59 40,60 43,61 46,63 49,65 51,67 53,70 55,72 57,75 58,78 59,82 60,85 60,88 60,207 60,210 59,213 58,217 57,220 55,223 53,226 51,228 49,230 46,232 43,234 40,235 37,236 33,237 30,237 18,237 15,237 11,236 8,235 5,234 2,232 -1,230 -3,228 -5,226 -7,223 -9,220 -10,217 -11,213 -12,210 -12,207 -12,88 -12,85 -11,82 -10,78 -9,75 -7,72 -5,70 -3,67 -1,65 2,63 5,61 8,60 11,59 15,59 18,58"/>
+        <polygon fill="url(#fade1)" points="366,58 369,59 373,59 376,60 379,61 382,63 385,65 387,67 389,70 391,72 393,75 394,78 395,82 396,85 396,88 396,207 396,210 395,213 394,217 393,220 391,223 389,226 387,228 385,230 382,232 379,234 376,235 373,236 369,237 366,237 354,237 351,237 347,236 344,235 341,234 338,232 335,230 333,228 331,226 329,223 327,220 326,217 325,213 324,210 324,207 324,88 324,85 325,82 326,78 327,75 329,72 331,70 333,67 335,65 338,63 341,61 344,60 347,59 351,59 354,58"/>
+        <polygon fill="#704222" points="390,40 393,41 395,44 396,64 395,67 393,70 -6,70 -9,69 -11,67 -12,46 -11,43 -9,41"/>
+        <polygon fill="#b06e3a" points="194,-12 196,38 190,40 188,-10"/>
+        <polygon fill="#ffecc8" points="304,10 308,10 312,11 316,12 320,14 323,16 326,18 329,21 332,24 334,27 336,31 338,34 339,38 340,42 340,46 340,64 340,68 339,72 338,76 336,80 334,83 332,87 329,90 326,92 323,95 320,97 316,98 312,99 308,100 304,100 80,100 76,100 72,99 68,98 64,97 61,95 58,92 55,90 52,87 50,83 48,80 46,76 45,72 44,68 44,64 44,46 44,42 45,38 46,34 48,31 50,27 52,24 55,21 58,18 61,16 64,14 68,12 72,11 76,10 80,10"/>
+        <polygon fill="url(#fade2)" points="301,23 306,24 310,25 314,26 317,29 320,32 323,35 325,39 326,43 327,47 327,62 327,66 326,70 324,74 321,78 318,81 315,83 311,85 307,87 303,87 83,87 78,87 74,86 70,84 67,82 64,79 61,75 59,71 58,67 57,63 57,49 57,45 58,40 60,36 63,33 66,30 69,27 73,25 77,24 81,23"/>
+        <polygon fill="#ffecc8" points="198,74 201,75 204,76 206,78 208,80 209,83 209,86 208,89 207,92 204,94 202,96 199,96 186,96 183,96 180,95 178,93 176,90 175,87 175,84 176,81 177,78 180,76 182,75 185,74"/>
+        <polygon fill="url(#fade1)" points="203,104 203,107 201,110 199,113 196,114 193,115 190,115 187,114 184,112 182,109 181,106 181,103 182,100 183,97 186,95 189,94 192,93 195,94 198,95 201,97 202,100 203,103"/>
+        <g transform="translate(124.8 205.1)"><g class="open"><rect x="-23.0" y="-46.4" width="46.1" height="92.7" rx="9.2" fill="#ffffff"/></g></g>
+        <g transform="translate(259.2 205.1)"><g class="open"><rect x="-23.0" y="-46.4" width="46.1" height="92.7" rx="9.2" fill="#ffffff"/></g></g>
+        <g class="closed" fill="none" stroke="#ffffff" stroke-width="17" stroke-linecap="round">
+          <path d="M94.8 210.1 q30 30 60 0"/>
+          <path d="M229.2 210.1 q30 30 60 0"/>
+        </g>
+        <path class="smile" d="M172.0 275.5 q20 17 40 0" fill="none" stroke="#ffffff" stroke-width="12" stroke-linecap="round"/>
+        <g transform="translate(336 318)">
+          <g class="steam" fill="none" stroke-linecap="round">
+            <g class="wisp">
+              <path d="M-18 -62 q-12 -14 0 -28 q12 -14 0 -28" stroke="#35246e" stroke-opacity="0.3" stroke-width="16"/>
+              <path d="M-18 -62 q-12 -14 0 -28 q12 -14 0 -28" stroke="#ffffff" stroke-width="9"/>
+            </g>
+            <g class="wisp late">
+              <path d="M18 -62 q-12 -14 0 -28 q12 -14 0 -28" stroke="#35246e" stroke-opacity="0.3" stroke-width="16"/>
+              <path d="M18 -62 q-12 -14 0 -28 q12 -14 0 -28" stroke="#ffffff" stroke-width="9"/>
+            </g>
+          </g>
+          <g class="cup">
+            <path d="M60 -26 h14 a25 25 0 0 1 0 50 h-16" fill="none" stroke="#35246e" stroke-width="31" stroke-linecap="round"/>
+            <path d="M60 -26 h14 a25 25 0 0 1 0 50 h-16" fill="none" stroke="#ffffff" stroke-width="13" stroke-linecap="round"/>
+            <path d="M-62 -48 h124 v52 a50 50 0 0 1 -50 50 h-24 a50 50 0 0 1 -50 -50 z" fill="#ffffff" stroke="#35246e" stroke-width="9" stroke-linejoin="round"/>
+            <g transform="translate(0 2) scale(4)"><g class="beat"><path d="M0 6.5 l-6.2 -6.2 a3.9 3.9 0 0 1 6.2 -4.7 a3.9 3.9 0 0 1 6.2 4.7 z" fill="#ff5e5b"/></g></g>
+          </g>
+        </g>
+      </g></g></g>
+    </g>
+    <g transform="translate(424 110)"><g class="float"><path d="M0 6.5 l-6.2 -6.2 a3.9 3.9 0 0 1 6.2 -4.7 a3.9 3.9 0 0 1 6.2 4.7 z" transform="scale(4.6)" fill="#ff5e5b" stroke="#ffffff" stroke-width="0.9" stroke-linejoin="round"/></g></g>
+    <g transform="translate(-30 96)"><g class="float late"><path d="M0 6.5 l-6.2 -6.2 a3.9 3.9 0 0 1 6.2 -4.7 a3.9 3.9 0 0 1 6.2 4.7 z" transform="scale(3.4)" fill="#ff5e5b" stroke="#ffffff" stroke-width="0.9" stroke-linejoin="round"/></g></g>
+  </g>
+
+  <g fill="#ffffff" font-family="'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif">
+    <text x="174" y="82.0" font-size="22" font-weight="700" textLength="278" lengthAdjust="spacingAndGlyphs">Apoya a Dropnaut en Ko-fi</text>
+    <text x="174" y="106.0" font-size="14" fill-opacity="0.92" textLength="224" lengthAdjust="spacingAndGlyphs">Cada café lo mantiene gratis y al día</text>
+  </g>
+
+  <g transform="translate(486 84.0)">
+    <g class="nudge">
+      <circle r="14" fill="#ffffff" fill-opacity="0.2"/>
+      <path d="M-3.5 -6.5 L3.5 0 L-3.5 6.5" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+  </g>
+</svg>
