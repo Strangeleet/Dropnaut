@@ -123,6 +123,10 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     [ObservableProperty]
     public partial string RealtimeText { get; set; } = Loc.T("Realtime.Disconnected");
 
+    /// <summary>What the short text means, for whoever hovers over it.</summary>
+    [ObservableProperty]
+    public partial string RealtimeTip { get; set; } = Loc.T("Realtime.Disconnected.Tip");
+
     [ObservableProperty]
     public partial string PauseLabel { get; set; } = Loc.T("Action.Pause");
 
@@ -220,6 +224,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     {
         IsRealtimeConnected = connected;
         RealtimeText = Loc.T(connected ? "Realtime.Connected" : "Realtime.Disconnected");
+        RealtimeTip = Loc.T(connected ? "Realtime.Connected.Tip" : "Realtime.Disconnected.Tip");
     }
 
     private void OnTick(object? sender, EventArgs e)

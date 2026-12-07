@@ -26,8 +26,10 @@
   "Status.Offline": "Offline",
   "Status.SignedOut": "Signed out",
 
-  "Realtime.Connected": "Live updates connected",
-  "Realtime.Disconnected": "Live updates disconnected",
+  "Realtime.Connected": "Live updates on",
+  "Realtime.Connected.Tip": "Twitch tells the app at once when a drop advances or is ready to claim.",
+  "Realtime.Disconnected": "Live updates off",
+  "Realtime.Disconnected.Tip": "Not connected to Twitch's live updates. The app keeps trying, and meanwhile asks Twitch for the progress every so often.",
   "Tooltip.ReloadInventory": "Reload the inventory",
 
   "Tray.Show": "Show {0}",

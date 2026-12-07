@@ -79,10 +79,13 @@
             </Border>
             <StackPanel Grid.Column="1" Margin="10,0,0,0" VerticalAlignment="Center" Spacing="2">
               <TextBlock Text="{Binding AccountName}" FontWeight="Medium" TextTrimming="CharacterEllipsis" />
-              <StackPanel Orientation="Horizontal" Spacing="6">
-                <Ellipse Classes="dot" Classes.on="{Binding IsRealtimeConnected}" Width="6" Height="6" />
-                <TextBlock Classes="muted" Text="{Binding RealtimeText}" FontSize="11" />
-              </StackPanel>
+              <!-- A grid, not a row that grows with its text: the card is narrow and must hold it. -->
+              <Grid ColumnDefinitions="Auto,*" ToolTip.Tip="{Binding RealtimeTip}" Background="Transparent">
+                <Ellipse Classes="dot" Classes.on="{Binding IsRealtimeConnected}" Width="6" Height="6"
+                         VerticalAlignment="Center" />
+                <TextBlock Grid.Column="1" Classes="muted" Text="{Binding RealtimeText}" FontSize="11"
+                           Margin="6,0,0,0" TextTrimming="CharacterEllipsis" />
+              </Grid>
             </StackPanel>
           </Grid>
         </Border>

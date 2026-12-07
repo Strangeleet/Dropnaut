@@ -26,8 +26,10 @@
   "Status.Offline": "Sin conexión",
   "Status.SignedOut": "Sin sesión",
 
-  "Realtime.Connected": "Tiempo real conectado",
-  "Realtime.Disconnected": "Tiempo real desconectado",
+  "Realtime.Connected": "Tiempo real activo",
+  "Realtime.Connected.Tip": "Twitch avisa a la app al momento cuando un drop avanza o está listo para reclamar.",
+  "Realtime.Disconnected": "Tiempo real inactivo",
+  "Realtime.Disconnected.Tip": "Sin conexión con los avisos en vivo de Twitch. La app sigue intentándolo y, mientras tanto, pregunta el progreso a Twitch cada cierto tiempo.",
   "Tooltip.ReloadInventory": "Recargar el inventario",
 
   "Tray.Show": "Mostrar {0}",
