@@ -154,6 +154,9 @@ Descarga `Dropnaut-<versión>-win-x64.zip` desde la
 [última versión](https://github.com/Strangeleet/Dropnaut/releases/latest), descomprímelo donde
 quieras y ejecuta `Dropnaut.exe`. Necesita Windows 10 u 11 de 64 bits y nada más.
 
+La primera vez, Windows puede mostrar un aviso azul que dice «Windows protegió su PC». En
+[Preguntas frecuentes](#preguntas-frecuentes) se explica por qué y qué hacer.
+
 ## Uso
 
 | Página         | Para qué sirve                                                                                   |
@@ -429,6 +432,35 @@ del principio de esta página se dibuja a partir del mismo personaje:
 Las capturas se toman en la demo, para que nunca muestren la cuenta de nadie:
 `Dropnaut.exe --demo docs\screenshots\demo.json` muestra campañas reales junto a una cuenta
 inventada.
+
+## Preguntas frecuentes
+
+### Windows dice «Windows protegió su PC» al abrirla
+
+Ese aviso azul es SmartScreen de Microsoft Defender. Significa que Windows todavía no conoce el
+programa, no que le haya encontrado algo malo: Dropnaut no está firmada con un certificado de editor
+de pago, y SmartScreen muestra esto con cualquier programa así hasta que suficiente gente lo ha
+ejecutado. Pulsa **Más información** y luego **Ejecutar de todas formas**. Solo lo pregunta la
+primera vez.
+
+Si prefieres comprobarla antes de ejecutarla:
+
+- Descárgala solo desde las [versiones](https://github.com/Strangeleet/Dropnaut/releases) de este
+  repositorio.
+- Compara el archivo con el SHA-256 que GitHub muestra junto a él en la página de la versión:
+
+  ```powershell
+  Get-FileHash .\Dropnaut-<versión>-win-x64.zip -Algorithm SHA256
+  ```
+- Todo el código está aquí, y [Compilar](#compilar) explica cómo hacer tú el mismo paquete.
+
+### Mi antivirus la marca
+
+Les puede pasar a los programas pequeños, nuevos y sin firma: algunos antivirus desconfían de ellos
+solo por eso, y dan un nombre genérico terminado en `!ml` o un aviso de «aplicación potencialmente no
+deseada». Comprueba la descarga como se explica arriba y, si coincide, por favor
+[abre un issue](https://github.com/Strangeleet/Dropnaut/issues) diciendo qué antivirus fue y qué
+nombre dio, para reportar el falso positivo a su fabricante.
 
 ## Solución de problemas
 

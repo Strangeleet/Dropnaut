@@ -153,6 +153,9 @@ Download `Dropnaut-<version>-win-x64.zip` from the
 [latest release](https://github.com/Strangeleet/Dropnaut/releases/latest), unzip it anywhere and
 run `Dropnaut.exe`. It needs 64-bit Windows 10 or 11 and nothing else.
 
+The first time, Windows may show a blue "Windows protected your PC" notice. The [FAQ](#faq)
+explains why and what to do.
+
 ## Using it
 
 | Page          | What it is for                                                                                   |
@@ -415,6 +418,34 @@ this page is drawn from the same character: `python tools/make-support-button.py
 
 The screenshots are taken in the demo, so that they never show anybody's account:
 `Dropnaut.exe --demo docs\screenshots\demo.json` shows real campaigns next to an invented account.
+
+## FAQ
+
+### Windows says "Windows protected your PC" when I open it
+
+That blue notice is Microsoft Defender SmartScreen. It means that Windows does not know the program
+yet, not that it found anything wrong with it: Dropnaut is not signed with a paid publisher
+certificate, and SmartScreen shows this for any such program until enough people have run it.
+Click **More info** and then **Run anyway**. It only asks the first time.
+
+If you would rather check before running it:
+
+- Download it only from this repository's
+  [releases](https://github.com/Strangeleet/Dropnaut/releases).
+- Compare the file with the SHA-256 that GitHub shows next to it on the release page:
+
+  ```powershell
+  Get-FileHash .\Dropnaut-<version>-win-x64.zip -Algorithm SHA256
+  ```
+- All the code is here, and [Building](#building) explains how to make the same package yourself.
+
+### My antivirus flags it
+
+It can happen to small programs that are new and unsigned: some antivirus engines distrust them on
+those grounds alone, and report a generic name ending in `!ml` or a "potentially unwanted app".
+Check the download as described above and, if it matches, please
+[open an issue](https://github.com/Strangeleet/Dropnaut/issues) saying which antivirus it was and
+the name it gave, so that the false positive can be reported to its maker.
 
 ## Troubleshooting
 
