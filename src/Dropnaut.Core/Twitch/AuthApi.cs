@@ -7,11 +7,13 @@ namespace Dropnaut.Core.Twitch;
 /// <summary>Result of validating a token against Twitch.</summary>
 public sealed record TokenInfo(string UserId, string Login, string ClientId);
 
-/// <summary>Token validation and device id retrieval.</summary>
+/// <summary>Token validation and revocation, and device id retrieval.</summary>
 public sealed class AuthApi
 {
     private static readonly Uri ValidateEndpoint = new("https://id.twitch.tv/oauth2/validate");
+    private static readonly Uri RevokeEndpoint = new("https://id.twitch.tv/oauth2/revoke");
     private static readonly TimeSpan RequestTimeout = TimeSpan.FromSeconds(15);
+    private static readonly TimeSpan RevokeTimeout = TimeSpan.FromSeconds(8);
 
     private readonly TwitchHttp _http;
     private readonly ClientProfile _profile;
@@ -62,6 +64,38 @@ public sealed class AuthApi
         catch (JsonException exception)
         {
             throw new TwitchUnavailableException("Session validation returned an unexpected format.", exception);
+        }
+    }
+
+    /// <summary>
+    /// Asks Twitch to end the session the token stands for, after which the token is good for
+    /// nothing wherever a copy of it may be. True when Twitch confirms it, or answers that the
+    /// token was already invalid; false when Twitch could not be asked or did not confirm.
+    /// </summary>
+    public async Task<bool> RevokeAsync(string accessToken, CancellationToken cancellationToken)
+    {
+        try
+        {
+            using var request = new HttpRequestMessage(HttpMethod.Post, RevokeEndpoint)
+            {
+                Content = new FormUrlEncodedContent(
+                [
+                    new KeyValuePair<string, string>("client_id", _profile.ClientId),
+                    new KeyValuePair<string, string>("token", accessToken),
+                ]),
+            };
+            request.Headers.TryAddWithoutValidation("User-Agent", _profile.UserAgents[0]);
+
+            // Here the token travels in the body, so the destination is checked the same way.
+            TwitchHttp.EnsureAuthorizedHost(request);
+            var result = await _http.SendAsync(request, RevokeTimeout, cancellationToken).ConfigureAwait(false);
+            return result.IsSuccess
+                   || (result.Status == HttpStatusCode.BadRequest
+                       && result.Text.Contains("invalid token", StringComparison.OrdinalIgnoreCase));
+        }
+        catch (Exception exception) when (TwitchHttp.IsTransient(exception))
+        {
+            return false;
         }
     }
 

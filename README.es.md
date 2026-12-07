@@ -225,7 +225,8 @@ Tanto la comprobación como la instalación automática se pueden activar o desa
 
 La actualización se comprueba antes de instalarse: tiene que venir de las versiones de este
 repositorio, coincidir con el tamaño y el SHA-256 que GitHub publica para el archivo, y contener el
-ejecutable de la app. Los archivos en uso se apartan y los nuevos ocupan su lugar; si algo falla,
+ejecutable de la app. Una versión cuyo paquete no tiene SHA-256 publicado no se instala; el botón
+abre su página. Los archivos en uso se apartan y los nuevos ocupan su lugar; si algo falla,
 se restauran los anteriores. No se envía nada sobre ti ni sobre tu cuenta de Twitch: la petición
 solo lleva el nombre y la versión de la app.
 
@@ -252,9 +253,11 @@ Dropnaut necesita una sesión de Twitch. Hay cuatro formas de dársela:
   la dirección del portapapeles, lo vacía e inicia sesión. Mientras espera solo mira lo que se
   copia en busca de esa dirección; nunca toma nada más.
 
-  Esa dirección es una llave de tu cuenta. Se queda en esa pestaña, y en el historial de tu
-  navegador, hasta que cierres la una y borres lo otro; usa la forma siguiente si prefieres no
-  dejar nada.
+  Esa dirección es una llave de tu cuenta. Se queda en esa pestaña y en el historial de tu
+  navegador hasta que cierres la una y borres lo otro, y en el historial del portapapeles de
+  Windows (`Win+V`) si lo tienes activado. Cerrar sesión desde *Ajustes* deja sin valor todas
+  esas copias, porque entonces es el propio Twitch quien termina la sesión. Usa la forma
+  siguiente si prefieres no dejar nada.
 - **Usar una ventana de navegador aparte.** Abre una ventana de Edge, Chrome u otro navegador
   basado en Chromium con un perfil temporal propio, sin ninguna sesión iniciada, y por eso Google
   o Twitch te vuelven a pedir tu cuenta ahí. La app lee sola la dirección en la que termina el
@@ -281,11 +284,14 @@ El token es un secreto y se trata como tal:
   en este equipo, puede descifrarlo.
 - Solo se envía a `gql.twitch.tv` e `id.twitch.tv`, siempre por HTTPS, y al websocket de Twitch.
   Las imágenes y la búsqueda de actualizaciones usan conexiones aparte que nunca lo llevan.
-- Nunca se escribe en los registros: todo texto que va a un registro pasa antes por un filtro que
-  lo oculta.
+- Nunca se escribe en los registros, tampoco en `crash.log`: todo texto que va a uno pasa antes
+  por un filtro que oculta el token y cualquier otra cosa con su forma.
 
-Si cierras sesión desde *Ajustes*, la app deja de importar sesiones automáticamente hasta que
-vuelvas a iniciar sesión o a importar una.
+Si cierras sesión desde *Ajustes*, la sesión se borra de este equipo y se le pide a Twitch que la
+termine, así que el token deja de servir esté donde esté una copia suya. La única excepción es una
+sesión importada del archivo de otra app: esa se deja abierta en Twitch, porque la otra app la
+sigue usando. Después de cerrar sesión, la app también deja de importar sesiones automáticamente
+hasta que vuelvas a iniciar sesión o a importar una.
 
 ## Dónde se guardan los datos
 

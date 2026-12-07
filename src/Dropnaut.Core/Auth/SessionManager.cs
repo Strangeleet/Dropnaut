@@ -44,6 +44,22 @@ public sealed record SessionResult(
     string? Detail = null,
     bool Imported = false);
 
+/// <summary>What signing out did with the session at Twitch.</summary>
+public enum SignOutOutcome
+{
+    /// <summary>There was no saved session.</summary>
+    NoSession,
+
+    /// <summary>Twitch ended it: the token is good for nothing any more, wherever a copy of it is.</summary>
+    Ended,
+
+    /// <summary>It came from another app's file and was left open for that app.</summary>
+    LeftForTheOtherApp,
+
+    /// <summary>Twitch could not be asked or did not confirm: it stays open there until it expires.</summary>
+    NotConfirmed,
+}
+
 /// <summary>
 /// Session lifecycle: restore the saved one, import it from an existing installation,
 /// accept a freshly obtained token and sign out. Every session is validated against Twitch before
@@ -78,7 +94,7 @@ public sealed class SessionManager
         if (stored is not null)
         {
             _redactor?.Register(stored.AccessToken);
-            var result = await ValidateAndBuildAsync(stored.AccessToken, stored.DeviceId, persist: false, cancellationToken).ConfigureAwait(false);
+            var result = await ValidateAndBuildAsync(stored.AccessToken, stored.DeviceId, persist: null, cancellationToken).ConfigureAwait(false);
             if (result.Outcome != SessionOutcome.NeedsLogin)
             {
                 return result;
@@ -140,7 +156,7 @@ public sealed class SessionManager
         }
 
         var deviceId = credentials.DeviceId ?? await _auth.ObtainDeviceIdAsync(cancellationToken).ConfigureAwait(false);
-        var result = await ValidateAndBuildAsync(credentials.AccessToken, deviceId, persist: true, cancellationToken).ConfigureAwait(false);
+        var result = await ValidateAndBuildAsync(credentials.AccessToken, deviceId, Keep.AsImported, cancellationToken).ConfigureAwait(false);
         return result.Outcome switch
         {
             SessionOutcome.Ready => result with { Imported = true },
@@ -154,12 +170,53 @@ public sealed class SessionManager
     {
         _redactor?.Register(accessToken);
         var deviceId = _store.Load()?.DeviceId ?? await _auth.ObtainDeviceIdAsync(cancellationToken).ConfigureAwait(false);
-        return await ValidateAndBuildAsync(accessToken, deviceId, persist: true, cancellationToken).ConfigureAwait(false);
+        return await ValidateAndBuildAsync(accessToken, deviceId, Keep.AsSignedInHere, cancellationToken).ConfigureAwait(false);
     }
 
-    public void SignOut() => _store.Clear();
+    /// <summary>
+    /// Forgets the session on this computer and, unless another app goes on using it, has Twitch
+    /// end it as well, so that the token is worth nothing to whoever may come across a copy
+    /// (the browser's history keeps one after signing in there).
+    /// </summary>
+    /// <param name="otherAppDirectory">
+    /// Folder of the app a session could have been imported from, if there is one. It settles the
+    /// matter for sessions saved before their origin was recorded.
+    /// </param>
+    public async Task<SignOutOutcome> SignOutAsync(string? otherAppDirectory, CancellationToken cancellationToken)
+    {
+        // Whatever follows, the session is gone from here first.
+        var stored = _store.Load();
+        _store.Clear();
+        if (stored is null)
+        {
+            return SignOutOutcome.NoSession;
+        }
 
-    private async Task<SessionResult> ValidateAndBuildAsync(string accessToken, string deviceId, bool persist, CancellationToken cancellationToken)
+        _redactor?.Register(stored.AccessToken);
+        if (stored.Imported ?? IsInUseBy(otherAppDirectory, stored.AccessToken))
+        {
+            return SignOutOutcome.LeftForTheOtherApp;
+        }
+
+        return await _auth.RevokeAsync(stored.AccessToken, cancellationToken).ConfigureAwait(false)
+            ? SignOutOutcome.Ended
+            : SignOutOutcome.NotConfirmed;
+    }
+
+    private static bool IsInUseBy(string? otherAppDirectory, string accessToken) =>
+        otherAppDirectory is not null
+        && ExistingSessionImporter.ReadCredentials(Path.Combine(otherAppDirectory, ExistingSessionImporter.CookieJarFileName)) is { } other
+        && string.Equals(other.AccessToken, accessToken, StringComparison.Ordinal);
+
+    /// <summary>How a session that Twitch has just accepted is saved.</summary>
+    private enum Keep
+    {
+        AsSignedInHere,
+        AsImported,
+    }
+
+    /// <param name="persist">Null for a session that is already saved as it should be.</param>
+    private async Task<SessionResult> ValidateAndBuildAsync(string accessToken, string deviceId, Keep? persist, CancellationToken cancellationToken)
     {
         TokenInfo? info;
         try
@@ -182,7 +239,7 @@ public sealed class SessionManager
             return new SessionResult(SessionOutcome.NeedsLogin, Problem: SessionProblem.WrongClient);
         }
 
-        if (persist)
+        if (persist is { } keep)
         {
             _store.Save(new StoredSession
             {
@@ -191,6 +248,7 @@ public sealed class SessionManager
                 UserId = info.UserId,
                 Login = info.Login,
                 SavedAt = DateTimeOffset.UtcNow,
+                Imported = keep == Keep.AsImported,
             });
         }
 

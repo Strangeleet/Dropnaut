@@ -220,7 +220,8 @@ repository exists. When there is one, a button appears at the top of the window 
 check and automatic installation can be switched on or off there.
 
 The update is checked before it is installed: it must come from this repository's releases, match
-the size and SHA-256 that GitHub publishes for the file, and contain the app's executable. The files
+the size and SHA-256 that GitHub publishes for the file, and contain the app's executable. A release
+whose package has no published SHA-256 is not installed at all; the button opens its page instead. The files
 in use are set aside and the new ones take their place; if anything fails, the previous files are
 put back. Nothing about you or your Twitch account is sent: the request carries only the app's name
 and version.
@@ -247,9 +248,10 @@ Dropnaut needs a Twitch session. There are four ways to give it one:
   notices the copy, takes the address from the clipboard, empties the clipboard and signs in.
   While it waits it looks at what is copied for that address alone; nothing else is ever taken.
 
-  That address is a key to your account. It stays in that tab, and in your browser's history,
-  until you close the one and delete the other; use the next way if you would rather leave
-  nothing behind.
+  That address is a key to your account. It stays in that tab and in your browser's history
+  until you close the one and delete the other, and in Windows' clipboard history (`Win+V`) if
+  you have that turned on. Signing out from *Settings* makes every such copy worthless, because
+  Twitch then ends the session itself. Use the next way if you would rather leave nothing behind.
 - **Use a separate browser window.** Opens a window of Edge, Chrome or another Chromium-based
   browser with a temporary profile of its own, signed out of everything, which is why Google or
   Twitch ask for your account again there. The app reads the address the sign-in ends on by
@@ -274,10 +276,13 @@ The token is a secret and is treated as one:
   this computer, can decrypt it.
 - It is only sent to `gql.twitch.tv` and `id.twitch.tv`, always over HTTPS, and to Twitch's
   websocket. Images and update checks use separate connections that never carry it.
-- It is never written to the logs: every text headed for a log first goes through a filter that
-  hides it.
+- It is never written to the logs, `crash.log` included: every text headed for one first goes
+  through a filter that hides the token, and anything else shaped like one.
 
-If you sign out from *Settings*, the app stops importing sessions automatically until you sign in
+If you sign out from *Settings*, the session is deleted from this computer and Twitch is asked to
+end it, so the token stops working wherever a copy of it may be. The one exception is a session
+imported from another app's file: that one is left open at Twitch, because the other app goes on
+using it. After signing out, the app also stops importing sessions automatically until you sign in
 or import one again.
 
 ## Where data is kept

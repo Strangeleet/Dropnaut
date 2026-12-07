@@ -85,15 +85,18 @@ public static class HlsPlaylist
                 continue;
             }
 
+            // Only encrypted addresses are followed: the app never asks for anything in the clear.
             var text = line.ToString();
             if (Uri.TryCreate(text, UriKind.Absolute, out var absolute))
             {
-                if (absolute.Scheme == Uri.UriSchemeHttps || absolute.Scheme == Uri.UriSchemeHttp)
+                if (absolute.Scheme == Uri.UriSchemeHttps)
                 {
                     result.Add(absolute);
                 }
             }
-            else if (baseUri is not null && Uri.TryCreate(baseUri, text, out var relative))
+            else if (baseUri is not null
+                     && Uri.TryCreate(baseUri, text, out var relative)
+                     && relative.Scheme == Uri.UriSchemeHttps)
             {
                 result.Add(relative);
             }

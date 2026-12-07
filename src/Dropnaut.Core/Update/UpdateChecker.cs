@@ -4,11 +4,14 @@ using System.Text.Json;
 namespace Dropnaut.Core.Update;
 
 /// <summary>The package of a release that this build can install.</summary>
-/// <param name="Sha256">Checksum GitHub publishes for the file (lower-case hex), when it gives one.</param>
-public sealed record ReleaseAsset(string Name, string DownloadUrl, long Size, string? Sha256);
+/// <param name="Sha256">Checksum GitHub publishes for the file (lower-case hex).</param>
+public sealed record ReleaseAsset(string Name, string DownloadUrl, long Size, string Sha256);
 
 /// <summary>A published version of the app.</summary>
-/// <param name="Asset">Package for this platform; null when the release has none.</param>
+/// <param name="Asset">
+/// Package for this platform; null when the release has none that can be checked: a package
+/// without a published checksum, or kept anywhere but the repository's own releases, is not one.
+/// </param>
 public sealed record ReleaseInfo(Version Version, string Tag, string PageUrl, ReleaseAsset? Asset)
 {
     /// <summary>"1.4.0", without trailing zero parts beyond the third.</summary>
@@ -87,7 +90,6 @@ public sealed class UpdateChecker
 
         // Addresses are built or checked here, never taken on trust from the answer.
         var page = $"https://github.com/{repository}/releases/tag/{Uri.EscapeDataString(tag)}";
-        var downloadPrefix = $"https://github.com/{repository}/releases/download/";
         ReleaseAsset? asset = null;
         if (release.TryGetProperty("assets", out var assets) && assets.ValueKind == JsonValueKind.Array)
         {
@@ -96,15 +98,15 @@ public sealed class UpdateChecker
                 if (candidate.ValueKind != JsonValueKind.Object
                     || Text(candidate, "name") is not { } name
                     || !name.EndsWith(AssetSuffix, StringComparison.OrdinalIgnoreCase)
-                    || Text(candidate, "browser_download_url") is not { } url
-                    || !url.StartsWith(downloadPrefix, StringComparison.OrdinalIgnoreCase)
+                    || OwnDownloadAddress(Text(candidate, "browser_download_url"), repository) is not { } url
+                    || ParseDigest(Text(candidate, "digest")) is not { } digest
                     || Text(candidate, "state") is not (null or "uploaded"))
                 {
                     continue;
                 }
 
                 var size = candidate.TryGetProperty("size", out var sizeValue) && sizeValue.TryGetInt64(out var bytes) ? bytes : 0;
-                asset = new ReleaseAsset(name, url, size, ParseDigest(Text(candidate, "digest")));
+                asset = new ReleaseAsset(name, url, size, digest);
                 break;
             }
         }
@@ -141,6 +143,43 @@ public sealed class UpdateChecker
         // Missing parts count as zero, so "1.2" and "1.2.0" compare as equal.
         version = new Version(parsed.Major, parsed.Minor, Math.Max(0, parsed.Build), Math.Max(0, parsed.Revision));
         return true;
+    }
+
+    /// <summary>
+    /// The address as it will be requested, when it is a file of one of the repository's own
+    /// releases on github.com; null otherwise. It is read after normalising, so that steps such
+    /// as "../" cannot lead to another repository.
+    /// </summary>
+    private static string? OwnDownloadAddress(string? address, string repository)
+    {
+        if (address is null
+            || address.Contains('\\')
+            || address.Contains("%2e", StringComparison.OrdinalIgnoreCase)
+            || address.Contains("%2f", StringComparison.OrdinalIgnoreCase)
+            || address.Contains("%5c", StringComparison.OrdinalIgnoreCase)
+            || !Uri.TryCreate(address, UriKind.Absolute, out var uri)
+            || uri.Scheme != Uri.UriSchemeHttps
+            || !uri.IsDefaultPort
+            || uri.UserInfo.Length != 0
+            || uri.Query.Length != 0
+            || uri.Fragment.Length != 0
+            || !string.Equals(uri.Host, "github.com", StringComparison.OrdinalIgnoreCase))
+        {
+            return null;
+        }
+
+        var prefix = $"/{repository}/releases/download/";
+        var path = uri.AbsolutePath;
+        if (!path.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
+        {
+            return null;
+        }
+
+        // What is left is the tag and the file, and nothing else.
+        var rest = path[prefix.Length..].Split('/');
+        return rest.Length == 2 && rest.All(static part => part.Length > 0 && !part.Contains("..", StringComparison.Ordinal))
+            ? uri.AbsoluteUri
+            : null;
     }
 
     private static string? ParseDigest(string? digest)

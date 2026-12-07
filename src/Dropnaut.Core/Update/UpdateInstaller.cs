@@ -97,7 +97,7 @@ public sealed class UpdateInstaller
             }
 
             var actual = Convert.ToHexString(hash.GetHashAndReset()).ToLowerInvariant();
-            if (asset.Sha256 is not null && !string.Equals(actual, asset.Sha256, StringComparison.Ordinal))
+            if (!string.Equals(actual, asset.Sha256, StringComparison.Ordinal))
             {
                 throw new UpdateException("The downloaded package does not match the published checksum.");
             }

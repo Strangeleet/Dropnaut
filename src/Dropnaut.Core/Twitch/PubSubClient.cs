@@ -38,6 +38,9 @@ public sealed class PubSubClient : IRealtimeFeed
     public const int MaxTopics = 50;
 
     private const int TopicsPerMessage = 20;
+
+    /// <summary>Twitch's messages are a few kilobytes; one beyond this is not one of them.</summary>
+    private const int MaxMessageBytes = 1024 * 1024;
     private static readonly Uri Endpoint = new("wss://pubsub-edge.twitch.tv/v1");
     private static readonly TimeSpan ConnectTimeout = TimeSpan.FromSeconds(15);
     private static readonly TimeSpan PingInterval = TimeSpan.FromMinutes(3);
@@ -334,6 +337,13 @@ public sealed class PubSubClient : IRealtimeFeed
                     result = await socket.ReceiveAsync(buffer.AsMemory(), cancellationToken).ConfigureAwait(false);
                     if (result.MessageType == WebSocketMessageType.Close)
                     {
+                        return;
+                    }
+
+                    if (message.WrittenCount + result.Count > MaxMessageBytes)
+                    {
+                        // Ending here drops the connection; the caller opens a new one.
+                        _log.Warn("Real-time: a message was too large to be Twitch's; reconnecting.");
                         return;
                     }
 

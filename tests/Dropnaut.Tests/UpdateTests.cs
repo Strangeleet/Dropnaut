@@ -11,6 +11,7 @@ namespace Dropnaut.Tests;
 public sealed class UpdateTests : IDisposable
 {
     private const string Repository = "example/app";
+    private const string SomeDigest = "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
 
     private readonly string _directory = Path.Combine(Path.GetTempPath(), "dropnaut-tests-" + Guid.NewGuid().ToString("N"));
 
@@ -46,7 +47,7 @@ public sealed class UpdateTests : IDisposable
         }
     }
 
-    private static string ReleaseJson(string tag, string assetName = "App-1.5.0-win-x64.zip", string? digest = null, bool prerelease = false, string? url = null) =>
+    private static string ReleaseJson(string tag, string assetName = "App-1.5.0-win-x64.zip", string? digest = SomeDigest, bool prerelease = false, string? url = null) =>
         $$"""
         {
           "tag_name": "{{tag}}",
@@ -152,8 +153,43 @@ public sealed class UpdateTests : IDisposable
         Assert.NotNull(other);
         Assert.Null(other.Asset);
 
-        var malformed = Parse(ReleaseJson("v1.5.0", digest: "sha256:xyz"));
-        Assert.Null(malformed!.Asset!.Sha256);
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("sha256:xyz")]
+    [InlineData("md5:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa")]
+    public void A_package_without_a_checksum_to_check_it_against_is_never_installed(string? digest)
+    {
+        // The release is still announced, and the person is sent to its page instead.
+        var release = Parse(ReleaseJson("v1.5.0", digest: digest));
+        Assert.NotNull(release);
+        Assert.Null(release.Asset);
+    }
+
+    [Theory]
+    [InlineData("https://github.com/example/app/releases/download/v1.5.0/../../../../../evil/app/releases/download/v1.5.0/App-1.5.0-win-x64.zip")]
+    [InlineData("https://github.com/example/app/releases/download/%2e%2e/%2E%2E/%2e%2e/%2e%2e/evil/App-1.5.0-win-x64.zip")]
+    [InlineData("https://github.com/example/app/releases/download/v1.5.0/sub/App-1.5.0-win-x64.zip")]
+    [InlineData("https://github.com/example/app/releases/download/App-1.5.0-win-x64.zip")]
+    [InlineData("https://github.com/example/app/releases/download/v1.5.0/App-1.5.0-win-x64.zip?to=elsewhere")]
+    [InlineData("https://github.com.evil.example/example/app/releases/download/v1.5.0/App-1.5.0-win-x64.zip")]
+    [InlineData("https://github.com@evil.example/example/app/releases/download/v1.5.0/App-1.5.0-win-x64.zip")]
+    [InlineData("https://github.com:8443/example/app/releases/download/v1.5.0/App-1.5.0-win-x64.zip")]
+    [InlineData("http://github.com/example/app/releases/download/v1.5.0/App-1.5.0-win-x64.zip")]
+    [InlineData("https://github.com/example/application/releases/download/v1.5.0/App-1.5.0-win-x64.zip")]
+    public void A_download_address_that_only_looks_like_the_repositorys_own_is_not_used(string url)
+    {
+        var release = Parse(ReleaseJson("v1.5.0", url: url));
+        Assert.NotNull(release);
+        Assert.Null(release.Asset);
+    }
+
+    [Fact]
+    public void The_download_address_is_kept_as_it_was_checked()
+    {
+        var release = Parse(ReleaseJson("v1.5.0", url: "HTTPS://GitHub.com/example/app/releases/download/v1.5.0/App-1.5.0-win-x64.zip"));
+        Assert.Equal("https://github.com/example/app/releases/download/v1.5.0/App-1.5.0-win-x64.zip", release!.Asset!.DownloadUrl);
     }
 
     [Fact]

@@ -18,6 +18,12 @@ public sealed class StoredSession
     public string? Login { get; init; }
 
     public DateTimeOffset SavedAt { get; init; }
+
+    /// <summary>
+    /// Whether the session was taken from another app's file, which goes on using it, rather than
+    /// obtained by signing in here. Null in sessions saved before this was recorded.
+    /// </summary>
+    public bool? Imported { get; init; }
 }
 
 [JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase)]

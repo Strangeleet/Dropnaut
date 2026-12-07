@@ -195,6 +195,88 @@ public sealed class SignInTests : IDisposable
         }
     }
 
+    [Fact]
+    public async Task Signing_out_of_a_session_obtained_here_ends_it_at_Twitch_too()
+    {
+        var handler = new StubHandler(request => IsRevocation(request)
+            ? Json(HttpStatusCode.OK, string.Empty)
+            : Validation(ClientProfile.AndroidApp.ClientId));
+        var (manager, store, log) = Manager(handler);
+        await manager.AcceptTokenAsync(FakeToken, Token);
+        Assert.False(store.Load()!.Imported);
+
+        var outcome = await manager.SignOutAsync(otherAppDirectory: null, Token);
+
+        Assert.Equal(SignOutOutcome.Ended, outcome);
+        Assert.Null(store.Load());
+        var revocation = Assert.Single(handler.Sent, static sent => sent.Uri == "https://id.twitch.tv/oauth2/revoke");
+        Assert.Equal(HttpMethod.Post, revocation.Method);
+        Assert.Equal($"client_id={ClientProfile.AndroidApp.ClientId}&token={FakeToken}", revocation.Body);
+        Assert.DoesNotContain(FakeToken, string.Join('\n', log.Snapshot().Select(ActivityLog.FormatLine)), StringComparison.Ordinal);
+
+        // Nothing is left to end the second time.
+        Assert.Equal(SignOutOutcome.NoSession, await manager.SignOutAsync(otherAppDirectory: null, Token));
+        Assert.Single(handler.Sent, static sent => sent.Uri == "https://id.twitch.tv/oauth2/revoke");
+    }
+
+    [Fact]
+    public async Task Signing_out_leaves_open_at_Twitch_a_session_that_another_app_goes_on_using()
+    {
+        var handler = new StubHandler(_ => Validation(ClientProfile.AndroidApp.ClientId));
+        var (manager, store, _) = Manager(handler);
+        var otherApp = Path.Combine(_directory, "other-app");
+        Directory.CreateDirectory(otherApp);
+        var jar = Path.Combine(otherApp, ExistingSessionImporter.CookieJarFileName);
+        File.WriteAllText(
+            jar,
+            """{"www.twitch.tv|":{"auth-token":{"key":"auth-token","value":"TOKEN","domain":"www.twitch.tv"}}}""".Replace("TOKEN", FakeToken, StringComparison.Ordinal));
+
+        // Taken from that app's file...
+        var imported = await manager.ImportFromFileAsync(jar, Token);
+        Assert.Equal(SessionOutcome.Ready, imported.Outcome);
+        Assert.True(store.Load()!.Imported);
+        Assert.Equal(SignOutOutcome.LeftForTheOtherApp, await manager.SignOutAsync(otherAppDirectory: null, Token));
+        Assert.Null(store.Load());
+
+        // ...or saved before its origin was recorded, while that app's file still holds it.
+        Save(store);
+        Assert.Null(store.Load()!.Imported);
+        Assert.Equal(SignOutOutcome.LeftForTheOtherApp, await manager.SignOutAsync(otherApp, Token));
+        Assert.Null(store.Load());
+        Assert.DoesNotContain(handler.Sent, static sent => sent.Uri.Contains("revoke", StringComparison.Ordinal));
+
+        // With no such file, a session saved back then is this app's own.
+        Save(store);
+        Assert.Equal(SignOutOutcome.Ended, await manager.SignOutAsync(Path.Combine(_directory, "nowhere"), Token));
+        Assert.Single(handler.Sent, static sent => sent.Uri.Contains("revoke", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public async Task Signing_out_forgets_the_session_here_whatever_Twitch_answers()
+    {
+        foreach (var (respond, expected) in new (Func<HttpResponseMessage> Respond, SignOutOutcome Expected)[]
+                 {
+                     (() => throw new HttpRequestException("no route"), SignOutOutcome.NotConfirmed),
+                     (() => Json(HttpStatusCode.BadGateway, "{}"), SignOutOutcome.NotConfirmed),
+                     (() => Json(HttpStatusCode.BadRequest, """{"status":400,"message":"missing client id"}"""), SignOutOutcome.NotConfirmed),
+
+                     // Already ended, by Twitch or from somewhere else: there is nothing left to do.
+                     (() => Json(HttpStatusCode.BadRequest, """{"status":400,"message":"token Invalid token"}"""), SignOutOutcome.Ended),
+                 })
+        {
+            var (manager, store, _) = Manager(new StubHandler(request => IsRevocation(request)
+                ? respond()
+                : Validation(ClientProfile.AndroidApp.ClientId)));
+            await manager.AcceptTokenAsync(FakeToken, Token);
+
+            Assert.Equal(expected, await manager.SignOutAsync(otherAppDirectory: null, Token));
+            Assert.Null(store.Load());
+        }
+    }
+
+    private static bool IsRevocation(HttpRequestMessage request) =>
+        request.RequestUri!.AbsolutePath.EndsWith("/oauth2/revoke", StringComparison.Ordinal);
+
     private (SessionManager Manager, SessionStore Store, ActivityLog Log) Manager(StubHandler handler)
     {
         var redactor = new SecretRedactor();
@@ -220,16 +302,17 @@ public sealed class SignInTests : IDisposable
         new(status) { Content = new StringContent(body, Encoding.UTF8, "application/json") };
 
     /// <summary>What a request looked like when it left.</summary>
-    private sealed record SentRequest(HttpMethod Method, string Uri, string? Authorization);
+    private sealed record SentRequest(HttpMethod Method, string Uri, string? Authorization, string? Body = null);
 
     private sealed class StubHandler(Func<HttpRequestMessage, HttpResponseMessage> respond) : HttpMessageHandler
     {
         public List<SentRequest> Sent { get; } = [];
 
-        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
         {
-            Sent.Add(new SentRequest(request.Method, request.RequestUri!.AbsoluteUri, request.Headers.Authorization?.Parameter));
-            return Task.FromResult(respond(request));
+            var body = request.Content is null ? null : await request.Content.ReadAsStringAsync(cancellationToken);
+            Sent.Add(new SentRequest(request.Method, request.RequestUri!.AbsoluteUri, request.Headers.Authorization?.Parameter, body));
+            return respond(request);
         }
     }
 }

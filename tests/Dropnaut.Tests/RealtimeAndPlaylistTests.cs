@@ -160,6 +160,11 @@ public class HlsPlaylistTests
     {
         Assert.Null(HlsPlaylist.PickLightestVariant(string.Empty));
         Assert.Empty(HlsPlaylist.ParseSegments("<html>503</html>"));
+
+        // Only encrypted addresses are followed, wherever they come from.
+        const string Mixed = "#EXTM3U\nhttp://plain.example/1.ts\nfile:///C:/Windows/win.ini\nhttps://safe.example/2.ts\n";
+        Assert.Equal(["https://safe.example/2.ts"], HlsPlaylist.ParseSegments(Mixed).Select(static uri => uri.AbsoluteUri));
+        Assert.Empty(HlsPlaylist.ParseSegments("#EXTM3U\nseg/9.ts\n", new Uri("http://plain.example/a/list.m3u8")));
         Assert.True(HlsPlaylist.LooksLikePlaylist("\n  #EXTM3U\n"));
         Assert.False(HlsPlaylist.LooksLikePlaylist("<html>"));
     }

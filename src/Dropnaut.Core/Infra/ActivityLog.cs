@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text;
+using System.Text.RegularExpressions;
 using System.Threading.Channels;
 
 namespace Dropnaut.Core.Infra;
@@ -233,10 +234,14 @@ public sealed class ActivityLog : IActivityLog, IAsyncDisposable
 
 /// <summary>
 /// Second line of defense for secrets: although the code must never log the token,
-/// any text containing it is masked before it reaches memory or disk.
+/// any text containing it is masked before it reaches memory or disk. Besides the secrets it has
+/// been told about, it masks anything that has the shape of a token being passed along, so that
+/// one it was never told about does not get through either.
 /// </summary>
-public sealed class SecretRedactor
+public sealed partial class SecretRedactor
 {
+    private const string Mask = "[redacted]";
+
     private readonly Lock _gate = new();
     private string[] _secrets = [];
 
@@ -263,10 +268,17 @@ public sealed class SecretRedactor
         {
             if (text.Contains(secret, StringComparison.Ordinal))
             {
-                text = text.Replace(secret, "[redacted]", StringComparison.Ordinal);
+                text = text.Replace(secret, Mask, StringComparison.Ordinal);
             }
         }
 
-        return text;
+        return text.Contains("token", StringComparison.OrdinalIgnoreCase)
+               || text.Contains("OAuth", StringComparison.OrdinalIgnoreCase)
+               || text.Contains("Bearer", StringComparison.OrdinalIgnoreCase)
+            ? TokenShape().Replace(text, "${lead}" + Mask)
+            : text;
     }
+
+    [GeneratedRegex(@"(?<lead>access_token=|auth_token""\s*:\s*""|\b(?:OAuth|Bearer)\s+)[A-Za-z0-9]{16,}", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase)]
+    private static partial Regex TokenShape();
 }

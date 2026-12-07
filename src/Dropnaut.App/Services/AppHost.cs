@@ -122,6 +122,7 @@ public sealed class AppHost
         }
 
         Log = new ActivityLog(logDirectory: Paths.LogDirectory, redactor: _redactor);
+        CrashLog.Redactor = _redactor;
         if (adopted is not null)
         {
             Log.Info($"Took over the data folder the app kept under its earlier name ({adopted}).");
@@ -701,12 +702,42 @@ public sealed class AppHost
     {
         ++_epoch;
         await StopEngineAsync();
-        _sessions.SignOut();
+
+        // The session is gone from this computer as soon as this call is made; what is awaited
+        // further down is only Twitch's answer.
+        var otherApp = ExistingSessionImporter.FindSourceDirectory(Settings.ImportSource, AppContext.BaseDirectory);
+        var ending = _sessions.SignOutAsync(otherApp, _shutdown.Token);
+
         // Without this the next start would import the session again and sign back in by itself.
         Settings.AutoImportSession = false;
         SaveSettings();
-        Log.Info("Signed out.");
         SetSession(new SessionView(SessionPhase.NeedsLogin, MessageKey: "Session.SignedOut"));
+
+        SignOutOutcome outcome;
+        try
+        {
+            outcome = await ending;
+        }
+        catch (OperationCanceledException)
+        {
+            return;
+        }
+
+        switch (outcome)
+        {
+            case SignOutOutcome.Ended:
+                Log.Info("Signed out. Twitch ended the session too: its token is no longer good for anything.");
+                break;
+            case SignOutOutcome.LeftForTheOtherApp:
+                Log.Info("Signed out here. The session came from another app's file and was left open at Twitch for that app.");
+                break;
+            case SignOutOutcome.NotConfirmed:
+                Log.Warn("Signed out here, but Twitch did not confirm ending the session: it stays open there until it expires.");
+                break;
+            default:
+                Log.Info("Signed out.");
+                break;
+        }
     }
 
     private void SetSession(SessionView view)
