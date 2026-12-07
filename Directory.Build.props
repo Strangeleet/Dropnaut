@@ -8,7 +8,7 @@
   <PropertyGroup>
     <AppName>Dropnaut</AppName>
     <AppFormerNames>DropPilot</AppFormerNames>
-    <AppVersion>0.4.2</AppVersion>
+    <AppVersion>0.4.3</AppVersion>
     <!-- GitHub repository ("owner/name") whose releases the app updates itself from. Empty turns updates off. -->
     <AppRepository>Strangeleet/Dropnaut</AppRepository>
     <!-- Page opened by the "Support" button. Empty hides the button. -->

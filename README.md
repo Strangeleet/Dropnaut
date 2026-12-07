@@ -321,7 +321,7 @@ Warnings are treated as errors, so the build has to end with 0 errors and 0 warn
 3. Create the release with that zip attached, tagged `v<version>`:
 
    ```powershell
-   gh release create v0.4.2 artifacts\release\Dropnaut-0.4.2-win-x64.zip --title "v0.4.2" --generate-notes
+   gh release create v0.4.3 artifacts\release\Dropnaut-0.4.3-win-x64.zip --title "v0.4.3" --generate-notes
    ```
 
 Installed copies find it on their next check. The updater takes the latest release that is not a
