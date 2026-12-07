@@ -18,13 +18,106 @@ A Windows desktop app that earns Twitch drops for you. It picks the highest-prio
 can earn, finds a live channel that offers it, watches it on your behalf, shows the progress and
 claims each drop as soon as it is complete.
 
-- Dark, native-feeling interface built with [Avalonia](https://avaloniaui.net/), in English and
-  Spanish (more languages are one file each).
-- Lives in the system tray, with the progress in the icon's tooltip.
-- Built to keep going: reconnects with growing waits, notices stalled progress and switches channel
-  or campaign only when it has to.
-- Native executable (NativeAOT): no .NET install needed, starts in well under a second.
-- Updates itself from this repository's releases.
+<p align="center">
+  <img src="docs/screenshots/home.png" width="860" alt="The Home page: the drop being earned with its progress, the channel being watched, a summary and the queue of campaigns">
+</p>
+
+## Features
+
+**Earning drops**
+
+- **Hands-free.** Picks the campaign, finds a live channel with drops, watches it for you, shows
+  the progress and claims every drop the moment it is complete. Then it moves on to the next one.
+- **Your priorities.** An ordered list of games, a list of games to never watch, and three ways to
+  carry on when the list runs out: only my list, whatever ends first, or whatever is tightest on
+  time.
+- **Knows what can be earned.** Leaves out campaigns whose game account is not linked (with a
+  button to link it) and still earns badges and emotes, which need no linked account.
+- **The right channel, checked.** Ranks the live channels by viewers, respects campaigns limited to
+  certain channels and confirms with Twitch that the campaign can be earned there before spending
+  minutes on it.
+- **Your channel, if you prefer.** Pick the channel yourself; it is kept for as long as it stays
+  live and keeps counting.
+- **Honest progress.** The minutes as Twitch reports them, the time left, when the drop should be
+  ready, when the last report arrived and when the next one is due.
+- **Keeps going on its own.** When a stream ends, changes game or loses its drops, when minutes
+  stop counting or the network goes away, it retries with growing waits, switches channel or
+  reloads its state.
+- **Pause and resume** whenever you want.
+
+**Keeping track**
+
+- **Campaigns.** Every active and upcoming campaign with its drops, filters (in queue, linked, not
+  linked, upcoming), search, and one click to prioritize, exclude, link the account or open the
+  campaign on Twitch.
+- **History.** Every drop awarded to your account, by day, and the campaigns you finished or that
+  ended, with how each drop was left, even after Twitch stops listing them.
+- **Activity.** A log in plain words, with technical details on request, a copy button and a
+  shortcut to the log folder.
+- **Notifications** when a drop is claimed, in the app's own style or as standard Windows
+  notifications, with a button to try them.
+
+**At home on Windows**
+
+- **System tray.** Closing or minimizing sends it to the tray, where it keeps earning; the icon's
+  tooltip shows the progress. The first time you close the window it asks what you mean, and
+  remembers the answer if you want.
+- **Start with Windows**, off by default, straight to the tray.
+- **One instance.** Opening the app again shows the one already running.
+- **Fast and light.** A native executable (NativeAOT): no .NET install needed, the window is up in
+  well under a second, and memory is handed back while it is hidden.
+- **Updates itself** from this repository's releases, verifying every download, automatically or
+  when you say so.
+- **English and Spanish**, switched on the spot; another language is one more file.
+- **Dark interface** built with [Avalonia](https://avaloniaui.net/).
+
+**Your account, kept safe**
+
+- **Three ways to sign in:** with your browser, by importing a session file, or by reusing a
+  session it finds.
+- The session is **encrypted with DPAPI** for your Windows user, sent **only to Twitch** and
+  **never written to a log**.
+- The registry is written only for options you turn on, and cleaned when you turn them off.
+- **Try it without an account.** `Dropnaut.exe --demo` shows the app working with made-up
+  campaigns, and sends nothing anywhere.
+
+## Screenshots
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="docs/screenshots/campaigns.png" alt="The Campaigns page: cards with every campaign, its state and the progress of each drop">
+      <br><b>Campaigns</b>: every campaign and its drops, with filters, search and one-click priority.
+    </td>
+    <td width="50%" valign="top">
+      <img src="docs/screenshots/priority.png" alt="The Priority page: the ordered list of games, what to watch when the list runs out, and the excluded games">
+      <br><b>Priority</b>: your list, what to do when it runs out, and the games to leave out.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="docs/screenshots/history.png" alt="The History page: the drops claimed, grouped by day">
+      <br><b>History</b>: every drop awarded to your account, by day.
+    </td>
+    <td width="50%" valign="top">
+      <img src="docs/screenshots/finished.png" alt="The History page: finished campaigns with how each drop was left">
+      <br><b>Finished campaigns</b>: how each drop was left once a campaign is over.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="docs/screenshots/settings.png" alt="The Settings page: drop options, window and tray behavior and notifications">
+      <br><b>Settings</b>: drops, window and tray, notifications, language, updates, account and data.
+    </td>
+    <td width="50%" valign="top">
+      <img src="docs/screenshots/notification.png" alt="The notification the app shows when a drop is claimed">
+      <br><b>Notification</b>: what you see when a drop is claimed.
+    </td>
+  </tr>
+</table>
+
+<sub>The pictures were taken in the demo: the campaigns, rewards and art are real ones from Twitch,
+while the account, its progress and the channels are made up.</sub>
 
 ## What it does
 
@@ -139,6 +232,8 @@ and version.
 | `--minimized`             | Starts hidden in the tray. It is what the *Start with Windows* entry uses. |
 | `--data-dir <folder>`     | Uses another data folder (allows separate installs).                       |
 | `--import-from <folder>`  | Folder to look in for the `cookies.jar` and `settings.json` to import.     |
+| `--demo`                  | Shows the app working with made-up campaigns and an invented account. No sign-in, nothing sent to Twitch, and nothing kept: it uses a temporary folder of its own, emptied at each start. |
+| `--demo <file>`           | The same, with the campaigns listed in a JSON file such as [`docs/screenshots/demo.json`](docs/screenshots/demo.json), the one behind the pictures on this page. Only the pictures it points to are downloaded. |
 
 ## Twitch session
 
@@ -218,7 +313,7 @@ Warnings are treated as errors, so the build has to end with 0 errors and 0 warn
 3. Create the release with that zip attached, tagged `v<version>`:
 
    ```powershell
-   gh release create v0.4.1 artifacts\release\Dropnaut-0.4.1-win-x64.zip --title "v0.4.1" --generate-notes
+   gh release create v0.4.2 artifacts\release\Dropnaut-0.4.2-win-x64.zip --title "v0.4.2" --generate-notes
    ```
 
 Installed copies find it on their next check. The updater takes the latest release that is not a
@@ -270,6 +365,7 @@ tools/
   make-icon.py                Draws the app icon in every size
   make-support-button.py      Draws the animated support button of this page
 docs/                         Pictures used by this page
+  screenshots/                The screenshots, and the demo file they were taken with
 tests/
   Dropnaut.Tests/             Parsing, rules, selection, engine, history, updater and language tests
 ```
@@ -293,6 +389,9 @@ data folder, reads the session saved under the old name and saves it under the n
 The icon is drawn by a script, so it can be changed and produced again in every size (needs Python
 with Pillow): `python tools/make-icon.py src/Dropnaut.App/Assets`. The support button at the top of
 this page is drawn from the same character: `python tools/make-support-button.py docs`.
+
+The screenshots are taken in the demo, so that they never show anybody's account:
+`Dropnaut.exe --demo docs\screenshots\demo.json` shows real campaigns next to an invented account.
 
 ## Troubleshooting
 

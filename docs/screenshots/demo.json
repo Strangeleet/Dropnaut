@@ -1,0 +1,630 @@
+{
+  "note": "Campaigns for the README pictures: real names, rewards and pictures; the account, its progress, its lists and the channels are invented. Shown with: Dropnaut.exe --demo <this file>",
+  "priority": [
+    "Marvel Rivals",
+    "Overwatch",
+    "Diablo IV",
+    "World of Warcraft",
+    "Dead by Daylight"
+  ],
+  "exclude": [
+    "SMITE 2"
+  ],
+  "campaigns": [
+    {
+      "name": "Season 11 Twitch Drops",
+      "game": "Marvel Rivals",
+      "gameId": "1264310518",
+      "boxArt": "https://static-cdn.jtvnw.net/ttv-boxart/1264310518_IGDB.jpg",
+      "startsInDays": -24.23,
+      "endsInDays": 3.65,
+      "linked": true,
+      "watched": 89,
+      "drops": [
+        {
+          "reward": "Devil Dinosaur Spray",
+          "minutes": 30,
+          "image": "https://static-cdn.jtvnw.net/twitch-quests-assets/REWARD/6a00867e-ae5a-420c-905e-d0d3e46ad803.png",
+          "claimedHoursAgo": 1.4
+        },
+        {
+          "reward": "Devil Dinosaur Nameplate",
+          "minutes": 60,
+          "image": "https://static-cdn.jtvnw.net/twitch-quests-assets/REWARD/9ddd8c35-ecfa-40d7-9079-fece03d030a9.png",
+          "claimedHoursAgo": 0.9
+        },
+        {
+          "reward": "Devil Dinosaur Emote",
+          "minutes": 120,
+          "image": "https://static-cdn.jtvnw.net/twitch-quests-assets/REWARD/e151039e-b96f-43d3-bdb8-9498700e78fc.png"
+        },
+        {
+          "reward": "Devil Dinosaur Costume",
+          "minutes": 240,
+          "image": "https://static-cdn.jtvnw.net/twitch-quests-assets/REWARD/bbe6ef7a-f69e-4c45-8ee2-3384cbf23867.png"
+        }
+      ]
+    },
+    {
+      "name": "Reign of Talon S5: Drives",
+      "game": "Overwatch",
+      "gameId": "515025",
+      "boxArt": "https://static-cdn.jtvnw.net/ttv-boxart/515025.jpg",
+      "startsInDays": -3.94,
+      "endsInDays": 0.61,
+      "linked": true,
+      "watched": 0,
+      "drops": [
+        {
+          "reward": "100 Comp Points",
+          "minutes": 120,
+          "image": "https://static-cdn.jtvnw.net/twitch-quests-assets/REWARD/6c633208-3650-4e06-8201-02bf5821cf8a.png"
+        },
+        {
+          "reward": "100 Comp Points",
+          "minutes": 240,
+          "image": "https://static-cdn.jtvnw.net/twitch-quests-assets/REWARD/6c633208-3650-4e06-8201-02bf5821cf8a.png"
+        },
+        {
+          "reward": "100 Comp Points",
+          "minutes": 360,
+          "image": "https://static-cdn.jtvnw.net/twitch-quests-assets/REWARD/6c633208-3650-4e06-8201-02bf5821cf8a.png"
+        },
+        {
+          "reward": "100 Comp Points",
+          "minutes": 360,
+          "image": "https://static-cdn.jtvnw.net/twitch-quests-assets/REWARD/6c633208-3650-4e06-8201-02bf5821cf8a.png"
+        },
+        {
+          "reward": "100 Comp Points",
+          "minutes": 480,
+          "image": "https://static-cdn.jtvnw.net/twitch-quests-assets/REWARD/6c633208-3650-4e06-8201-02bf5821cf8a.png"
+        }
+      ]
+    },
+    {
+      "name": "S16 Launch Drops",
+      "game": "Diablo IV",
+      "gameId": "515024",
+      "boxArt": "https://static-cdn.jtvnw.net/ttv-boxart/515024.jpg",
+      "startsInDays": -5.98,
+      "endsInDays": 8.02,
+      "linked": true,
+      "watched": 0,
+      "drops": [
+        {
+          "reward": "Jagged Impaler",
+          "minutes": 120,
+          "image": "https://static-cdn.jtvnw.net/twitch-quests-assets/REWARD/e2b4e370-9516-4a51-9f8a-721fb4cd77af.png"
+        }
+      ]
+    },
+    {
+      "name": "Cuddly Seafoam Grrgle",
+      "game": "World of Warcraft",
+      "gameId": "18122",
+      "boxArt": "https://static-cdn.jtvnw.net/ttv-boxart/18122.jpg",
+      "startsInDays": -5.98,
+      "endsInDays": 22.02,
+      "linked": true,
+      "watched": 95,
+      "drops": [
+        {
+          "reward": "Cluddly Seafoam Grrgle",
+          "minutes": 240,
+          "image": "https://static-cdn.jtvnw.net/twitch-quests-assets/REWARD/14ab9c34-461a-4a3a-8b5d-4edde5ca9c73.png"
+        }
+      ]
+    },
+    {
+      "name": "DbD: Terrifier",
+      "game": "Dead by Daylight",
+      "gameId": "491487",
+      "boxArt": "https://static-cdn.jtvnw.net/ttv-boxart/491487.jpg",
+      "startsInDays": -13.06,
+      "endsInDays": 14.94,
+      "linked": true,
+      "watched": 60,
+      "drops": [
+        {
+          "reward": "Season's Beatings Badge",
+          "minutes": 60,
+          "image": "https://static-cdn.jtvnw.net/twitch-quests-assets/REWARD/b1b96f69-ef32-400b-b609-49c533785209.png",
+          "claimedHoursAgo": 20.5
+        },
+        {
+          "reward": "Christmas Clown Charm",
+          "minutes": 180,
+          "image": "https://static-cdn.jtvnw.net/twitch-quests-assets/REWARD/f9e1f2f2-1ba1-4157-b7de-778f5f08a11c.png"
+        },
+        {
+          "reward": "Art Claus Banner",
+          "minutes": 360,
+          "image": "https://static-cdn.jtvnw.net/twitch-quests-assets/REWARD/9475979e-b08b-400d-8051-69045bb2d775.png"
+        }
+      ]
+    },
+    {
+      "name": "Release Celebration",
+      "game": "Warhammer 40,000: Darktide",
+      "gameId": "518873",
+      "boxArt": "https://static-cdn.jtvnw.net/ttv-boxart/518873_IGDB.jpg",
+      "startsInDays": -0.1,
+      "endsInDays": 14.21,
+      "linked": true,
+      "watched": 0,
+      "drops": [
+        {
+          "reward": "PoT - Veteran - Legs",
+          "minutes": 60,
+          "image": "https://static-cdn.jtvnw.net/twitch-quests-assets/REWARD/02eefede-bb4e-4e0e-9ba0-ccda57878596.png"
+        },
+        {
+          "reward": "PoT - Veteran - Chest",
+          "minutes": 120,
+          "image": "https://static-cdn.jtvnw.net/twitch-quests-assets/REWARD/b248b29f-6c9a-497b-9d05-5445d20d883b.png"
+        },
+        {
+          "reward": "PoT - Veteran - Headgear",
+          "minutes": 180,
+          "image": "https://static-cdn.jtvnw.net/twitch-quests-assets/REWARD/6afa5438-3f5e-4b03-a733-475dddd00cf0.png"
+        }
+      ]
+    },
+    {
+      "name": "V4.7 Honkai: Star Rail",
+      "game": "Honkai: Star Rail",
+      "gameId": "213930085",
+      "boxArt": "https://static-cdn.jtvnw.net/ttv-boxart/213930085_IGDB.jpg",
+      "startsInDays": -26.69,
+      "endsInDays": 1.31,
+      "linked": true,
+      "watched": 30,
+      "drops": [
+        {
+          "reward": "Credit*20000",
+          "minutes": 15,
+          "image": "https://static-cdn.jtvnw.net/twitch-quests-assets/REWARD/bdf2a93f-96e5-4544-9972-4b4d8eabddc9.png",
+          "claimedHoursAgo": 49.0
+        },
+        {
+          "reward": "Lost Gold Fragment*4",
+          "minutes": 30,
+          "image": "https://static-cdn.jtvnw.net/twitch-quests-assets/REWARD/e8254bd0-87ab-491a-b5bf-2ba99d9ecf6f.png",
+          "claimedHoursAgo": 48.7
+        },
+        {
+          "reward": "Condensed Aether*5",
+          "minutes": 45,
+          "image": "https://static-cdn.jtvnw.net/twitch-quests-assets/REWARD/f5cb5327-04fc-4537-ad6a-142b9bfa89fe.png"
+        },
+        {
+          "reward": "Traveler's Guide*3",
+          "minutes": 60,
+          "image": "https://static-cdn.jtvnw.net/twitch-quests-assets/REWARD/10953670-5011-471e-b873-b1ef4901ba6e.png"
+        },
+        {
+          "reward": "Stellar Jade*30",
+          "minutes": 120,
+          "image": "https://static-cdn.jtvnw.net/twitch-quests-assets/REWARD/35243e27-46dd-438a-b460-7bfafe547f18.png"
+        }
+      ]
+    },
+    {
+      "name": "V3.4 Zenless Zone Zero",
+      "game": "Zenless Zone Zero",
+      "gameId": "456845141",
+      "boxArt": "https://static-cdn.jtvnw.net/ttv-boxart/456845141_IGDB.jpg",
+      "startsInDays": -5.64,
+      "endsInDays": 15.94,
+      "linked": true,
+      "watched": 0,
+      "drops": [
+        {
+          "reward": "Denny*12000",
+          "minutes": 15,
+          "image": "https://static-cdn.jtvnw.net/twitch-quests-assets/REWARD/da8e3c07-4c4f-4a84-b167-1afa8cfd9b85.png"
+        },
+        {
+          "reward": "Senior Investigator Log*2",
+          "minutes": 30,
+          "image": "https://static-cdn.jtvnw.net/twitch-quests-assets/REWARD/78515db3-cbff-436b-a774-d17f4f7144a8.png"
+        },
+        {
+          "reward": "W-Engine Energy Module*3",
+          "minutes": 45,
+          "image": "https://static-cdn.jtvnw.net/twitch-quests-assets/REWARD/d4819064-7c86-46ba-9541-4ff5e4d40b7d.png"
+        },
+        {
+          "reward": "Bangboo System Widget*2",
+          "minutes": 60,
+          "image": "https://static-cdn.jtvnw.net/twitch-quests-assets/REWARD/be50fb2c-5d21-4c02-85ac-900687d0d19f.png"
+        },
+        {
+          "reward": "Polychrom*50",
+          "minutes": 120,
+          "image": "https://static-cdn.jtvnw.net/twitch-quests-assets/REWARD/926d9728-1e17-4afb-8903-12e5d2b95760.png"
+        }
+      ]
+    },
+    {
+      "name": "Subnautica 2 Tar Trek",
+      "game": "Subnautica 2",
+      "gameId": "723826053",
+      "boxArt": "https://static-cdn.jtvnw.net/ttv-boxart/723826053_IGDB.jpg",
+      "startsInDays": -9.06,
+      "endsInDays": 4.94,
+      "linked": true,
+      "watched": 0,
+      "drops": [
+        {
+          "reward": "Seamoth Decoration",
+          "minutes": 15,
+          "image": "https://static-cdn.jtvnw.net/twitch-quests-assets/REWARD/7037ccf3-8826-4b22-81ae-714609d9afd9.png"
+        },
+        {
+          "reward": "Pioneer Hull Plate",
+          "minutes": 30,
+          "image": "https://static-cdn.jtvnw.net/twitch-quests-assets/REWARD/5d7cdaec-decd-42e3-9536-b56680d27c49.png"
+        }
+      ]
+    },
+    {
+      "name": "OSRS Nostalgia Campaign",
+      "game": "Old School RuneScape",
+      "gameId": "459931",
+      "boxArt": "https://static-cdn.jtvnw.net/ttv-boxart/459931_IGDB.jpg",
+      "startsInDays": -6.73,
+      "endsInDays": 20.27,
+      "linked": true,
+      "watched": 0,
+      "drops": [
+        {
+          "reward": "RuneScape Santa Hat",
+          "minutes": 60,
+          "image": "https://static-cdn.jtvnw.net/twitch-quests-assets/REWARD/e489073e-c75f-467b-8805-49c180b5e79a.png",
+          "kind": "Badge"
+        }
+      ]
+    },
+    {
+      "name": "Halcyon Dawn Week",
+      "game": "EVE Online",
+      "gameId": "13263",
+      "boxArt": "https://static-cdn.jtvnw.net/ttv-boxart/13263.jpg",
+      "startsInDays": -4.25,
+      "endsInDays": 0.73,
+      "linked": false,
+      "watched": 0,
+      "drops": [
+        {
+          "reward": "Bifrost Halcyon Dawn SKIN",
+          "minutes": 120,
+          "image": "https://static-cdn.jtvnw.net/twitch-quests-assets/REWARD/862cea83-9ac8-4abe-9f7b-4d08ebe42e34.jpeg"
+        },
+        {
+          "reward": "Stork Halcyon Dawn SKIN",
+          "minutes": 240,
+          "image": "https://static-cdn.jtvnw.net/twitch-quests-assets/REWARD/1b468e8e-16c0-4a47-a5c9-88c64547c7a1.jpeg"
+        },
+        {
+          "reward": "Magus Halcyon Dawn SKIN",
+          "minutes": 360,
+          "image": "https://static-cdn.jtvnw.net/twitch-quests-assets/REWARD/4c1f3aa8-8dd8-478f-bc1c-f72a9d1da2c7.jpeg"
+        },
+        {
+          "reward": "Pontifex Halcyon SKIN",
+          "minutes": 480,
+          "image": "https://static-cdn.jtvnw.net/twitch-quests-assets/REWARD/75e70179-6145-45b8-b2ea-98ab1e168c5d.jpeg"
+        }
+      ]
+    },
+    {
+      "name": "Festive Token Store #4",
+      "game": "World of Tanks",
+      "gameId": "27546",
+      "boxArt": "https://static-cdn.jtvnw.net/ttv-boxart/27546_IGDB.jpg",
+      "startsInDays": -0.06,
+      "endsInDays": 1.94,
+      "linked": false,
+      "watched": 0,
+      "drops": [
+        {
+          "reward": "5x Festive Tokens",
+          "minutes": 180,
+          "image": "https://static-cdn.jtvnw.net/twitch-quests-assets/REWARD/831149c9-5ba6-4a5e-a7d9-95ac5b1e56da.png"
+        },
+        {
+          "reward": "5x directives",
+          "minutes": 240,
+          "image": "https://static-cdn.jtvnw.net/twitch-quests-assets/REWARD/66532636-ff5c-434c-b0a2-955e5145e28d.png"
+        }
+      ]
+    },
+    {
+      "name": "Dec Week 1",
+      "game": "SMITE 2",
+      "gameId": "2094865572",
+      "boxArt": "https://static-cdn.jtvnw.net/ttv-boxart/2094865572.jpg",
+      "startsInDays": -2.23,
+      "endsInDays": 4.73,
+      "linked": true,
+      "watched": 0,
+      "drops": [
+        {
+          "reward": "Market Coins Bundle 1",
+          "minutes": 120,
+          "image": "https://static-cdn.jtvnw.net/twitch-quests-assets/REWARD/903496ad-de97-41ff-ad97-12f099e20ea8.jpeg"
+        },
+        {
+          "reward": "Market Coins Bundle 2",
+          "minutes": 240,
+          "image": "https://static-cdn.jtvnw.net/twitch-quests-assets/REWARD/c237f9f4-051c-4fed-b454-abb32c3e77bb.jpeg"
+        },
+        {
+          "reward": "Market Coins Bundle 3",
+          "minutes": 360,
+          "image": "https://static-cdn.jtvnw.net/twitch-quests-assets/REWARD/32d7e22a-e073-4507-8b82-500ebb448395.jpeg"
+        },
+        {
+          "reward": "Market Coins Bundle 4",
+          "minutes": 480,
+          "image": "https://static-cdn.jtvnw.net/twitch-quests-assets/REWARD/620d7b83-3e6a-4d84-bb47-f04c18c57868.jpeg"
+        },
+        {
+          "reward": "Market Coins Bundle 5",
+          "minutes": 600,
+          "image": "https://static-cdn.jtvnw.net/twitch-quests-assets/REWARD/0b8e4f8a-acdc-4e46-8a69-86f52c8bea5c.jpeg"
+        },
+        {
+          "reward": "Market Coins Bundle 6",
+          "minutes": 720,
+          "image": "https://static-cdn.jtvnw.net/twitch-quests-assets/REWARD/3ac43663-e809-40fa-9afa-b37999ee4dac.jpeg"
+        },
+        {
+          "reward": "Market Coins Bundle 7",
+          "minutes": 840,
+          "image": "https://static-cdn.jtvnw.net/twitch-quests-assets/REWARD/043434c4-1e73-40ae-80ec-ac836737e748.jpeg"
+        }
+      ]
+    },
+    {
+      "name": "Burnette Launch Drops",
+      "game": "Rivals of Aether II",
+      "gameId": "330654616",
+      "boxArt": "https://static-cdn.jtvnw.net/ttv-boxart/330654616_IGDB.jpg",
+      "startsInDays": 1.6,
+      "endsInDays": 8.0,
+      "linked": true,
+      "watched": 0,
+      "drops": [
+        {
+          "reward": "Burnette Launch Coins",
+          "minutes": 60,
+          "image": "https://static-cdn.jtvnw.net/twitch-quests-assets/REWARD/7bc86b53-2070-4add-ab0f-3b5e4bcd8be9.png"
+        },
+        {
+          "reward": "Burnette Launch Palette",
+          "minutes": 120,
+          "image": "https://static-cdn.jtvnw.net/twitch-quests-assets/REWARD/7b00288f-5ba2-4517-93aa-d188d890d641.png"
+        },
+        {
+          "reward": "Burnette Launch Bucks",
+          "minutes": 180,
+          "image": "https://static-cdn.jtvnw.net/twitch-quests-assets/REWARD/0f25ebd1-fd83-41cb-973b-e2cf211aef9f.png"
+        }
+      ]
+    },
+    {
+      "name": "Rumble Nov. '26 Drops",
+      "game": "Sonic Rumble Party",
+      "gameId": "1814419969",
+      "boxArt": "https://static-cdn.jtvnw.net/ttv-boxart/1814419969_IGDB.jpg",
+      "startsInDays": -17.39,
+      "endsInDays": -1.2,
+      "linked": true,
+      "watched": 60,
+      "drops": [
+        {
+          "reward": "Ring*3000",
+          "minutes": 15,
+          "image": "https://static-cdn.jtvnw.net/twitch-quests-assets/REWARD/fc0fddb6-4fc3-42e8-b0b7-5ab9890767ef.png",
+          "claimedHoursAgo": 30.2
+        },
+        {
+          "reward": "Tune-Up Wrench*300",
+          "minutes": 30,
+          "image": "https://static-cdn.jtvnw.net/twitch-quests-assets/REWARD/f5bf12ac-0492-4552-9e01-5c4b93858178.png",
+          "claimedHoursAgo": 29.9
+        },
+        {
+          "reward": "Red Star Ring*100",
+          "minutes": 60,
+          "image": "https://static-cdn.jtvnw.net/twitch-quests-assets/REWARD/8b66507b-1029-4804-bf5c-9f3f1f0aa359.png",
+          "claimedHoursAgo": 29.4
+        }
+      ]
+    },
+    {
+      "name": "Season 4 Episode 2 Drops",
+      "game": "The First Descendant",
+      "gameId": "2104758320",
+      "boxArt": "https://static-cdn.jtvnw.net/ttv-boxart/2104758320_IGDB.jpg",
+      "startsInDays": -19.52,
+      "endsInDays": -4.3,
+      "linked": true,
+      "watched": 95,
+      "drops": [
+        {
+          "reward": "Matte Black & Vivid Blue",
+          "minutes": 30,
+          "image": "https://static-cdn.jtvnw.net/twitch-quests-assets/REWARD/dcc7b55a-6e6e-46da-9909-13bdbaab09ad.png",
+          "claimedHoursAgo": 112.0
+        },
+        {
+          "reward": "EXP Boost Pack",
+          "minutes": 60,
+          "image": "https://static-cdn.jtvnw.net/twitch-quests-assets/REWARD/590f759f-759f-49a9-80cc-a2574a356a0e.png",
+          "claimedHoursAgo": 111.5
+        },
+        {
+          "reward": "Activator & Catalyst",
+          "minutes": 90,
+          "image": "https://static-cdn.jtvnw.net/twitch-quests-assets/REWARD/b57b726e-1bfb-401e-ad2e-2cdf4db8a1e9.png",
+          "claimedHoursAgo": 111.0
+        },
+        {
+          "reward": "Slot + Alighnment + Boost",
+          "minutes": 120,
+          "image": "https://static-cdn.jtvnw.net/twitch-quests-assets/REWARD/509ff571-32a3-4a01-baea-5656d1423df2.png"
+        }
+      ]
+    },
+    {
+      "name": "V3.8 Wuthering Waves",
+      "game": "Wuthering Waves",
+      "gameId": "209738946",
+      "boxArt": "https://static-cdn.jtvnw.net/ttv-boxart/209738946_IGDB.jpg",
+      "startsInDays": -25.6,
+      "endsInDays": -8.1,
+      "linked": true,
+      "watched": 120,
+      "drops": [
+        {
+          "reward": "Shell Credit*25000",
+          "minutes": 15,
+          "image": "https://static-cdn.jtvnw.net/twitch-quests-assets/REWARD/ff4f89ae-2404-433d-be86-db69668bd4b0.png",
+          "claimedHoursAgo": 204.0
+        },
+        {
+          "reward": "Medium Resonance Potion*5",
+          "minutes": 30,
+          "image": "https://static-cdn.jtvnw.net/twitch-quests-assets/REWARD/6268b044-3dd8-4a83-9571-ed6b2212e53a.png",
+          "claimedHoursAgo": 203.7
+        },
+        {
+          "reward": "Advanced Energy Core*3",
+          "minutes": 60,
+          "image": "https://static-cdn.jtvnw.net/twitch-quests-assets/REWARD/acc8343d-0d3c-47d3-8481-1f187a2cc089.png",
+          "claimedHoursAgo": 203.2
+        },
+        {
+          "reward": "Advanced Energy Bag*2",
+          "minutes": 90,
+          "image": "https://static-cdn.jtvnw.net/twitch-quests-assets/REWARD/4992fe00-b1fb-4653-8c43-e4d4270549d7.png",
+          "claimedHoursAgo": 202.7
+        },
+        {
+          "reward": "Astrite*50",
+          "minutes": 120,
+          "image": "https://static-cdn.jtvnw.net/twitch-quests-assets/REWARD/d65019fa-a595-4b73-b1f7-908e7f87f22b.png",
+          "claimedHoursAgo": 202.2
+        }
+      ]
+    }
+  ],
+  "channels": [
+    {
+      "name": "PixelPilot",
+      "game": "Marvel Rivals",
+      "viewers": 12840,
+      "title": "Season 11 ranked grind | Drops on"
+    },
+    {
+      "name": "LunaPlays",
+      "game": "Marvel Rivals",
+      "viewers": 6210,
+      "title": "Chill quick play with viewers"
+    },
+    {
+      "name": "QuietQuasar",
+      "game": "Marvel Rivals",
+      "viewers": 1311,
+      "title": "Learning a new hero"
+    },
+    {
+      "name": "CaptainBrew",
+      "game": "Overwatch",
+      "viewers": 8140,
+      "title": "Reign of Talon comp | Drops on"
+    },
+    {
+      "name": "MellowMarsh",
+      "game": "Overwatch",
+      "viewers": 2508,
+      "title": "Support main mornings"
+    },
+    {
+      "name": "NovaNine",
+      "game": "Diablo IV",
+      "viewers": 4640,
+      "title": "Season 16 launch, fresh start"
+    },
+    {
+      "name": "RiftRunner",
+      "game": "Diablo IV",
+      "viewers": 1275,
+      "title": "Pit pushing"
+    },
+    {
+      "name": "EmberTide",
+      "game": "World of Warcraft",
+      "viewers": 3890,
+      "title": "Mythic+ keys with chat"
+    },
+    {
+      "name": "TurboTanuki",
+      "game": "Dead by Daylight",
+      "viewers": 2105,
+      "title": "Killer main night"
+    },
+    {
+      "name": "GrimLantern",
+      "game": "Warhammer 40,000: Darktide",
+      "viewers": 1432,
+      "title": "Auric runs, new class"
+    },
+    {
+      "name": "StarlitMoth",
+      "game": "Honkai: Star Rail",
+      "viewers": 1744,
+      "title": "4.7 story, no spoilers in chat"
+    },
+    {
+      "name": "ColdFront",
+      "game": "Zenless Zone Zero",
+      "viewers": 967,
+      "title": "3.4 first look"
+    },
+    {
+      "name": "DeepBlueDan",
+      "game": "Subnautica 2",
+      "viewers": 3020,
+      "title": "Co-op base building"
+    },
+    {
+      "name": "OldManMaple",
+      "game": "Old School RuneScape",
+      "viewers": 2260,
+      "title": "Chill skilling and chat"
+    },
+    {
+      "name": "VoidCartographer",
+      "game": "EVE Online",
+      "viewers": 780,
+      "title": "Wormhole day trips"
+    },
+    {
+      "name": "IronBadger",
+      "game": "World of Tanks",
+      "viewers": 1150,
+      "title": "Holiday Ops grind"
+    },
+    {
+      "name": "LaneLlama",
+      "game": "SMITE 2",
+      "viewers": 640,
+      "title": "Ranked conquest"
+    }
+  ]
+}
