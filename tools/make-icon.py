@@ -1,45 +1,48 @@
-"""Draws the app icon: an eyedropper letting a drop fall. The drop is the app's mark: the
-squared body of a chat bubble with two bars, and for a tail the thread of liquid it fell from.
-Everything is drawn from shapes at a large size and scaled down, so each size comes out sharp.
+"""Draws the app icon: a drop wearing a pilot's cap. The drop is the squared body of a chat
+bubble with two bars for eyes and a bead of liquid on top; the cap is a leather flying cap with
+its goggles pushed up. Everything is drawn from shapes at a large size and scaled down, so each
+size comes out sharp.
 
 Needs Python with Pillow. From the repository folder:
 
-    python tools/make-icon.py src/DropPilot.App/Assets [preview.png]
+    python tools/make-icon.py src/Dropnaut.App/Assets [preview.png]
 
-Writes app.ico (16 to 256 px: the drop alone up to 24 px, the whole drawing from 32 px),
-app-256.png (the whole icon) and app-mark.png (the drop alone, for small spots in the window).
-The optional preview shows every size over a dark and a light background.
+Writes app.ico (16 to 256 px; up to 24 px a simpler drawing with thicker shapes), app-256.png
+(the whole drawing) and app-mark.png (the simpler one, for small spots in the window). The
+optional preview shows every size over a dark and a light background.
 """
 import io
 import math
 import struct
 import sys
+from collections import namedtuple
 
 from PIL import Image, ImageDraw
 
+Fade = namedtuple("Fade", "start end diagonal")   # diagonal: from top right to bottom left; else top to bottom
+
 MASTER = 2048                      # every size is drawn at this size and scaled down
-LIGHT, DEEP = (176, 148, 255), (116, 82, 255)   # the purple runs from light (top right) to deep
-TILE_TOP, TILE_BOTTOM, TILE_EDGE = (33, 29, 56), (14, 15, 22), (58, 51, 96)
+PURPLE = Fade((176, 148, 255), (116, 82, 255), True)
+LEATHER = Fade((222, 160, 96), (176, 110, 58), False)
+SEAM = (176, 110, 58)
+STRAP = (112, 66, 34)
+RIM = (255, 236, 200)
+LENS = Fade((84, 72, 160), (50, 42, 104), False)
 WHITE = (255, 255, 255)
 ICO_SIZES = (16, 20, 24, 32, 40, 48, 64, 128, 256)
-MARK_UP_TO = 24                    # at these sizes only the drop is legible
-COMPACT_UP_TO = 48                 # up to here the drawing is larger and loses its fine detail
-DROP = (384, 440)                  # width and height of the drop, in the units the shapes use
-MARK = (384, 392, 0.23)            # the drop on its own: a shorter tail leaves more room for the body
+SIMPLE_UP_TO = 24                  # at these sizes fine detail turns to mud
+W, H = 384, 320                    # the drop's body, in the units the shapes use
+CORNER = 0.21 * W
+OUT = 12                           # the cap sits this far outside the body
 
 
-def bezier(p0, p1, p2, p3, steps=40):
-    points = []
-    for i in range(steps + 1):
-        t = i / steps
-        a, b, c, d = (1 - t) ** 3, 3 * (1 - t) ** 2 * t, 3 * (1 - t) * t ** 2, t ** 3
-        points.append((a * p0[0] + b * p1[0] + c * p2[0] + d * p3[0], a * p0[1] + b * p1[1] + c * p2[1] + d * p3[1]))
-    return points
-
-
-def arc(cx, cy, r, start, end, steps=24):
+def arc(cx, cy, r, start, end, steps=28):
     return [(cx + r * math.cos(math.radians(start + (end - start) * i / steps)),
              cy + r * math.sin(math.radians(start + (end - start) * i / steps))) for i in range(steps + 1)]
+
+
+def circle(cx, cy, r):
+    return arc(cx, cy, r, 0, 360, 64)
 
 
 def rounded(x0, y0, x1, y1, r):
@@ -48,114 +51,72 @@ def rounded(x0, y0, x1, y1, r):
             + arc(x0 + r, y1 - r, r, 90, 180) + arc(x0 + r, y0 + r, r, 180, 270))
 
 
-def drop(width, height, tail=0.32):
-    """The drop, point up: the squared body of a chat bubble, and for a tail the thread of
-    liquid it has just let go of. Returns the shapes that make it up."""
-    w, h = width, height
-    top = tail * h                 # where the body starts
-    neck = 0.27 * w                # half the width of the tail where it meets the body
-    body = rounded(0, top, w, h, 0.21 * w)
-    tail = (bezier((w / 2, 0), (w * 0.53, h * 0.17), (w * 0.60, top), (w / 2 + neck, top + 2))
-            + [(w / 2 + neck, top + 0.1 * h), (w / 2 - neck, top + 0.1 * h)]
-            + bezier((w / 2 - neck, top + 2), (w * 0.40, top), (w * 0.47, h * 0.17), (w / 2, 0)))
-    return [body, tail]
+def character(simple=False):
+    """The drawing as layers, painted in order: each one a fill and the shapes that take it."""
+    middle = W / 2
+    brow = (0.40 if simple else 0.37) * H          # where the cap ends and the face starts
+    bead = 50 if simple else 42
+    layers = [(PURPLE, [rounded(0, 0, W, H, CORNER)]),
+              (PURPLE, [circle(middle, -OUT - bead * 0.55, bead)])]   # half hidden behind the cap
+
+    # The cap: the top of the head and a flap over each ear.
+    r = CORNER + OUT
+    crown = (arc(W + OUT - r, -OUT + r, r, -90, 0) + [(W + OUT, brow), (-OUT, brow)]
+             + arc(-OUT + r, -OUT + r, r, 180, 270))
+    flap = 66 if simple else 60
+    flaps = [rounded(-OUT, brow - 60, flap, 0.74 * H, 30), rounded(W - flap, brow - 60, W + OUT, 0.74 * H, 30)]
+    layers.append((LEATHER, [crown] + flaps))
+
+    # The goggles, pushed up on the cap: a strap and one wide lens.
+    level = (brow - OUT) / 2 + 2
+    layers.append((STRAP, [rounded(-OUT, level - 15, W + OUT, level + 15, 6)]))
+    if not simple:
+        layers.append((SEAM, [rounded(middle - 4, -OUT, middle + 4, level - 15, 2)]))
+    half, tall, edge = (150, 48, 16) if simple else (148, 45, 13)
+    layers += [(RIM, [rounded(middle - half, level - tall, middle + half, level + tall, tall * 0.8)]),
+               (LENS, [rounded(middle - half + edge, level - tall + edge, middle + half - edge, level + tall - edge,
+                               (tall - edge) * 0.8)])]
+    if not simple:                                 # the dip over the nose
+        layers += [(RIM, [rounded(middle - 17, level + tall - 26, middle + 17, level + tall - 4, 11)]),
+                   (LEATHER, [circle(middle, level + tall + 4, 11)])]
+
+    # The eyes: two bars.
+    bar, gap, face = 0.12 * W, 0.115 * W, H - brow
+    top, bottom = brow + 0.20 * face, brow + 0.66 * face
+    layers.append((WHITE, [rounded(middle - gap - bar, top, middle - gap, bottom, bar * 0.2),
+                           rounded(middle + gap, top, middle + gap + bar, bottom, bar * 0.2)]))
+    return layers
 
 
-def bars(width, height, tail=0.32):
-    w, h = width, height
-    top = tail * h
-    bar, gap = 0.12 * w, 0.115 * w
-    y0, y1 = top + 0.27 * (h - top), top + 0.70 * (h - top)
-    return [rounded(w / 2 - gap - bar, y0, w / 2 - gap, y1, bar * 0.2),
-            rounded(w / 2 + gap, y0, w / 2 + gap + bar, y1, bar * 0.2)]
-
-
-def dropper(window):
-    """Upright, bulb on top, centred on x = 0. Returns (solid shapes, cut-outs, tip)."""
-    bulb = rounded(-98, 0, 98, 256, 98)
-    collar = rounded(-152, 226, 152, 296, 35)
-    tube = [(-74, 286), (74, 286), (74, 500)] + bezier((74, 500), (74, 556), (33, 560), (33, 612), 16)         + arc(0, 640, 33, 0, 180, 16) + bezier((-33, 612), (-33, 560), (-74, 556), (-74, 500), 16)
-    # The empty part of the glass. The liquid lies level, so against the tilted tube its
-    # surface runs at a slant.
-    glass = arc(22, 346, 16, -90, 0, 8) + [(38, 418), (-38, 494)] + arc(-22, 346, 16, 180, 270, 8)
-    return [bulb, collar, tube], ([glass] if window else []), (0, 673)
-
-
-def turned(points, degrees, dx=0.0, dy=0.0):
-    c, s = math.cos(math.radians(degrees)), math.sin(math.radians(degrees))
-    return [(x * c - y * s + dx, x * s + y * c + dy) for x, y in points]
-
-
-def composition(window):
-    """The dropper tilted to the upper right and the drop under its tip."""
-    solids, cuts, tip = dropper(window)
-    solids = [turned(shape, 45) for shape in solids]
-    cuts = [turned(shape, 45) for shape in cuts]
-    tip = turned([tip], 45)[0]
-    w, h = DROP
-    left, top = tip[0] - w / 2, tip[1] + 30
-    moved = lambda shape: [(x + left, y + top) for x, y in shape]
-    return solids + [moved(shape) for shape in drop(w, h)], cuts, [moved(bar) for bar in bars(w, h)]
-
-
-def fitted(groups, size, box):
-    """Scales and centres every shape of the groups into the middle `box` share of the canvas."""
-    xs = [x for group in groups for shape in group for x, _ in shape]
-    ys = [y for group in groups for shape in group for _, y in shape]
-    scale = size * box / max(max(xs) - min(xs), max(ys) - min(ys))
-    dx = size / 2 - scale * (max(xs) + min(xs)) / 2
-    dy = size / 2 - scale * (max(ys) + min(ys)) / 2
-    return [[[(x * scale + dx, y * scale + dy) for x, y in shape] for shape in group] for group in groups]
-
-
-def gradient(size, start, end, diagonal):
-    """A square that fades from `start` to `end`: from top right to bottom left, or top to bottom."""
+def fade(size, fill):
+    """A square that fades from one colour to the other."""
     small = 128
     data = []
     for y in range(small):
         for x in range(small):
-            t = ((small - 1 - x) + y) / (2 * (small - 1)) if diagonal else y / (small - 1)
-            data.append(tuple(round(a + (b - a) * t) for a, b in zip(start, end)))
+            t = ((small - 1 - x) + y) / (2 * (small - 1)) if fill.diagonal else y / (small - 1)
+            data.append(tuple(round(a + (b - a) * t) for a, b in zip(fill.start, fill.end)))
     image = Image.new("RGB", (small, small))
     image.putdata(data)
     return image.resize((size, size), Image.BICUBIC)
 
 
-def paint(solids, cuts, whites, tile):
-    size = MASTER
-    image = Image.new("RGBA", (size, size), (0, 0, 0, 0))
-    if tile:
-        mask = Image.new("L", (size, size), 0)
-        ImageDraw.Draw(mask).rounded_rectangle((0, 0, size - 1, size - 1), radius=size * 0.225, fill=255)
-        edge = Image.new("L", (size, size), 0)
-        inset = size * 0.012
-        ImageDraw.Draw(edge).rounded_rectangle((inset, inset, size - 1 - inset, size - 1 - inset),
-                                               radius=size * 0.225 - inset, fill=255)
-        image.paste(Image.new("RGB", (size, size), TILE_EDGE), (0, 0), mask)
-        image.paste(gradient(size, TILE_TOP, TILE_BOTTOM, diagonal=False), (0, 0), edge)
-
-    glyph = Image.new("L", (size, size), 0)
-    pen = ImageDraw.Draw(glyph)
-    for shape in solids:
-        pen.polygon(shape, fill=255)
-    for shape in cuts:
-        pen.polygon(shape, fill=0)
-    image.paste(gradient(size, LIGHT, DEEP, diagonal=True), (0, 0), glyph)
-
-    pen = ImageDraw.Draw(image)
-    for shape in whites:
-        pen.polygon(shape, fill=WHITE + (255,))
+def paint(layers, box=0.94):
+    """Scales and centres the drawing into the middle `box` share of the canvas and paints it."""
+    xs = [x for _, shapes in layers for shape in shapes for x, _ in shape]
+    ys = [y for _, shapes in layers for shape in shapes for _, y in shape]
+    scale = MASTER * box / max(max(xs) - min(xs), max(ys) - min(ys))
+    dx = MASTER / 2 - scale * (max(xs) + min(xs)) / 2
+    dy = MASTER / 2 - scale * (max(ys) + min(ys)) / 2
+    image = Image.new("RGBA", (MASTER, MASTER), (0, 0, 0, 0))
+    for fill, shapes in layers:
+        mask = Image.new("L", (MASTER, MASTER), 0)
+        pen = ImageDraw.Draw(mask)
+        for shape in shapes:
+            pen.polygon([(x * scale + dx, y * scale + dy) for x, y in shape], fill=255)
+        colour = fade(MASTER, fill) if isinstance(fill, Fade) else Image.new("RGB", (MASTER, MASTER), fill)
+        image.paste(colour, (0, 0), mask)
     return image
-
-
-def full_icon(compact=False):
-    solids, cuts, whites = fitted(composition(window=not compact), MASTER, 0.80 if compact else 0.74)
-    return paint(solids, cuts, whites, tile=True)
-
-
-def mark():
-    solids, whites = fitted((drop(*MARK), bars(*MARK)), MASTER, 0.96)
-    return paint(solids, [], whites, tile=False)
 
 
 def png(image):
@@ -179,9 +140,8 @@ def ico(images):
 
 def main():
     folder = sys.argv[1]
-    big, compact, small = full_icon(), full_icon(compact=True), mark()
-    pick = lambda n: small if n <= MARK_UP_TO else compact if n <= COMPACT_UP_TO else big
-    sized = {n: pick(n).resize((n, n), Image.LANCZOS) for n in ICO_SIZES}
+    big, small = paint(character()), paint(character(simple=True))
+    sized = {n: (small if n <= SIMPLE_UP_TO else big).resize((n, n), Image.LANCZOS) for n in ICO_SIZES}
     with open(folder + "/app.ico", "wb") as file:
         file.write(ico([sized[n] for n in ICO_SIZES]))
     sized[256].save(folder + "/app-256.png", optimize=True)
@@ -195,12 +155,12 @@ def main():
         for column in (0, half):
             large = big.resize((400, 400), Image.LANCZOS)
             sheet.paste(large, (column + 40, 40), large)
-            alone = small.resize((200, 200), Image.LANCZOS)
-            sheet.paste(alone, (column + 500, 40), alone)
             x = column + 500
             for n in (128, 64):
-                sheet.paste(sized[n], (x, 300), sized[n])
+                sheet.paste(sized[n], (x, 60), sized[n])
                 x += n + 24
+            alone = small.resize((128, 128), Image.LANCZOS)
+            sheet.paste(alone, (column + 500, 260), alone)
             x = column + 40
             for n in ICO_SIZES[:6]:
                 sheet.paste(sized[n], (x, 480), sized[n])
