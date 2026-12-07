@@ -1,5 +1,7 @@
 using System.Diagnostics;
 using System.Globalization;
+using System.Net;
+using System.Net.Sockets;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using Dropnaut.Core.Twitch;
@@ -26,6 +28,10 @@ public sealed record BrowserLoginResult(BrowserLoginStatus Status, string? Acces
 /// isolated profile and only observes the tab addresses (through the browser's own local
 /// debugging port) until the token shows up. It then closes the browser and deletes the
 /// temporary profile.
+///
+/// The browser is not told that it is being automated, because nothing in it is: the user does
+/// the whole sign-in by hand. That matters for accounts that sign in to Twitch with Google, which
+/// refuses to sign in ("This browser or app may not be secure") in a browser that says it is.
 /// </summary>
 public sealed partial class BrowserLogin
 {
@@ -114,29 +120,27 @@ public sealed partial class BrowserLogin
         Process? process = null;
         try
         {
+            var port = FindFreePort();
             var start = new ProcessStartInfo(browser) { UseShellExecute = false };
-            start.ArgumentList.Add($"--user-data-dir={profileDirectory}");
-            start.ArgumentList.Add("--remote-debugging-port=0");
-            start.ArgumentList.Add("--no-first-run");
-            start.ArgumentList.Add("--no-default-browser-check");
-            start.ArgumentList.Add("--disable-sync");
-            start.ArgumentList.Add("--new-window");
-            start.ArgumentList.Add(BuildLoginUri(profile).AbsoluteUri);
+            foreach (var argument in BuildArguments(profile, profileDirectory, port))
+            {
+                start.ArgumentList.Add(argument);
+            }
+
             process = Process.Start(start);
             if (process is null)
             {
                 return new BrowserLoginResult(BrowserLoginStatus.Failed, Detail: "The browser could not be started.");
             }
 
-            var port = await WaitForDebugPortAsync(profileDirectory, process, cancellationToken).ConfigureAwait(false);
-            if (port is null)
+            if (!await WaitForDebugPortAsync(port, process, cancellationToken).ConfigureAwait(false))
             {
                 return new BrowserLoginResult(BrowserLoginStatus.Failed, Detail: "The browser did not open its control port.");
             }
 
-            return await WatchTabsAsync(profile, port.Value, cancellationToken).ConfigureAwait(false);
+            return await WatchTabsAsync(profile, port, cancellationToken).ConfigureAwait(false);
         }
-        catch (Exception exception) when (exception is System.ComponentModel.Win32Exception or IOException or InvalidOperationException)
+        catch (Exception exception) when (exception is System.ComponentModel.Win32Exception or IOException or InvalidOperationException or SocketException)
         {
             return new BrowserLoginResult(BrowserLoginStatus.Failed, Detail: exception.Message);
         }
@@ -171,39 +175,72 @@ public sealed partial class BrowserLogin
         }
     }
 
-    private static async Task<int?> WaitForDebugPortAsync(string profileDirectory, Process process, CancellationToken cancellationToken)
+    /// <summary>
+    /// What the browser is started with: a profile of its own, the sign-in page in a new window
+    /// and a local port through which the addresses of its tabs can be read.
+    /// </summary>
+    /// <remarks>
+    /// The port is always a concrete one. Asking for "any" (0) would be simpler, but a browser
+    /// started that way tells every page that it is being automated (<c>navigator.webdriver</c>),
+    /// and Google then refuses to sign in.
+    /// </remarks>
+    public static IReadOnlyList<string> BuildArguments(ClientProfile profile, string profileDirectory, int port)
     {
-        var file = Path.Combine(profileDirectory, "DevToolsActivePort");
+        ArgumentOutOfRangeException.ThrowIfLessThanOrEqual(port, 0);
+        return
+        [
+            $"--user-data-dir={profileDirectory}",
+            $"--remote-debugging-port={port.ToString(CultureInfo.InvariantCulture)}",
+            "--no-first-run",
+            "--no-default-browser-check",
+            "--disable-sync",
+            "--new-window",
+            BuildLoginUri(profile).AbsoluteUri,
+        ];
+    }
+
+    /// <summary>A local port nothing is listening on right now.</summary>
+    private static int FindFreePort()
+    {
+        using var listener = new TcpListener(IPAddress.Loopback, 0);
+        listener.Start();
+        return ((IPEndPoint)listener.LocalEndpoint).Port;
+    }
+
+    /// <summary>Waits until the browser answers on its port; false if it never does.</summary>
+    private static async Task<bool> WaitForDebugPortAsync(int port, Process process, CancellationToken cancellationToken)
+    {
+        using var handler = new SocketsHttpHandler { UseProxy = false, ConnectTimeout = TimeSpan.FromSeconds(2) };
+        using var client = new HttpClient(handler) { Timeout = TimeSpan.FromSeconds(3) };
+        var endpoint = new Uri($"http://127.0.0.1:{port.ToString(CultureInfo.InvariantCulture)}/json/version");
         var deadline = DateTime.UtcNow + StartupTimeout;
         while (DateTime.UtcNow < deadline)
         {
             cancellationToken.ThrowIfCancellationRequested();
             try
             {
-                if (File.Exists(file))
+                var body = await client.GetByteArrayAsync(endpoint, cancellationToken).ConfigureAwait(false);
+                using var document = JsonDocument.Parse(body);
+
+                // Only a browser answers like this: anything else took the port before it could.
+                if (document.RootElement.ValueKind == JsonValueKind.Object && document.RootElement.TryGetProperty("Browser", out _))
                 {
-                    using var stream = new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
-                    using var reader = new StreamReader(stream);
-                    var line = await reader.ReadLineAsync(cancellationToken).ConfigureAwait(false);
-                    if (int.TryParse(line, NumberStyles.None, CultureInfo.InvariantCulture, out var port) && port > 0)
-                    {
-                        return port;
-                    }
+                    return true;
                 }
             }
-            catch (IOException)
+            catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException or JsonException && !cancellationToken.IsCancellationRequested)
             {
             }
 
             if (process.HasExited)
             {
-                return null;
+                return false;
             }
 
             await Task.Delay(200, cancellationToken).ConfigureAwait(false);
         }
 
-        return null;
+        return false;
     }
 
     private static async Task<BrowserLoginResult> WatchTabsAsync(ClientProfile profile, int port, CancellationToken cancellationToken)

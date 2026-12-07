@@ -402,6 +402,23 @@ public sealed class SessionAndSettingsTests : IDisposable
     }
 
     [Fact]
+    public void The_sign_in_browser_is_not_started_as_an_automated_one()
+    {
+        var folder = Path.Combine(Path.GetTempPath(), "sign-in profile");
+        var arguments = BrowserLogin.BuildArguments(ClientProfile.AndroidApp, folder, 50123);
+        Assert.Contains("--remote-debugging-port=50123", arguments);
+        Assert.Contains("--user-data-dir=" + folder, arguments);
+        Assert.Equal(BrowserLogin.BuildLoginUri(ClientProfile.AndroidApp).AbsoluteUri, arguments[^1]);
+
+        // Each of these makes the browser tell pages it is automated, and Google then refuses to
+        // sign in: nobody whose Twitch account uses Google could get in.
+        Assert.DoesNotContain(arguments, static argument =>
+            argument is "--enable-automation" or "--remote-debugging-pipe" or "--remote-debugging-port=0"
+            || argument.StartsWith("--headless", StringComparison.Ordinal));
+        Assert.Throws<ArgumentOutOfRangeException>(() => BrowserLogin.BuildArguments(ClientProfile.AndroidApp, folder, 0));
+    }
+
+    [Fact]
     public void Secrets_never_reach_the_log()
     {
         var redactor = new SecretRedactor();
