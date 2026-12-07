@@ -214,7 +214,7 @@ Las advertencias se tratan como errores, así que la compilación tiene que acab
 3. Crea la versión en GitHub con ese zip adjunto y la etiqueta `v<versión>`:
 
    ```powershell
-   gh release create v0.3.0 artifacts\release\DropPilot-0.3.0-win-x64.zip --title "v0.3.0" --generate-notes
+   gh release create v0.3.1 artifacts\release\DropPilot-0.3.1-win-x64.zip --title "v0.3.1" --generate-notes
    ```
 
 Las copias instaladas la encuentran en su siguiente comprobación. El actualizador toma la última
@@ -263,6 +263,8 @@ src/
     Assets/Lang/              Un archivo JSON de textos por idioma
     ViewModels/  Views/       Un par por página
     Controls/  Styles/        Controles propios, paleta, iconos y estilos
+tools/
+  make-icon.py                Dibuja el icono de la app en todos los tamaños
 tests/
   DropPilot.Tests/            Pruebas de lectura, reglas, selección, motor, historial, actualizador e idiomas
 ```
@@ -278,6 +280,9 @@ lugar: `AppName`, `AppRepository` y `AppSupportUrl` en `Directory.Build.props`. 
 nombre del ejecutable, el título de la ventana, la carpeta de datos, el nombre de la instancia
 única y la entrada de inicio. Dejar vacío `AppRepository` o `AppSupportUrl` quita el actualizador o
 el botón de apoyo.
+
+El icono lo dibuja un script, así que se puede cambiar y volver a generar en todos los tamaños
+(necesita Python con Pillow): `python tools/make-icon.py src/DropPilot.App/Assets`.
 
 ## Solución de problemas
 

@@ -52,7 +52,7 @@
         <Border DockPanel.Dock="Top" Height="64" Background="Transparent"
                 chrome:WindowDecorationProperties.ElementRole="TitleBar">
           <StackPanel Orientation="Horizontal" Spacing="10" Margin="6,6,0,0" IsHitTestVisible="False">
-            <Image Source="/Assets/app-256.png" Width="28" Height="28"
+            <Image Source="/Assets/app-mark.png" Width="28" Height="28"
                    RenderOptions.BitmapInterpolationMode="HighQuality" />
             <TextBlock Text="{Binding AppName}" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center" />
           </StackPanel>

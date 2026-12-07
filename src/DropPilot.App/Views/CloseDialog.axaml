@@ -18,7 +18,7 @@
     <!-- The strip the window is dragged by; its own close button sits on the right of it. -->
     <Border Height="44" Background="Transparent" chrome:WindowDecorationProperties.ElementRole="TitleBar">
       <StackPanel Orientation="Horizontal" Spacing="9" Margin="20,8,0,0" IsHitTestVisible="False">
-        <Image Source="/Assets/app-256.png" Width="18" Height="18" VerticalAlignment="Center"
+        <Image Source="/Assets/app-mark.png" Width="18" Height="18" VerticalAlignment="Center"
                RenderOptions.BitmapInterpolationMode="HighQuality" />
         <TextBlock x:Name="AppNameText" Classes="secondary" VerticalAlignment="Center" />
       </StackPanel>

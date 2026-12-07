@@ -209,7 +209,7 @@ Warnings are treated as errors, so the build has to end with 0 errors and 0 warn
 3. Create the release with that zip attached, tagged `v<version>`:
 
    ```powershell
-   gh release create v0.3.0 artifacts\release\DropPilot-0.3.0-win-x64.zip --title "v0.3.0" --generate-notes
+   gh release create v0.3.1 artifacts\release\DropPilot-0.3.1-win-x64.zip --title "v0.3.1" --generate-notes
    ```
 
 Installed copies find it on their next check. The updater takes the latest release that is not a
@@ -257,6 +257,8 @@ src/
     Assets/Lang/              One JSON file of texts per language
     ViewModels/  Views/       One pair per page
     Controls/  Styles/        Own controls, palette, icons and styles
+tools/
+  make-icon.py                Draws the app icon in every size
 tests/
   DropPilot.Tests/            Parsing, rules, selection, engine, history, updater and language tests
 ```
@@ -271,6 +273,9 @@ The name, the repository it updates from and the support link are set in one pla
 `AppName`, `AppRepository` and `AppSupportUrl` in `Directory.Build.props`. The executable name, the
 window title, the data folder, the single-instance name and the start-up entry all come from there.
 Leaving `AppRepository` or `AppSupportUrl` empty removes the updater or the support button.
+
+The icon is drawn by a script, so it can be changed and produced again in every size (needs Python
+with Pillow): `python tools/make-icon.py src/DropPilot.App/Assets`.
 
 ## Troubleshooting
 
