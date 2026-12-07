@@ -298,7 +298,7 @@
               <Button Classes="btn primary" Command="{Binding OpenSupportCommand}" IsVisible="{Binding HasSupport}"
                       ToolTip.Tip="{l:T Support.Tip}">
                 <StackPanel Orientation="Horizontal" Spacing="7">
-                  <c:LineIcon Data="{StaticResource IconCoffee}" Width="15" Height="15" />
+                  <c:LineIcon Data="{StaticResource IconCoffee}" Width="15" Height="15" c:Nudge.Every="0:0:7" />
                   <TextBlock Text="{l:T Support.Button}" />
                 </StackPanel>
               </Button>
