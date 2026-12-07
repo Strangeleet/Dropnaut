@@ -29,6 +29,9 @@
     <DataTemplate DataType="vm:PriorityViewModel">
       <v:PriorityView />
     </DataTemplate>
+    <DataTemplate DataType="vm:HistoryViewModel">
+      <v:HistoryView />
+    </DataTemplate>
     <DataTemplate DataType="vm:ActivityViewModel">
       <v:ActivityView />
     </DataTemplate>
@@ -101,6 +104,12 @@
             <StackPanel Orientation="Horizontal" Spacing="12">
               <c:LineIcon Data="{StaticResource IconPriority}" />
               <TextBlock Text="{l:T Nav.Priority}" VerticalAlignment="Center" />
+            </StackPanel>
+          </ListBoxItem>
+          <ListBoxItem>
+            <StackPanel Orientation="Horizontal" Spacing="12">
+              <c:LineIcon Data="{StaticResource IconHistory}" />
+              <TextBlock Text="{l:T Nav.History}" VerticalAlignment="Center" />
             </StackPanel>
           </ListBoxItem>
           <ListBoxItem>

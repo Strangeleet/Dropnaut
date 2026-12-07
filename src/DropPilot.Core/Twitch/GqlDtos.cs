@@ -130,7 +130,13 @@ internal sealed class GameEventDropDto
 {
     public string? Id { get; init; }
 
+    public string? Name { get; init; }
+
+    public string? ImageURL { get; init; }
+
     public DateTimeOffset? LastAwardedAt { get; init; }
+
+    public int? TotalCount { get; init; }
 }
 
 // Inventory

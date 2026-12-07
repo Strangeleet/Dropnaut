@@ -52,7 +52,10 @@ public sealed class TwitchApi : ITwitchApi
     private readonly TwitchSession _session;
     private readonly TimeProvider _clock;
     private readonly Dictionary<string, (CampaignDto Details, DateTimeOffset FetchedAt)> _detailsCache = new(StringComparer.Ordinal);
-    private List<GameEventDropDto>? _lastRewards;
+    private readonly Dictionary<string, CampaignDto> _endedDetails = new(StringComparer.Ordinal);
+    private readonly SemaphoreSlim _historyGate = new(1, 1);
+    private volatile List<GameEventDropDto>? _lastRewards;
+    private volatile List<CampaignDto>? _lastListed;
 
     public TwitchApi(GqlClient gql, TwitchSession session, TimeProvider? clock = null)
     {
@@ -70,10 +73,89 @@ public sealed class TwitchApi : ITwitchApi
         var inventory = await inventoryTask.ConfigureAwait(false);
         var listed = (await dashboardTask.ConfigureAwait(false))?.CurrentUser?.DropCampaigns
             ?? throw new GqlException("Twitch did not return the campaign list.");
+        _lastListed = listed;
         var dashboard = listed.Where(static c => c.Status is "ACTIVE" or "UPCOMING").ToList();
 
         var details = await GetDetailsAsync(dashboard, cancellationToken).ConfigureAwait(false);
         return CampaignMapper.Build(inventory, dashboard, details);
+    }
+
+    /// <summary>
+    /// What Twitch still tells about the past, taken from the answers of the last campaign load
+    /// (or asked for now, if nothing was loaded yet): the rewards awarded to the user and the
+    /// campaigns that ended recently. Ended campaigns carry no progress: Twitch no longer reports
+    /// it, so whether their drops were claimed has to be worked out from the rewards.
+    /// </summary>
+    /// <param name="knownCampaignIds">Ended campaigns the caller already has; they are left out.</param>
+    public async Task<TwitchHistory> GetHistoryAsync(IReadOnlySet<string> knownCampaignIds, CancellationToken cancellationToken)
+    {
+        await _historyGate.WaitAsync(cancellationToken).ConfigureAwait(false);
+        try
+        {
+            var rewards = _lastRewards;
+            var listed = _lastListed;
+            if (rewards is null || listed is null)
+            {
+                var inventoryTask = GetInventoryAsync(cancellationToken);
+                var dashboardTask = _gql.QueryAsync(GqlOperations.Campaigns(), TwitchJsonContext.Default.DashboardData, cancellationToken);
+                await Task.WhenAll(inventoryTask, dashboardTask).ConfigureAwait(false);
+                rewards = (await inventoryTask.ConfigureAwait(false)).GameEventDrops ?? [];
+                listed = (await dashboardTask.ConfigureAwait(false))?.CurrentUser?.DropCampaigns ?? [];
+                _lastListed = listed;
+            }
+
+            var ended = listed
+                .Where(c => c.Status == "EXPIRED" && c.Id is { Length: > 0 } id && !knownCampaignIds.Contains(id))
+                .ToList();
+
+            // The details of a campaign that is over never change: each one is asked for once.
+            var missing = ended.Select(static c => c.Id!).Where(id => !_endedDetails.ContainsKey(id)).Distinct().ToList();
+            if (missing.Count > 0)
+            {
+                var operations = missing.Select(id => GqlOperations.CampaignDetails(_session.UserId, id)).ToList();
+                var responses = await _gql
+                    .QueryManyAsync(operations, TwitchJsonContext.Default.CampaignDetailsData, cancellationToken)
+                    .ConfigureAwait(false);
+                foreach (var response in responses)
+                {
+                    if (response?.User?.DropCampaign is { Id: { Length: > 0 } id } campaign)
+                    {
+                        _endedDetails[id] = campaign;
+                    }
+                }
+            }
+
+            var stillListed = ended.Select(static c => c.Id!).ToHashSet(StringComparer.Ordinal);
+            foreach (var stale in _endedDetails.Keys.Where(id => !stillListed.Contains(id)).ToList())
+            {
+                _endedDetails.Remove(stale);
+            }
+
+            return new TwitchHistory(MapRewards(rewards), CampaignMapper.Build(null, ended, _endedDetails));
+        }
+        finally
+        {
+            _historyGate.Release();
+        }
+    }
+
+    internal static List<AwardedReward> MapRewards(IEnumerable<GameEventDropDto> rewards)
+    {
+        var result = new List<AwardedReward>();
+        foreach (var reward in rewards)
+        {
+            if (reward.Id is { Length: > 0 } id && reward.LastAwardedAt is { } when)
+            {
+                result.Add(new AwardedReward(
+                    id,
+                    string.IsNullOrWhiteSpace(reward.Name) ? id : reward.Name.Trim(),
+                    string.IsNullOrWhiteSpace(reward.ImageURL) ? null : reward.ImageURL,
+                    when,
+                    Math.Max(1, reward.TotalCount ?? 1)));
+            }
+        }
+
+        return result;
     }
 
     /// <summary>

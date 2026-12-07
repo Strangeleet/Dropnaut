@@ -6,7 +6,7 @@
   -->
   <PropertyGroup>
     <AppName>DropPilot</AppName>
-    <AppVersion>0.2.0</AppVersion>
+    <AppVersion>0.3.0</AppVersion>
     <!-- GitHub repository ("owner/name") whose releases the app updates itself from. Empty turns updates off. -->
     <AppRepository>Strangeleet/DropPilot</AppRepository>
     <!-- Page opened by the "Support" button. Empty hides the button. -->

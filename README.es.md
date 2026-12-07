@@ -58,6 +58,7 @@ quieras y ejecuta `DropPilot.exe`. Necesita Windows 10 u 11 de 64 bits y nada m�
 | **Inicio**     | El drop en curso (imagen, progreso, tiempo restante, canal y juego), la cola y un resumen. Aquí se puede cambiar de canal. |
 | **Campañas**   | Todas las campañas con sus drops. Filtros, búsqueda y botones para priorizar, excluir o vincular la cuenta. |
 | **Prioridad**  | El orden de tu lista, los juegos excluidos y qué hacer cuando no queda nada de la lista. Los juegos se añaden desde un desplegable con los juegos que tienen campañas. |
+| **Historial**  | Todos los drops que has reclamado, por día, y las campañas que completaste o que finalizaron, con el estado en que quedó cada drop. |
 | **Actividad**  | Un registro legible de lo que va pasando. Se puede copiar y abrir la carpeta de registros.        |
 | **Ajustes**    | Opciones de drops, ventana y bandeja, notificaciones, idioma, actualizaciones, cuenta y datos.    |
 
@@ -74,6 +75,24 @@ de opciones que tú activas: la clave `Run` de tu usuario para *Iniciar con Wind
 la app para las notificaciones de estilo Windows. Ambas se quitan al apagar la opción. Si mueves la
 carpeta de la app con *Iniciar con Windows* activado, la entrada se apunta al nuevo lugar la
 próxima vez que la app arranca.
+
+### Historial
+
+*Historial* responde a «¿ese sí lo conseguí?» cuando la campaña ya no aparece. Tiene dos listas:
+
+- **Drops reclamados**: todas las recompensas que Twitch ha entregado a tu cuenta, de la más
+  reciente a la más antigua, con la hora de entrega. Es el registro del propio Twitch, así que
+  incluye también lo reclamado en la web o antes de usar la app. El juego y la campaña se muestran
+  en las recompensas que la app ha visto.
+- **Campañas terminadas**: las campañas que completaste y las que finalizaron después de que
+  avanzaras en ellas, con cada drop marcado como reclamado (y cuándo), sin completar (con los
+  minutos que llevabas) o no conseguido. Si un drop se vio completo pero no se reclamó, la tarjeta
+  indica hasta cuándo deja Twitch reclamarlo y te abre el inventario de Twitch.
+
+Twitch deja de listar una campaña más o menos un día después de que finaliza y nunca informa los
+minutos de una que ya acabó, así que la app lleva su propio registro: las campañas en las que
+avanzaste se recuerdan 45 días después de finalizar. De una campaña que finalizó con la app
+cerrada puede decir igualmente si cada drop se reclamó, pero no cuántos minutos llevabas.
 
 ### Idioma
 
@@ -145,6 +164,7 @@ Todo está en `%LOCALAPPDATA%\DropPilot\` (o en la carpeta indicada con `--data-
 | `settings.json`  | Preferencias: prioridad, exclusiones y opciones.                   |
 | `session.bin`    | La sesión de Twitch, cifrada con DPAPI.                            |
 | `cache\`         | Carátulas e iconos descargados (se limpian a los 30 días) y la lista de juegos conocidos. |
+| `history.json`   | Recompensas reclamadas y campañas terminadas, para la página *Historial*. |
 | `logs\`          | Un registro por día y, si alguna vez lo hay, `crash.log`.          |
 | `lang\`          | Traducciones adicionales opcionales.                               |
 | `update\`        | Carpeta de trabajo del actualizador.                               |
@@ -187,7 +207,7 @@ Las advertencias se tratan como errores, así que la compilación tiene que acab
 3. Crea la versión en GitHub con ese zip adjunto y la etiqueta `v<versión>`:
 
    ```powershell
-   gh release create v0.2.0 artifacts\release\DropPilot-0.2.0-win-x64.zip --title "v0.2.0" --generate-notes
+   gh release create v0.3.0 artifacts\release\DropPilot-0.3.0-win-x64.zip --title "v0.3.0" --generate-notes
    ```
 
 Las copias instaladas la encuentran en su siguiente comprobación. El actualizador toma la última
@@ -228,6 +248,7 @@ src/
     Model/                    Campañas, drops, juegos y canales
     Twitch/                   Cliente GQL, websocket, reproducción y lectura de respuestas
     Engine/                   Reglas, planificador, selector de canal, vigilante y el motor
+    History/                  Registro de recompensas reclamadas y campañas terminadas
     Update/                   Búsqueda de versiones, descarga, verificación y cambio de archivos
   DropPilot.App/              Interfaz Avalonia (MVVM con CommunityToolkit.Mvvm)
     Services/                 Anfitrión de la app, caché de imágenes, instancia única, notificaciones
@@ -236,7 +257,7 @@ src/
     ViewModels/  Views/       Un par por página
     Controls/  Styles/        Controles propios, paleta, iconos y estilos
 tests/
-  DropPilot.Tests/            Pruebas de lectura, reglas, selección, motor, actualizador e idiomas
+  DropPilot.Tests/            Pruebas de lectura, reglas, selección, motor, historial, actualizador e idiomas
 ```
 
 El motor es un único bucle que recibe señales (avisos en directo, resultados de la reproducción,

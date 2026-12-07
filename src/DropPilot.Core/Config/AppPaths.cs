@@ -25,6 +25,9 @@ public sealed class AppPaths
     /// <summary>Box art of the games seen so far, by name.</summary>
     public string GameCatalogFile => Path.Combine(DataDirectory, "cache", "games.json");
 
+    /// <summary>Rewards earned and the campaigns that ended, kept after Twitch stops listing them.</summary>
+    public string HistoryFile => Path.Combine(DataDirectory, "history.json");
+
     /// <summary>Scratch folder for a downloaded update.</summary>
     public string UpdateDirectory => Path.Combine(DataDirectory, "update");
 

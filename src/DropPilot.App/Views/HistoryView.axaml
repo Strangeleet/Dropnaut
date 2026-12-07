@@ -1,0 +1,197 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:DropPilot.App.ViewModels"
+             xmlns:c="using:DropPilot.App.Controls"
+             xmlns:l="using:DropPilot.App.Localization"
+             x:Class="DropPilot.App.Views.HistoryView"
+             x:DataType="vm:HistoryViewModel">
+  <Grid RowDefinitions="Auto,*">
+
+    <!-- What to look at, and search -->
+    <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="28,6,28,14">
+      <ListBox Grid.Column="0" Classes="pills" ItemsSource="{Binding Tabs}"
+               SelectedItem="{Binding SelectedTab}" VerticalAlignment="Center">
+        <ListBox.ItemsPanel>
+          <ItemsPanelTemplate>
+            <StackPanel Orientation="Horizontal" />
+          </ItemsPanelTemplate>
+        </ListBox.ItemsPanel>
+        <ListBox.ItemTemplate>
+          <DataTemplate DataType="vm:HistoryTabOption">
+            <StackPanel Orientation="Horizontal" Spacing="7">
+              <TextBlock Text="{Binding Label}" FontWeight="Medium" />
+              <TextBlock Text="{Binding Count}" Opacity="0.65" />
+            </StackPanel>
+          </DataTemplate>
+        </ListBox.ItemTemplate>
+      </ListBox>
+
+      <TextBox Grid.Column="1" Width="220" Text="{Binding SearchText}"
+               PlaceholderText="{l:T History.Search}" VerticalAlignment="Center">
+        <TextBox.InnerLeftContent>
+          <c:LineIcon Data="{StaticResource IconSearch}" Width="15" Height="15" Margin="12,0,-4,0"
+                      Foreground="{StaticResource MutedBrush}" />
+        </TextBox.InnerLeftContent>
+      </TextBox>
+    </Grid>
+
+    <!-- Nothing to show -->
+    <StackPanel Grid.Row="1" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="10"
+                IsVisible="{Binding IsEmpty}" Margin="40,0,40,60" MaxWidth="460">
+      <c:LineIcon Data="{StaticResource IconHistory}" Width="34" Height="34" Foreground="{StaticResource MutedBrush}" />
+      <TextBlock Classes="secondary" Text="{Binding EmptyText}" TextAlignment="Center" TextWrapping="Wrap" />
+    </StackPanel>
+
+    <!-- Rewards Twitch awarded, by day -->
+    <ScrollViewer Grid.Row="1" IsVisible="{Binding IsRewards}">
+      <StackPanel Margin="28,0,28,20">
+        <ItemsControl ItemsSource="{Binding Days}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate DataType="vm:RewardDayViewModel">
+              <StackPanel Margin="0,0,0,18" Spacing="8">
+                <Grid ColumnDefinitions="*,Auto" Margin="4,0">
+                  <TextBlock Grid.Column="0" Classes="eyebrow" Text="{Binding Title}" />
+                  <TextBlock Grid.Column="1" Classes="muted" Text="{Binding CountText}" FontSize="11.5" />
+                </Grid>
+                <Border Classes="card" Padding="6">
+                  <ItemsControl ItemsSource="{Binding Items}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate DataType="vm:RewardItemViewModel">
+                        <Border Classes="row" Padding="10,8" CornerRadius="10" ToolTip.Tip="{Binding Tip}">
+                          <Grid ColumnDefinitions="Auto,*,Auto">
+                            <Border Grid.Column="0" Width="44" Height="44" CornerRadius="9" ClipToBounds="True"
+                                    Background="{StaticResource Surface2Brush}">
+                              <Panel>
+                                <c:LineIcon Data="{StaticResource IconGift}" Width="18" Height="18"
+                                            Foreground="{StaticResource MutedBrush}" IsVisible="{Binding !HasImage}" />
+                                <Image c:AsyncImage.DecodeWidth="88" c:AsyncImage.Url="{Binding ImageUrl}"
+                                       Stretch="Uniform" Margin="3" />
+                              </Panel>
+                            </Border>
+                            <StackPanel Grid.Column="1" Margin="14,0,12,0" VerticalAlignment="Center" Spacing="3">
+                              <StackPanel Orientation="Horizontal" Spacing="8">
+                                <TextBlock Text="{Binding Name}" FontWeight="Medium" TextTrimming="CharacterEllipsis" />
+                                <Border Classes="chip" Padding="7,1" IsVisible="{Binding HasCount}" VerticalAlignment="Center">
+                                  <TextBlock Text="{Binding CountText}" FontSize="11" />
+                                </Border>
+                              </StackPanel>
+                              <TextBlock Classes="secondary" Text="{Binding SourceText}" FontSize="12"
+                                         TextTrimming="CharacterEllipsis" IsVisible="{Binding HasSource}" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="7" VerticalAlignment="Center">
+                              <c:LineIcon Data="{StaticResource IconCheck}" Width="13" Height="13"
+                                          Foreground="{StaticResource SuccessBrush}" />
+                              <TextBlock Classes="secondary" Text="{Binding TimeText}" />
+                            </StackPanel>
+                          </Grid>
+                        </Border>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </Border>
+              </StackPanel>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <TextBlock Classes="muted" Text="{Binding NoteText}" FontSize="11.5" TextWrapping="Wrap" Margin="4,0" />
+      </StackPanel>
+    </ScrollViewer>
+
+    <!-- Campaigns that are settled: completed, or ended -->
+    <ScrollViewer Grid.Row="1" IsVisible="{Binding IsCampaigns}">
+      <StackPanel Margin="28,0,28,20">
+        <ItemsControl ItemsSource="{Binding Campaigns}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate DataType="vm:PastCampaignItemViewModel">
+              <Border Classes="card" Padding="16" Margin="0,0,0,12">
+                <Grid ColumnDefinitions="Auto,*">
+                  <Border Grid.Column="0" Width="72" Height="96" CornerRadius="10" ClipToBounds="True"
+                          Background="{StaticResource Surface2Brush}" VerticalAlignment="Top">
+                    <Panel>
+                      <TextBlock Classes="initial" Text="{Binding Initial}" FontSize="22" />
+                      <Image c:AsyncImage.DecodeWidth="144" c:AsyncImage.Url="{Binding ArtUrl}" Stretch="UniformToFill" />
+                    </Panel>
+                  </Border>
+
+                  <StackPanel Grid.Column="1" Margin="16,0,0,0" Spacing="8">
+                    <Grid ColumnDefinitions="*,Auto">
+                      <StackPanel Grid.Column="0" Spacing="3">
+                        <TextBlock Classes="h2" Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Classes="secondary" TextTrimming="CharacterEllipsis">
+                          <Run Text="{Binding GameName}" FontWeight="Medium" />
+                          <Run Text="  ·  " />
+                          <Run Text="{Binding TimeText}" />
+                        </TextBlock>
+                      </StackPanel>
+                      <Button Grid.Column="1" Classes="btn ghost icon" Command="{Binding OpenDetailsCommand}"
+                              IsVisible="{Binding HasDetails}" VerticalAlignment="Top" Margin="12,-2,0,0"
+                              ToolTip.Tip="{l:T Campaigns.Details.Tip}" AutomationProperties.Name="{l:T Campaigns.Details.Tip}">
+                        <c:LineIcon Data="{StaticResource IconExternal}" Width="14" Height="14" />
+                      </Button>
+                    </Grid>
+
+                    <WrapPanel Orientation="Horizontal" ItemSpacing="6" LineSpacing="6">
+                      <Border Classes="chip success" IsVisible="{Binding IsComplete}">
+                        <TextBlock Text="{Binding SummaryText}" />
+                      </Border>
+                      <Border Classes="chip accent" IsVisible="{Binding IsPartial}">
+                        <TextBlock Text="{Binding SummaryText}" />
+                      </Border>
+                      <Border Classes="chip" IsVisible="{Binding IsMissed}">
+                        <TextBlock Text="{Binding SummaryText}" />
+                      </Border>
+                    </WrapPanel>
+
+                    <Border Classes="well" Padding="12,9" IsVisible="{Binding CanStillClaim}">
+                      <Grid ColumnDefinitions="Auto,*,Auto">
+                        <c:LineIcon Grid.Column="0" Data="{StaticResource IconClock}" Width="15" Height="15"
+                                    Foreground="{StaticResource WarningBrush}" VerticalAlignment="Center" />
+                        <TextBlock Grid.Column="1" Text="{Binding ClaimText}" TextWrapping="Wrap"
+                                   VerticalAlignment="Center" Margin="10,0,12,0" />
+                        <Button Grid.Column="2" Classes="btn primary small" Command="{Binding OpenInventoryCommand}">
+                          <StackPanel Orientation="Horizontal" Spacing="6">
+                            <c:LineIcon Data="{StaticResource IconExternal}" Width="13" Height="13" />
+                            <TextBlock Text="{l:T History.OpenInventory}" />
+                          </StackPanel>
+                        </Button>
+                      </Grid>
+                    </Border>
+
+                    <ItemsControl ItemsSource="{Binding Drops}" Margin="0,2,0,0">
+                      <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                          <WrapPanel Orientation="Horizontal" ItemSpacing="8" LineSpacing="8" />
+                        </ItemsPanelTemplate>
+                      </ItemsControl.ItemsPanel>
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate DataType="vm:PastDropItemViewModel">
+                          <Border Classes="well drop" Width="230" Padding="8">
+                            <Grid ColumnDefinitions="Auto,*">
+                              <Border Grid.Column="0" Width="42" Height="42" CornerRadius="8" ClipToBounds="True"
+                                      Background="#22000000">
+                                <Image c:AsyncImage.DecodeWidth="84" c:AsyncImage.Url="{Binding ImageUrl}"
+                                       Stretch="Uniform" Margin="3" />
+                              </Border>
+                              <StackPanel Grid.Column="1" Margin="10,0,0,0" VerticalAlignment="Center" Spacing="5">
+                                <TextBlock Text="{Binding Name}" FontSize="12.5" FontWeight="Medium"
+                                           TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Name}" />
+                                <c:MeterBar Height="5" Value="{Binding Progress}" Classes.done="{Binding IsClaimed}" />
+                                <TextBlock Classes="muted" Text="{Binding Text}" FontSize="11"
+                                           TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Text}" />
+                              </StackPanel>
+                            </Grid>
+                          </Border>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                  </StackPanel>
+                </Grid>
+              </Border>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <TextBlock Classes="muted" Text="{Binding NoteText}" FontSize="11.5" TextWrapping="Wrap" Margin="4,0" />
+      </StackPanel>
+    </ScrollViewer>
+  </Grid>
+</UserControl>

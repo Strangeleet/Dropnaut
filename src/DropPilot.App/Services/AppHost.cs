@@ -5,6 +5,7 @@ using DropPilot.Core;
 using DropPilot.Core.Auth;
 using DropPilot.Core.Config;
 using DropPilot.Core.Engine;
+using DropPilot.Core.History;
 using DropPilot.Core.Infra;
 using DropPilot.Core.Model;
 using DropPilot.Core.Twitch;
@@ -86,6 +87,7 @@ public sealed class AppHost
     private Task _saveChain = Task.CompletedTask;
     private ReleaseInfo? _release;
     private bool _updateBusy;
+    private int _historyBusy;
     private int _epoch;
     private bool _stopped;
 
@@ -100,6 +102,7 @@ public sealed class AppHost
         Images = new ImageLoader(Paths.ImageCacheDirectory);
         Games = new GameCatalog(Paths.GameCatalogFile, Log);
         Games.Changed += () => Dispatcher.UIThread.Post(() => GameArtChanged?.Invoke());
+        History = new DropHistory(Paths.HistoryFile, Log);
         _sessions = new SessionManager(new SessionStore(Paths.SessionFile), new AuthApi(_http), Log, _redactor);
         Session = new SessionView(SessionPhase.Starting, MessageKey: "Session.Checking");
 
@@ -128,6 +131,9 @@ public sealed class AppHost
 
     /// <summary>Box art of games by name, including the ones with no campaign right now.</summary>
     public GameCatalog Games { get; }
+
+    /// <summary>Rewards earned and ended campaigns, kept after Twitch stops listing them.</summary>
+    public DropHistory History { get; }
 
     // Last known state, for views created after it happened.
     public SessionView Session { get; private set; }
@@ -180,6 +186,9 @@ public sealed class AppHost
 
     /// <summary>The box art of some game became known.</summary>
     public event Action? GameArtChanged;
+
+    /// <summary>The history has something new: a reward, or a campaign that ended.</summary>
+    public event Action? HistoryChanged;
 
     /// <summary>The interface language changed; every text on screen has to be produced again.</summary>
     public event Action? LanguageChanged;
@@ -515,6 +524,12 @@ public sealed class AppHost
     private void StartEngine(TwitchSession session)
     {
         var api = new TwitchApi(new GqlClient(_http, session), session);
+        if (History.SetAccount(session.UserId))
+        {
+            Log.Info("The history belonged to another account and was cleared.");
+            HistoryChanged?.Invoke();
+        }
+
         var feed = new PubSubClient(session, Log);
         var engine = new WatchEngine(
             api,
@@ -559,13 +574,16 @@ public sealed class AppHost
         engine.DropUpdated += update => Forward(() =>
         {
             CountMinutes(update);
+            History.Touch(update.Campaign);
             DropUpdated?.Invoke(update);
         });
         engine.DropClaimed += update => Forward(() =>
         {
             ClaimedThisSession++;
+            History.MarkClaimed(update.Campaign, update.Drop);
             StatsChanged?.Invoke();
             DropClaimed?.Invoke(update);
+            HistoryChanged?.Invoke();
             NotificationRequested?.Invoke(new NotificationContent(
                 update.Drop.RewardText,
                 $"{update.Campaign.Game.Name} · {update.Campaign.Name}",
@@ -600,6 +618,49 @@ public sealed class AppHost
         }
 
         ResolveGameArt(snapshot.Campaigns.Select(static campaign => campaign.Game).ToList());
+        RefreshHistory(snapshot.Campaigns);
+    }
+
+    /// <summary>
+    /// Brings the history up to date in the background: the campaigns just loaded, plus what
+    /// Twitch still tells about the past (the rewards it awarded and the campaigns that ended in
+    /// about the last day).
+    /// </summary>
+    private void RefreshHistory(IReadOnlyList<Campaign> campaigns)
+    {
+        if (_api is not { } api || _stopped || Interlocked.Exchange(ref _historyBusy, 1) == 1)
+        {
+            return;
+        }
+
+        _ = Task.Run(async () =>
+        {
+            try
+            {
+                var past = TwitchHistory.Empty;
+                try
+                {
+                    past = await api.GetHistoryAsync(History.KnownIds(), _shutdown.Token).ConfigureAwait(false);
+                }
+                catch (Exception exception) when (exception is GqlException or TwitchUnavailableException or TwitchAuthException)
+                {
+                    // The campaigns just loaded are still worth recording.
+                    Log.Debug($"Could not read the past campaigns from Twitch: {exception.Message}");
+                }
+
+                if (History.Record(campaigns.Concat(past.EndedCampaigns), past.Rewards))
+                {
+                    Dispatcher.UIThread.Post(() => HistoryChanged?.Invoke());
+                }
+            }
+            catch (OperationCanceledException)
+            {
+            }
+            finally
+            {
+                Interlocked.Exchange(ref _historyBusy, 0);
+            }
+        });
     }
 
     // Minutes earned in this run: only the active drop counts, because its siblings advance
@@ -952,6 +1013,7 @@ public sealed class AppHost
         await _shutdown.CancelAsync();
         await StopEngineAsync();
         await _saveChain.WaitAsync(TimeSpan.FromSeconds(3)).ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing | ConfigureAwaitOptions.ContinueOnCapturedContext);
+        History.Flush();
         await Log.DisposeAsync();
         Images.Dispose();
         _http.Dispose();

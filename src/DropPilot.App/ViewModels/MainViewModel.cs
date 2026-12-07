@@ -20,7 +20,8 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     private readonly object[] _pages;
     private readonly string[] _titles =
     [
-        Loc.T("Nav.Home"), Loc.T("Nav.Campaigns"), Loc.T("Nav.Priority"), Loc.T("Nav.Activity"), Loc.T("Nav.Settings"),
+        Loc.T("Nav.Home"), Loc.T("Nav.Campaigns"), Loc.T("Nav.Priority"), Loc.T("Nav.History"), Loc.T("Nav.Activity"),
+        Loc.T("Nav.Settings"),
     ];
 
     private DateTimeOffset _lastSlowRefresh = DateTimeOffset.UtcNow;
@@ -33,11 +34,12 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         Home = new HomeViewModel(host);
         Campaigns = new CampaignsViewModel(host);
         Priority = new PriorityViewModel(host);
+        History = new HistoryViewModel(host);
         Activity = new ActivityViewModel(host);
         Updates = new UpdateViewModel(host);
         Settings = new SettingsViewModel(host, Updates);
         Login = new LoginViewModel(host);
-        _pages = [Home, Campaigns, Priority, Activity, Settings];
+        _pages = [Home, Campaigns, Priority, History, Activity, Settings];
         CurrentPage = Home;
         PageTitle = _titles[0];
 
@@ -71,6 +73,8 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     public CampaignsViewModel Campaigns { get; }
 
     public PriorityViewModel Priority { get; }
+
+    public HistoryViewModel History { get; }
 
     public ActivityViewModel Activity { get; }
 
@@ -155,6 +159,8 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
             {
                 Home.Refresh();
             }
+
+            History.SetActive(ReferenceEquals(CurrentPage, History));
         }
     }
 
@@ -233,6 +239,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         {
             _lastTimesRefresh = now;
             Campaigns.RefreshTimes();
+            History.Refresh();
         }
     }
 
@@ -267,6 +274,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         Home.Dispose();
         Campaigns.Dispose();
         Priority.Dispose();
+        History.Dispose();
         Activity.Dispose();
         Settings.Dispose();
         Updates.Dispose();

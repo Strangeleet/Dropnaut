@@ -58,6 +58,7 @@ run `DropPilot.exe`. It needs 64-bit Windows 10 or 11 and nothing else.
 | **Home**      | The drop being earned (image, progress, time left, channel and game), the queue and a summary. The channel can be changed here. |
 | **Campaigns** | Every campaign with its drops. Filters, search and buttons to prioritize, exclude or link the account. |
 | **Priority**  | The order of your list, the excluded games and what to do when nothing on the list is left. Games are added from a drop-down of the games that have campaigns. |
+| **History**   | Every drop you have claimed, by day, and the campaigns you finished or that ended, with how each drop was left. |
 | **Activity**  | A readable log of what is going on. It can be copied, and the log folder opened.                  |
 | **Settings**  | Drop options, window and tray behavior, notifications, language, updates, account and data.       |
 
@@ -74,6 +75,23 @@ of options you turn on: the `Run` key of your user for *Start with Windows*, and
 Windows-style notifications. Both are removed when you turn the option off. If the app's folder is
 moved while *Start with Windows* is on, the entry is pointed at the new place the next time the app
 starts.
+
+### History
+
+*History* answers "did I get that one?" after a campaign is gone. It has two lists:
+
+- **Claimed drops**: every reward Twitch has awarded to your account, newest first, with the time
+  it was awarded. This is Twitch's own record, so it also covers drops claimed on the website or
+  before you used the app. The game and campaign are shown for the rewards the app has seen.
+- **Finished campaigns**: the campaigns you completed and the ones that ended after you made
+  progress in them, with each drop marked as claimed (and when), not completed (with the minutes
+  you reached) or not earned. If a drop was watched in full but never claimed, the card says until
+  when Twitch still lets you claim it and opens the Twitch inventory for you.
+
+Twitch stops listing a campaign about a day after it ends and never reports the minutes of one
+that is over, so the app keeps its own record: campaigns you made progress in are remembered for
+45 days after they end. For a campaign that ended while the app was not running, it can still
+tell whether each drop was claimed, but not how many minutes you had.
 
 ### Language
 
@@ -143,6 +161,7 @@ Everything is under `%LOCALAPPDATA%\DropPilot\` (or the folder given with `--dat
 | `settings.json`  | Preferences: priority, exclusions and options.                    |
 | `session.bin`    | The Twitch session, encrypted with DPAPI.                         |
 | `cache\`         | Downloaded box art and icons (cleaned up after 30 days) and the list of known games. |
+| `history.json`   | Claimed rewards and finished campaigns, for the *History* page.   |
 | `logs\`          | One log per day and, if there ever is one, `crash.log`.           |
 | `lang\`          | Optional extra translations.                                      |
 | `update\`        | Working folder of the updater.                                    |
@@ -184,7 +203,7 @@ Warnings are treated as errors, so the build has to end with 0 errors and 0 warn
 3. Create the release with that zip attached, tagged `v<version>`:
 
    ```powershell
-   gh release create v0.2.0 artifacts\release\DropPilot-0.2.0-win-x64.zip --title "v0.2.0" --generate-notes
+   gh release create v0.3.0 artifacts\release\DropPilot-0.3.0-win-x64.zip --title "v0.3.0" --generate-notes
    ```
 
 Installed copies find it on their next check. The updater takes the latest release that is not a
@@ -224,6 +243,7 @@ src/
     Model/                    Campaigns, drops, games and channels
     Twitch/                   GQL client, websocket, playback and response parsing
     Engine/                   Rules, planner, channel picker, watchdog and the watch engine
+    History/                  Record of claimed rewards and finished campaigns
     Update/                   Release lookup, download, verification and file swap
   DropPilot.App/              Avalonia interface (MVVM with CommunityToolkit.Mvvm)
     Services/                 App host, image cache, single instance, notifications
@@ -232,7 +252,7 @@ src/
     ViewModels/  Views/       One pair per page
     Controls/  Styles/        Own controls, palette, icons and styles
 tests/
-  DropPilot.Tests/            Parsing, rules, selection, engine, updater and language tests
+  DropPilot.Tests/            Parsing, rules, selection, engine, history, updater and language tests
 ```
 
 The watch engine is a single loop that takes signals (live updates, playback results, commands from
