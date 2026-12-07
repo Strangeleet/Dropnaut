@@ -1,5 +1,6 @@
 using System.Net;
 using System.Text;
+using System.Text.Json;
 using Dropnaut.Core.Auth;
 using Dropnaut.Core.Infra;
 using Dropnaut.Core.Twitch;
@@ -213,6 +214,26 @@ public sealed class SignInTests : IDisposable
         });
 
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() => login.WaitAsync(ClientProfile.Tv, Code(), cancellation.Token));
+    }
+
+    [Theory]
+    [InlineData("""{"Browser":"Edg/140.0","webSocketDebuggerUrl":"ws://127.0.0.1:50123/devtools/browser/0f1e2d3c"}""", true)]
+    [InlineData("""{"webSocketDebuggerUrl":"ws://localhost:50123/devtools/browser/0f1e2d3c"}""", true)]
+    [InlineData("""{"webSocketDebuggerUrl":"ws://127.0.0.1:50124/devtools/browser/0f1e2d3c"}""", false)]
+    [InlineData("""{"webSocketDebuggerUrl":"ws://example.com:50123/devtools/browser/0f1e2d3c"}""", false)]
+    [InlineData("""{"webSocketDebuggerUrl":"wss://127.0.0.1:50123/devtools/browser/0f1e2d3c"}""", false)]
+    [InlineData("""{"webSocketDebuggerUrl":"http://127.0.0.1:50123/devtools/browser/0f1e2d3c"}""", false)]
+    [InlineData("""{"webSocketDebuggerUrl":"devtools/browser/0f1e2d3c"}""", false)]
+    [InlineData("""{"webSocketDebuggerUrl":42}""", false)]
+    [InlineData("""{"Browser":"Edg/140.0"}""", false)]
+    [InlineData("[]", false)]
+    public void The_sign_in_window_is_only_told_to_close_on_this_computer_and_on_its_own_port(string version, bool usable)
+    {
+        using var document = JsonDocument.Parse(version);
+
+        var address = BrowserLogin.ControlAddress(document.RootElement, 50123);
+
+        Assert.Equal(usable, address is not null);
     }
 
     [Fact]

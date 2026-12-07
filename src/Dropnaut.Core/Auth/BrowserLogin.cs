@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Globalization;
 using System.Net;
 using System.Net.Sockets;
+using System.Net.WebSockets;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using Dropnaut.Core.Twitch;
@@ -19,10 +20,10 @@ public enum BrowserLoginStatus
 public sealed record BrowserLoginResult(BrowserLoginStatus Status, string? AccessToken = null, string? Detail = null);
 
 /// <summary>
-/// The app's own sign-in. Twitch no longer accepts the "device code" flow for this client
-/// (it answers "invalid client"), so the OAuth implicit flow is used in a real browser:
-/// the user signs in on the official Twitch page and, once done, Twitch redirects to an
-/// address that carries the token in the fragment (<c>#access_token=…</c>).
+/// Sign-in in a browser window of its own, for when signing in with a code is not an option.
+/// Twitch gives this client no sign-in codes (it answers "invalid client"), so the OAuth implicit
+/// flow is used in a real browser: the user signs in on the official Twitch page and, once done,
+/// Twitch redirects to an address that carries the token in the fragment (<c>#access_token=…</c>).
 ///
 /// The app never sees the username or password. It opens an Edge/Chrome window with a temporary,
 /// isolated profile and only observes the tab addresses (through the browser's own local
@@ -32,10 +33,17 @@ public sealed record BrowserLoginResult(BrowserLoginStatus Status, string? Acces
 /// The browser is not told that it is being automated, because nothing in it is: the user does
 /// the whole sign-in by hand. That matters for accounts that sign in to Twitch with Google, which
 /// refuses to sign in ("This browser or app may not be secure") in a browser that says it is.
+///
+/// Everything goes through that port and nothing through the process that was started, because
+/// the two are not always the same: a browser may start a second copy of itself, hand the window
+/// over to it and leave (Edge does when the app was opened from the Explorer).
 /// </summary>
 public sealed partial class BrowserLogin
 {
     private static readonly TimeSpan StartupTimeout = TimeSpan.FromSeconds(25);
+
+    /// <summary>How long a browser whose first process has left may still take to open its port.</summary>
+    private static readonly TimeSpan HandOverGrace = TimeSpan.FromSeconds(10);
     private static readonly TimeSpan PollInterval = TimeSpan.FromMilliseconds(500);
     private const int MaxUnreachablePolls = 6;
 
@@ -114,15 +122,20 @@ public sealed partial class BrowserLogin
             return new BrowserLoginResult(BrowserLoginStatus.BrowserNotFound, Detail: "Edge, Chrome or another supported browser could not be found.");
         }
 
+        // A folder of its own for each attempt, inside the given one. A browser left open by an
+        // earlier attempt still holds its folder, and one started on the same folder would only
+        // hand it the page and leave, with nobody listening on the new port.
         TryDeleteDirectory(profileDirectory);
-        Directory.CreateDirectory(profileDirectory);
+        var folder = Path.Combine(profileDirectory, Guid.NewGuid().ToString("N")[..12]);
+        Directory.CreateDirectory(folder);
 
         Process? process = null;
+        var port = 0;
         try
         {
-            var port = FindFreePort();
+            port = FindFreePort();
             var start = new ProcessStartInfo(browser) { UseShellExecute = false };
-            foreach (var argument in BuildArguments(profile, profileDirectory, port))
+            foreach (var argument in BuildArguments(profile, folder, port))
             {
                 start.ArgumentList.Add(argument);
             }
@@ -146,6 +159,11 @@ public sealed partial class BrowserLogin
         }
         finally
         {
+            if (port > 0)
+            {
+                await CloseBrowserAsync(port).ConfigureAwait(false);
+            }
+
             if (process is not null)
             {
                 try
@@ -167,11 +185,14 @@ public sealed partial class BrowserLogin
                 process.Dispose();
             }
 
-            // The temporary profile holds the browser session: it must not be left on disk.
-            for (var attempt = 0; attempt < 5 && !TryDeleteDirectory(profileDirectory); attempt++)
+            // The temporary profile holds the browser session: it must not be left on disk. A
+            // browser takes a moment to let go of its files after it is told to close.
+            for (var attempt = 0; attempt < 15 && !TryDeleteDirectory(folder); attempt++)
             {
                 await Task.Delay(400, CancellationToken.None).ConfigureAwait(false);
             }
+
+            TryDeleteDirectory(profileDirectory);
         }
     }
 
@@ -207,13 +228,18 @@ public sealed partial class BrowserLogin
         return ((IPEndPoint)listener.LocalEndpoint).Port;
     }
 
-    /// <summary>Waits until the browser answers on its port; false if it never does.</summary>
+    /// <summary>
+    /// Waits until the browser answers on its port; false if it never does. The process that was
+    /// started leaving is not the end: the browser may go on in another one, so only a port that
+    /// stays closed for a while after that counts as a browser that did not start.
+    /// </summary>
     private static async Task<bool> WaitForDebugPortAsync(int port, Process process, CancellationToken cancellationToken)
     {
         using var handler = new SocketsHttpHandler { UseProxy = false, ConnectTimeout = TimeSpan.FromSeconds(2) };
         using var client = new HttpClient(handler) { Timeout = TimeSpan.FromSeconds(3) };
-        var endpoint = new Uri($"http://127.0.0.1:{port.ToString(CultureInfo.InvariantCulture)}/json/version");
+        var endpoint = VersionEndpoint(port);
         var deadline = DateTime.UtcNow + StartupTimeout;
+        DateTime? left = null;
         while (DateTime.UtcNow < deadline)
         {
             cancellationToken.ThrowIfCancellationRequested();
@@ -234,7 +260,11 @@ public sealed partial class BrowserLogin
 
             if (process.HasExited)
             {
-                return false;
+                left ??= DateTime.UtcNow;
+                if (DateTime.UtcNow - left > HandOverGrace)
+                {
+                    return false;
+                }
             }
 
             await Task.Delay(200, cancellationToken).ConfigureAwait(false);
@@ -242,6 +272,61 @@ public sealed partial class BrowserLogin
 
         return false;
     }
+
+    /// <summary>
+    /// Asks the browser to close, through its own port: that reaches whichever process is showing
+    /// the window. A browser that is already gone simply does not answer.
+    /// </summary>
+    private static async Task CloseBrowserAsync(int port)
+    {
+        try
+        {
+            using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(5));
+            using var handler = new SocketsHttpHandler { UseProxy = false, ConnectTimeout = TimeSpan.FromSeconds(2) };
+            using var client = new HttpClient(handler) { Timeout = TimeSpan.FromSeconds(3) };
+            var body = await client.GetByteArrayAsync(VersionEndpoint(port), timeout.Token).ConfigureAwait(false);
+            using var document = JsonDocument.Parse(body);
+            if (ControlAddress(document.RootElement, port) is not { } address)
+            {
+                return;
+            }
+
+            using var socket = new ClientWebSocket();
+            socket.Options.Proxy = null;
+            await socket.ConnectAsync(address, timeout.Token).ConfigureAwait(false);
+            await socket.SendAsync("""{"id":1,"method":"Browser.close"}"""u8.ToArray(), WebSocketMessageType.Text, endOfMessage: true, timeout.Token)
+                .ConfigureAwait(false);
+
+            // The browser hangs up when it has closed.
+            var buffer = new byte[2048];
+            while (socket.State == WebSocketState.Open)
+            {
+                var received = await socket.ReceiveAsync(buffer, timeout.Token).ConfigureAwait(false);
+                if (received.MessageType == WebSocketMessageType.Close)
+                {
+                    break;
+                }
+            }
+        }
+        catch (Exception exception) when (exception is HttpRequestException or WebSocketException or OperationCanceledException or JsonException or IOException or InvalidOperationException)
+        {
+        }
+    }
+
+    /// <summary>
+    /// The address the browser takes commands on, as it reports it. Only one on this computer and
+    /// on the port the browser was given is used.
+    /// </summary>
+    internal static Uri? ControlAddress(JsonElement version, int port) =>
+        version.ValueKind == JsonValueKind.Object
+        && version.TryGetProperty("webSocketDebuggerUrl", out var element)
+        && element.ValueKind == JsonValueKind.String
+        && Uri.TryCreate(element.GetString(), UriKind.Absolute, out var address)
+        && address.Scheme == "ws" && address.IsLoopback && address.Port == port
+            ? address
+            : null;
+
+    private static Uri VersionEndpoint(int port) => new($"http://127.0.0.1:{port.ToString(CultureInfo.InvariantCulture)}/json/version");
 
     private static async Task<BrowserLoginResult> WatchTabsAsync(ClientProfile profile, int port, CancellationToken cancellationToken)
     {
