@@ -345,7 +345,7 @@ Las advertencias se tratan como errores, así que la compilación tiene que acab
 3. Crea la versión en GitHub con ese zip adjunto y la etiqueta `v<versión>`:
 
    ```powershell
-   gh release create v0.4.7 artifacts\release\Dropnaut-0.4.7-win-x64.zip --title "v0.4.7" --generate-notes
+   gh release create v0.4.8 artifacts\release\Dropnaut-0.4.8-win-x64.zip --title "v0.4.8" --generate-notes
    ```
 
 Las copias instaladas la encuentran en su siguiente comprobación. El actualizador toma la última
