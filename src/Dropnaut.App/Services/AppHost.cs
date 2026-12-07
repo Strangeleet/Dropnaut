@@ -79,8 +79,10 @@ public sealed class AppHost
     private readonly UpdateChecker _updates;
     private readonly UpdateInstaller _installer;
 
+    private readonly DemoWorld? _demo;
+
     private WatchEngine? _engine;
-    private TwitchApi? _api;
+    private ITwitchApi? _api;
     private CancellationTokenSource? _engineCancellation;
     private Task? _engineTask;
     private CancellationTokenSource? _loginCancellation;
@@ -98,17 +100,29 @@ public sealed class AppHost
 
         // After the app has been renamed, what it kept under its earlier name comes along.
         var adopted = ownFolder ? FormerName.AdoptDataDirectory() : null;
+        if (options.Demo)
+        {
+            DemoWorld.ClearFolder(options.DataDirectory!);
+        }
+
         Paths = new AppPaths(ownFolder ? null : Path.GetFullPath(options.DataDirectory!));
         Paths.EnsureCreated();
         _settingsStore = new SettingsStore(Paths.SettingsFile);
         Settings = _settingsStore.Load();
+        if (options.Demo)
+        {
+            _demo = new DemoWorld(Paths.DataDirectory, options.DemoFile);
+            _demo.DrawArt();
+            _demo.Prepare(Settings);
+        }
+
         Log = new ActivityLog(logDirectory: Paths.LogDirectory, redactor: _redactor);
         if (adopted is not null)
         {
             Log.Info($"Took over the data folder the app kept under its earlier name ({adopted}).");
         }
 
-        Images = new ImageLoader(Paths.ImageCacheDirectory);
+        Images = new ImageLoader(Paths.ImageCacheDirectory) { LocalSource = _demo is null ? null : _demo.FindArt };
         Games = new GameCatalog(Paths.GameCatalogFile, Log);
         Games.Changed += () => Dispatcher.UIThread.Post(() => GameArtChanged?.Invoke());
         History = new DropHistory(Paths.HistoryFile, Log);
@@ -131,6 +145,12 @@ public sealed class AppHost
     }
 
     public AppPaths Paths { get; }
+
+    /// <summary>
+    /// Started with <c>--demo</c>: everything shown is made up, nothing is sent to Twitch and
+    /// nothing is written outside the demo's own folder.
+    /// </summary>
+    public bool IsDemo => _demo is not null;
 
     public AppSettings Settings { get; }
 
@@ -216,6 +236,20 @@ public sealed class AppHost
     public void Start()
     {
         Log.Info($"{AppInfo.Name} {AppInfo.Version} started.");
+        if (_demo is not null)
+        {
+            Log.Debug(_demo.IsFromFile
+                ? "Demo: the campaigns come from a file, the account and its progress are made up, and only pictures are fetched."
+                : "Demo: everything shown is made up and nothing is sent to Twitch.");
+            if (_options.DemoFile is not null && !_demo.IsFromFile)
+            {
+                Log.Warn($"The demo could not use {_options.DemoFile}, so it shows its own campaigns.");
+            }
+
+            StartDemo();
+            return;
+        }
+
         RepairStartupEntry();
         RepairNotificationRegistration();
         _ = Task.Run(Images.PruneDisk);
@@ -359,6 +393,16 @@ public sealed class AppHost
         }
     }
 
+    /// <summary>Signs the made-up account in and gets the engine going on the made-up Twitch.</summary>
+    private void StartDemo()
+    {
+        var demo = _demo!;
+        ++_epoch;
+        Log.Info($"Signed in as {DemoWorld.Login}.");
+        SetSession(new SessionView(SessionPhase.SignedIn, DemoWorld.Login));
+        StartEngine(DemoWorld.UserId, demo, demo, () => demo);
+    }
+
     private void OnSessionReady(TwitchSession session, string? importDirectory)
     {
         _redactor.Register(session.AccessToken);
@@ -394,6 +438,12 @@ public sealed class AppHost
     /// <summary>Opens the browser to sign in to Twitch and waits for the outcome.</summary>
     public async Task LoginWithBrowserAsync()
     {
+        if (_demo is not null)
+        {
+            StartDemo();
+            return;
+        }
+
         if (_loginCancellation is not null)
         {
             return;
@@ -484,6 +534,12 @@ public sealed class AppHost
     /// <summary>Imports the session from a cookie jar chosen by the user.</summary>
     public async Task ImportSessionAsync(string cookieJarPath)
     {
+        if (_demo is not null)
+        {
+            StartDemo();
+            return;
+        }
+
         var epoch = ++_epoch;
         await StopEngineAsync();
         SetSession(new SessionView(SessionPhase.Starting, MessageKey: "Session.Importing"));
@@ -550,18 +606,22 @@ public sealed class AppHost
     private void StartEngine(TwitchSession session)
     {
         var api = new TwitchApi(new GqlClient(_http, session), session);
-        if (History.SetAccount(session.UserId))
+        StartEngine(session.UserId, api, new PubSubClient(session, Log), () => new StreamWatcher(api, _http, session.UserAgent));
+    }
+
+    private void StartEngine(string userId, ITwitchApi api, IRealtimeFeed feed, Func<IStreamWatcher> watcher)
+    {
+        if (History.SetAccount(userId))
         {
             Log.Info("The history belonged to another account and was cleared.");
             HistoryChanged?.Invoke();
         }
 
-        var feed = new PubSubClient(session, Log);
         var engine = new WatchEngine(
             api,
             feed,
-            () => new StreamWatcher(api, _http, session.UserAgent),
-            session.UserId,
+            watcher,
+            userId,
             WatchPreferences.From(Settings),
             Log);
 

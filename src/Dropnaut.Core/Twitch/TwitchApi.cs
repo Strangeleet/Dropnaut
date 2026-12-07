@@ -41,6 +41,13 @@ public interface ITwitchApi
     /// not part of the inventory). Returns null when Twitch has no category with that name.
     /// </summary>
     Task<Game?> FindGameAsync(string name, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// What Twitch still tells about the past: the rewards it awarded and the campaigns that ended
+    /// in about the last day.
+    /// </summary>
+    /// <param name="knownCampaignIds">Ended campaigns the caller already has; they are left out.</param>
+    Task<TwitchHistory> GetHistoryAsync(IReadOnlySet<string> knownCampaignIds, CancellationToken cancellationToken);
 }
 
 public sealed class TwitchApi : ITwitchApi

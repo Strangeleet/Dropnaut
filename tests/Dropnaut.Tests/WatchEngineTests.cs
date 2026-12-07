@@ -125,6 +125,9 @@ public sealed class WatchEngineTests
 
         public Task<Game?> FindGameAsync(string name, CancellationToken cancellationToken) =>
             Task.FromResult<Game?>(null);
+
+        public Task<TwitchHistory> GetHistoryAsync(IReadOnlySet<string> knownCampaignIds, CancellationToken cancellationToken) =>
+            Task.FromResult(TwitchHistory.Empty);
     }
 
     private sealed class FakeFeed : IRealtimeFeed

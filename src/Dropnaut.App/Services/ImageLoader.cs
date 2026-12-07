@@ -26,6 +26,12 @@ public sealed class ImageLoader : IDisposable
     private readonly Dictionary<string, DateTime> _failures = new(StringComparer.Ordinal);
     private bool _disposed;
 
+    /// <summary>
+    /// Lets some addresses be served from files on this computer instead of the network: given an
+    /// address it returns the file to show, or null for one that is fetched as usual.
+    /// </summary>
+    public Func<Uri, string?>? LocalSource { get; init; }
+
     public ImageLoader(string cacheDirectory)
     {
         _directory = cacheDirectory;
@@ -141,6 +147,11 @@ public sealed class ImageLoader : IDisposable
 
     private async Task<string?> EnsureFileAsync(Uri uri)
     {
+        if (LocalSource?.Invoke(uri) is { } local)
+        {
+            return File.Exists(local) ? local : null;
+        }
+
         var path = Path.Combine(_directory, FileNameFor(uri.AbsoluteUri));
         if (File.Exists(path))
         {

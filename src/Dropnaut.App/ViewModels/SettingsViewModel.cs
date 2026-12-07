@@ -158,8 +158,9 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
         if (value.Style == NotificationStyle.Windows)
         {
             // Windows only shows notifications of apps it knows by name. The app is registered for
-            // the current user here, and only because the user asked for this style.
-            if (!WindowsNotifications.Register(_host.Paths.DataDirectory))
+            // the current user here, and only because the user asked for this style. The demo
+            // writes nothing outside its own folder, so there the app's own style is shown instead.
+            if (!_host.IsDemo && !WindowsNotifications.Register(_host.Paths.DataDirectory))
             {
                 NotificationStyleNote = Loc.T("Settings.NotifyStyle.Failed");
                 _loading = true;
@@ -172,7 +173,11 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
         }
         else
         {
-            WindowsNotifications.Unregister();
+            if (!_host.IsDemo)
+            {
+                WindowsNotifications.Unregister();
+            }
+
             NotificationStyleNote = string.Empty;
         }
 
@@ -198,8 +203,9 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
             return;
         }
 
-        // The Windows sign-in entry is only written here, and only because the user asked for it.
-        if (StartupRegistration.Apply(value, StartHiddenWithWindows))
+        // The Windows sign-in entry is only written here, and only because the user asked for it
+        // (and never by the demo, which only pretends).
+        if (_host.IsDemo || StartupRegistration.Apply(value, StartHiddenWithWindows))
         {
             StartWithWindowsNote = StartNote(value, StartHiddenWithWindows);
             Store(settings => settings.StartWithWindows = value);
@@ -222,7 +228,7 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
 
         // The entry carries how to start, so it is written again: only while the user has
         // "start with Windows" on, and only because they changed this option.
-        if (!StartWithWindows || StartupRegistration.Apply(enabled: true, hidden: value))
+        if (!StartWithWindows || _host.IsDemo || StartupRegistration.Apply(enabled: true, hidden: value))
         {
             StartWithWindowsNote = StartNote(StartWithWindows, value);
             Store(settings => settings.StartHiddenWithWindows = value);

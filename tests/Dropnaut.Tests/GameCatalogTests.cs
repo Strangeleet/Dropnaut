@@ -54,6 +54,8 @@ public sealed class GameCatalogTests : IDisposable
         public Task<DropSession?> GetCurrentDropAsync(string channelId, CancellationToken cancellationToken) => throw new NotSupportedException();
 
         public Task<ClaimResult> ClaimDropAsync(string dropInstanceId, CancellationToken cancellationToken) => throw new NotSupportedException();
+
+        public Task<TwitchHistory> GetHistoryAsync(IReadOnlySet<string> knownCampaignIds, CancellationToken cancellationToken) => throw new NotSupportedException();
     }
 
     [Fact]
