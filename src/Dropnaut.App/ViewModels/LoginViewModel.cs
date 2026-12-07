@@ -20,6 +20,12 @@ public sealed partial class LoginViewModel : ObservableObject, IDisposable
     /// <summary>Opens the file picker to choose a session to import; assigned by the window.</summary>
     public Func<Task<string?>>? PickSessionFile { get; set; }
 
+    /// <summary>Reads the text on the clipboard, if any; assigned by the window.</summary>
+    public Func<Task<string?>>? ReadClipboardText { get; set; }
+
+    /// <summary>Empties the clipboard if it still holds the given text; assigned by the window.</summary>
+    public Func<string, Task>? ForgetClipboardText { get; set; }
+
     [ObservableProperty]
     public partial bool IsVisible { get; set; }
 
@@ -41,17 +47,23 @@ public sealed partial class LoginViewModel : ObservableObject, IDisposable
     [ObservableProperty]
     public partial bool CanRetry { get; set; }
 
+    /// <summary>The sign-in went to the person's own browser and the app waits for the address it ends on.</summary>
+    [ObservableProperty]
+    public partial bool AwaitsAddress { get; set; }
+
     private void Apply(SessionView session)
     {
         IsVisible = session.Phase != SessionPhase.SignedIn;
-        IsBusy = session.Phase is SessionPhase.Starting or SessionPhase.SigningIn;
+        IsBusy = session.Phase is SessionPhase.Starting or SessionPhase.SigningIn or SessionPhase.AwaitingAddress;
         CanSignIn = session.Phase == SessionPhase.NeedsLogin;
-        CanCancel = session.Phase == SessionPhase.SigningIn;
+        CanCancel = session.Phase is SessionPhase.SigningIn or SessionPhase.AwaitingAddress;
         CanRetry = session.Phase == SessionPhase.Offline;
+        AwaitsAddress = session.Phase == SessionPhase.AwaitingAddress;
         Title = session.Phase switch
         {
             SessionPhase.Starting => Loc.T("Login.Connecting.Title"),
             SessionPhase.SigningIn => Loc.T("Login.SigningIn.Title"),
+            SessionPhase.AwaitingAddress => Loc.T("Login.AwaitingAddress.Title"),
             SessionPhase.Offline => Loc.T("Login.Offline.Title"),
             SessionPhase.NeedsLogin => Loc.T("Login.NeedsLogin.Title"),
             _ => string.Empty,
@@ -64,7 +76,38 @@ public sealed partial class LoginViewModel : ObservableObject, IDisposable
     }
 
     [RelayCommand]
-    private Task SignInAsync() => _host.LoginWithBrowserAsync();
+    private void SignIn() => _host.LoginInOwnBrowser();
+
+    [RelayCommand]
+    private Task SignInWithWindowAsync() => _host.LoginWithBrowserAsync();
+
+    [RelayCommand]
+    private void OpenTabAgain() => _host.OpenSignInTab();
+
+    [RelayCommand]
+    private Task PasteAddressAsync() => TakeAddressFromClipboardAsync(explain: true);
+
+    /// <summary>
+    /// The person is back in the app. If they were asked for the address their sign-in ended on
+    /// and it is on the clipboard, it is taken without another click; anything else on the
+    /// clipboard is left alone and nothing is said about it.
+    /// </summary>
+    public Task OnWindowActivatedAsync() => AwaitsAddress ? TakeAddressFromClipboardAsync(explain: false) : Task.CompletedTask;
+
+    private async Task TakeAddressFromClipboardAsync(bool explain)
+    {
+        if (ReadClipboardText is null)
+        {
+            return;
+        }
+
+        var text = await ReadClipboardText();
+        if (await _host.SubmitSignInAddressAsync(text, explain) && text is not null && ForgetClipboardText is not null)
+        {
+            // The address is a key to the account: it has done its job and should not linger.
+            await ForgetClipboardText(text);
+        }
+    }
 
     [RelayCommand]
     private void Cancel() => _host.CancelLogin();

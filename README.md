@@ -237,17 +237,28 @@ and version.
 
 ## Twitch session
 
-Dropnaut needs a Twitch session. There are three ways to give it one:
+Dropnaut needs a Twitch session. There are four ways to give it one:
 
-- **Sign in with the browser.** Opens a window of Edge, Chrome or another Chromium-based browser
-  with a temporary profile of its own, signed out of everything; you sign in to Twitch there and
-  the window closes by itself. The temporary profile is deleted afterwards.
+- **Sign in with my browser.** Opens Twitch's sign-in in a tab of your usual browser, where you
+  are already signed in to your accounts, so there is nothing to type again. Twitch hands the
+  session to its own site, not to the app: the sign-in ends on Twitch's home page with the
+  session in the address (`https://www.twitch.tv/#access_token=…`). Copy that address (`Ctrl+L`,
+  then `Ctrl+C`) and come back to Dropnaut: it takes the address from the clipboard, empties the
+  clipboard and signs in. Nothing that is not that address is ever taken from the clipboard.
 
-  It is a window of its own, and not one more tab of your browser, because of how Twitch works:
-  it shows the drop campaigns only to its own apps, so Dropnaut has to sign in the way one of
-  them does, and that sign-in ends on an address the app can only read in a window it opened
-  itself. Twitch's sign-in codes (its "activate your device" page) are no way around it: Twitch
-  gives them only to identities that are not shown the campaigns.
+  That address is a key to your account. It stays in that tab, and in your browser's history,
+  until you close the one and delete the other; use the next way if you would rather leave
+  nothing behind.
+- **Use a separate browser window.** Opens a window of Edge, Chrome or another Chromium-based
+  browser with a temporary profile of its own, signed out of everything, which is why Google or
+  Twitch ask for your account again there. The app reads the address the sign-in ends on by
+  itself, the window closes and the temporary profile is deleted: nothing stays in your browser.
+
+  A browser lets a program read its addresses only in a profile started for that purpose, never
+  in your everyday one, and that is what keeps other programs out of your sessions. It is why
+  the first way needs you to copy the address and this one needs a window of its own. Twitch's
+  sign-in codes (its "activate your device" page) are no way around either: Twitch gives them
+  only to identities that are not shown the drop campaigns.
 - **Import from a file.** On the sign-in screen or in *Settings → Twitch account*, with
   *Import session…*: a `cookies.jar` file (a JSON list of cookies with `auth-token` and `unique_id`
   for `twitch.tv`).
@@ -319,7 +330,7 @@ Warnings are treated as errors, so the build has to end with 0 errors and 0 warn
 3. Create the release with that zip attached, tagged `v<version>`:
 
    ```powershell
-   gh release create v0.4.5 artifacts\release\Dropnaut-0.4.5-win-x64.zip --title "v0.4.5" --generate-notes
+   gh release create v0.4.6 artifacts\release\Dropnaut-0.4.6-win-x64.zip --title "v0.4.6" --generate-notes
    ```
 
 Installed copies find it on their next check. The updater takes the latest release that is not a

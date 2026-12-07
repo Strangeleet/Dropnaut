@@ -22,6 +22,11 @@ public sealed partial class MainWindow : Window
         viewModel.Activity.CopyText = CopyTextAsync;
         viewModel.Settings.PickSessionFile = PickSessionFileAsync;
         viewModel.Login.PickSessionFile = PickSessionFileAsync;
+        viewModel.Login.ReadClipboardText = ReadClipboardTextAsync;
+        viewModel.Login.ForgetClipboardText = ForgetClipboardTextAsync;
+
+        // Coming back to the app is the moment to look for what it asked the person to copy.
+        Activated += async (_, _) => await viewModel.Login.OnWindowActivatedAsync();
     }
 
     /// <summary>
@@ -38,6 +43,44 @@ public sealed partial class MainWindow : Window
         try
         {
             await clipboard.SetTextAsync(text);
+        }
+        catch (Exception exception) when (exception is System.Runtime.InteropServices.ExternalException or InvalidOperationException or TimeoutException)
+        {
+        }
+    }
+
+    /// <summary>The text on the clipboard; null when there is none or Windows will not give it right now.</summary>
+    private async Task<string?> ReadClipboardTextAsync()
+    {
+        if (Clipboard is not { } clipboard)
+        {
+            return null;
+        }
+
+        try
+        {
+            return await clipboard.TryGetTextAsync();
+        }
+        catch (Exception exception) when (exception is System.Runtime.InteropServices.ExternalException or InvalidOperationException or TimeoutException)
+        {
+            return null;
+        }
+    }
+
+    /// <summary>Empties the clipboard, but only while it still holds the given text.</summary>
+    private async Task ForgetClipboardTextAsync(string text)
+    {
+        if (Clipboard is not { } clipboard)
+        {
+            return;
+        }
+
+        try
+        {
+            if (string.Equals(await clipboard.TryGetTextAsync(), text, StringComparison.Ordinal))
+            {
+                await clipboard.ClearAsync();
+            }
         }
         catch (Exception exception) when (exception is System.Runtime.InteropServices.ExternalException or InvalidOperationException or TimeoutException)
         {

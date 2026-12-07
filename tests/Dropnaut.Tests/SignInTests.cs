@@ -34,6 +34,62 @@ public sealed class SignInTests : IDisposable
 
     private static CancellationToken Token => TestContext.Current.CancellationToken;
 
+    [Fact]
+    public void The_sign_in_in_the_persons_own_browser_starts_on_Twitchs_own_address_and_ends_on_its_site()
+    {
+        var start = TabLogin.BuildStartUri(ClientProfile.AndroidApp);
+
+        Assert.Equal("https", start.Scheme);
+        Assert.Equal("id.twitch.tv", start.Host);
+        Assert.Equal("/oauth2/authorize", start.AbsolutePath);
+        Assert.Contains("client_id=" + ClientProfile.AndroidApp.ClientId, start.Query, StringComparison.Ordinal);
+        Assert.Contains("redirect_uri=https%3A%2F%2Fwww.twitch.tv%2F", start.Query, StringComparison.Ordinal);
+        Assert.Contains("response_type=token", start.Query, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("https://www.twitch.tv/#access_token=" + FakeToken + "&scope=&token_type=bearer")]
+    [InlineData("https://www.twitch.tv/#access_token=" + FakeToken)]
+    [InlineData("  https://www.twitch.tv/#access_token=" + FakeToken + "&scope=&token_type=bearer\r\n")]
+    [InlineData("www.twitch.tv/#access_token=" + FakeToken + "&scope=&token_type=bearer")]
+    [InlineData("twitch.tv/#access_token=" + FakeToken + "&scope=")]
+    [InlineData("HTTPS://WWW.TWITCH.TV/#access_token=" + FakeToken)]
+    [InlineData("https://www.twitch.tv/#scope=&token_type=bearer&access_token=" + FakeToken)]
+    public void The_address_the_sign_in_ends_on_gives_the_session_as_the_person_copies_it(string copied)
+    {
+        Assert.Equal(FakeToken, TabLogin.ExtractToken(copied, ClientProfile.AndroidApp));
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("   ")]
+    [InlineData("https://www.twitch.tv/")]
+    [InlineData("https://www.twitch.tv/directory")]
+    [InlineData("https://www.twitch.tv/#access_token=")]
+    [InlineData("https://www.twitch.tv/?access_token=" + FakeToken)]
+    [InlineData("http://www.twitch.tv/#access_token=" + FakeToken)]
+    [InlineData("https://example.com/#access_token=" + FakeToken)]
+    [InlineData("https://www.twitch.tv.example.com/#access_token=" + FakeToken)]
+    [InlineData("https://example.com/www.twitch.tv/#access_token=" + FakeToken)]
+    [InlineData("https://nottwitch.tv/#access_token=" + FakeToken)]
+    [InlineData("here it is: https://www.twitch.tv/#access_token=" + FakeToken)]
+    [InlineData("https://www.twitch.tv/#access_token=" + FakeToken + " and more")]
+    [InlineData("https://www.twitch.tv/#not_access_token=" + FakeToken)]
+    [InlineData("access_token=" + FakeToken)]
+    public void Anything_else_on_the_clipboard_is_not_taken_for_a_session(string? copied)
+    {
+        Assert.Null(TabLogin.ExtractToken(copied, ClientProfile.AndroidApp));
+    }
+
+    [Fact]
+    public void A_text_far_longer_than_any_address_is_not_even_looked_at()
+    {
+        var copied = "https://www.twitch.tv/#access_token=" + FakeToken + "&scope=" + new string('a', 4000);
+
+        Assert.Null(TabLogin.ExtractToken(copied, ClientProfile.AndroidApp));
+    }
+
     [Theory]
     [InlineData("""{"Browser":"Edg/140.0","webSocketDebuggerUrl":"ws://127.0.0.1:50123/devtools/browser/0f1e2d3c"}""", true)]
     [InlineData("""{"webSocketDebuggerUrl":"ws://localhost:50123/devtools/browser/0f1e2d3c"}""", true)]

@@ -241,18 +241,30 @@ solo lleva el nombre y la versión de la app.
 
 ## Sesión de Twitch
 
-Dropnaut necesita una sesión de Twitch. Hay tres formas de dársela:
+Dropnaut necesita una sesión de Twitch. Hay cuatro formas de dársela:
 
-- **Iniciar sesión con el navegador.** Abre una ventana de Edge, Chrome u otro navegador basado en
-  Chromium con un perfil temporal propio, sin ninguna sesión iniciada; inicias sesión en Twitch
-  ahí y la ventana se cierra sola. El perfil temporal se borra después.
+- **Iniciar sesión con mi navegador.** Abre el inicio de sesión de Twitch en una pestaña de tu
+  navegador de siempre, donde ya tienes tus cuentas abiertas, así que no hay nada que volver a
+  escribir. Twitch entrega la sesión a su propio sitio, no a la app: el inicio de sesión termina
+  en la página principal de Twitch con la sesión en la dirección
+  (`https://www.twitch.tv/#access_token=…`). Copia esa dirección (`Ctrl+L` y luego `Ctrl+C`) y
+  vuelve a Dropnaut: toma la dirección del portapapeles, lo vacía e inicia sesión. Del
+  portapapeles nunca se toma nada que no sea esa dirección.
 
-  Es una ventana propia, y no una pestaña más de tu navegador, por cómo funciona Twitch: solo
-  muestra las campañas de drops a sus propias apps, así que Dropnaut tiene que iniciar sesión como
-  lo hace una de ellas, y ese inicio de sesión termina en una dirección que la app solo puede leer
-  en una ventana que abrió ella misma. Los códigos de inicio de sesión de Twitch (su página de
-  «activar dispositivo») no lo evitan: Twitch solo los da a identidades a las que no muestra las
-  campañas.
+  Esa dirección es una llave de tu cuenta. Se queda en esa pestaña, y en el historial de tu
+  navegador, hasta que cierres la una y borres lo otro; usa la forma siguiente si prefieres no
+  dejar nada.
+- **Usar una ventana de navegador aparte.** Abre una ventana de Edge, Chrome u otro navegador
+  basado en Chromium con un perfil temporal propio, sin ninguna sesión iniciada, y por eso Google
+  o Twitch te vuelven a pedir tu cuenta ahí. La app lee sola la dirección en la que termina el
+  inicio de sesión, la ventana se cierra y el perfil temporal se borra: en tu navegador no queda
+  nada.
+
+  Un navegador solo deja que un programa lea sus direcciones en un perfil arrancado para eso,
+  nunca en el tuyo de todos los días, y eso es lo que mantiene a otros programas fuera de tus
+  sesiones. Por eso la primera forma necesita que copies la dirección y esta necesita una ventana
+  propia. Los códigos de inicio de sesión de Twitch (su página de «activar dispositivo») tampoco
+  lo evitan: Twitch solo los da a identidades a las que no muestra las campañas de drops.
 - **Importar desde un archivo.** En la pantalla de inicio de sesión o en *Ajustes → Cuenta de
   Twitch*, con *Importar sesión…*: un archivo `cookies.jar` (una lista JSON de cookies con
   `auth-token` y `unique_id` para `twitch.tv`).
@@ -326,7 +338,7 @@ Las advertencias se tratan como errores, así que la compilación tiene que acab
 3. Crea la versión en GitHub con ese zip adjunto y la etiqueta `v<versión>`:
 
    ```powershell
-   gh release create v0.4.5 artifacts\release\Dropnaut-0.4.5-win-x64.zip --title "v0.4.5" --generate-notes
+   gh release create v0.4.6 artifacts\release\Dropnaut-0.4.6-win-x64.zip --title "v0.4.6" --generate-notes
    ```
 
 Las copias instaladas la encuentran en su siguiente comprobación. El actualizador toma la última

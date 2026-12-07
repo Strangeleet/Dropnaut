@@ -21,10 +21,19 @@
 
         <StackPanel Spacing="8" Margin="0,8,0,0">
           <Button Classes="btn primary" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
-                  Padding="14,11" Command="{Binding SignInCommand}" IsVisible="{Binding CanSignIn}">
+                  Padding="14,11" Command="{Binding SignInCommand}" IsVisible="{Binding CanSignIn}"
+                  ToolTip.Tip="{l:T Login.Browser.Tip}">
             <StackPanel Orientation="Horizontal" Spacing="8">
               <c:LineIcon Data="{StaticResource IconUser}" Width="16" Height="16" />
               <TextBlock Text="{l:T Login.Browser}" />
+            </StackPanel>
+          </Button>
+          <Button Classes="btn" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                  Padding="14,10" Command="{Binding SignInWithWindowCommand}" IsVisible="{Binding CanSignIn}"
+                  ToolTip.Tip="{l:T Login.Window.Tip}">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <c:LineIcon Data="{StaticResource IconExternal}" Width="16" Height="16" />
+              <TextBlock Text="{l:T Login.Window}" />
             </StackPanel>
           </Button>
           <Button Classes="btn" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
@@ -34,6 +43,16 @@
               <TextBlock Text="{l:T Login.Import}" />
             </StackPanel>
           </Button>
+          <Button Classes="btn primary" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                  Padding="14,11" Command="{Binding PasteAddressCommand}" IsVisible="{Binding AwaitsAddress}">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <c:LineIcon Data="{StaticResource IconCopy}" Width="16" Height="16" />
+              <TextBlock Text="{l:T Login.PasteAddress}" />
+            </StackPanel>
+          </Button>
+          <Button Classes="btn" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                  Padding="14,10" Command="{Binding OpenTabAgainCommand}" IsVisible="{Binding AwaitsAddress}"
+                  Content="{l:T Login.OpenTabAgain}" />
           <Button Classes="btn" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
                   Padding="14,10" Command="{Binding CancelCommand}" IsVisible="{Binding CanCancel}"
                   Content="{l:T Action.Cancel}" />
@@ -44,6 +63,8 @@
 
         <TextBlock Classes="muted" TextWrapping="Wrap" IsVisible="{Binding CanSignIn}"
                    Text="{l:T Login.Footer}" />
+        <TextBlock Classes="muted" TextWrapping="Wrap" IsVisible="{Binding AwaitsAddress}"
+                   Text="{l:T Login.AddressNote}" />
       </StackPanel>
     </Border>
   </Grid>

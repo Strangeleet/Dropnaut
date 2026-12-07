@@ -19,7 +19,12 @@ public enum SessionPhase
     SignedIn,
     NeedsLogin,
     Offline,
+
+    /// <summary>The app's own browser window is open and being followed.</summary>
     SigningIn,
+
+    /// <summary>A tab was opened in the person's browser; the app waits to be given the address it ends on.</summary>
+    AwaitingAddress,
 }
 
 /// <summary>
@@ -435,7 +440,109 @@ public sealed class AppHost
         SaveSettings();
     }
 
-    /// <summary>Opens the browser to sign in to Twitch and waits for the outcome.</summary>
+    /// <summary>
+    /// Opens Twitch's sign-in in a tab of the person's usual browser. Nothing is followed from
+    /// here: the session arrives later through <see cref="SubmitSignInAddressAsync"/>.
+    /// </summary>
+    public void LoginInOwnBrowser()
+    {
+        if (_demo is not null)
+        {
+            StartDemo();
+            return;
+        }
+
+        if (_loginCancellation is not null)
+        {
+            return;
+        }
+
+        ++_epoch;
+        OpenSignInTab();
+        SetSession(new SessionView(SessionPhase.AwaitingAddress, MessageKey: "Session.TabOpened"));
+    }
+
+    /// <summary>Opens the sign-in tab again, for whoever closed it or lost it.</summary>
+    public void OpenSignInTab() => Launch(TabLogin.BuildStartUri(ClientProfile.AndroidApp).AbsoluteUri);
+
+    /// <summary>
+    /// Takes the address the sign-in in the person's browser ended on. False when the text is not
+    /// that address: nothing changes then, unless <paramref name="explain"/> asks to say so.
+    /// </summary>
+    public async Task<bool> SubmitSignInAddressAsync(string? text, bool explain)
+    {
+        if (Session.Phase != SessionPhase.AwaitingAddress || _loginCancellation is not null)
+        {
+            return false;
+        }
+
+        var token = TabLogin.ExtractToken(text, ClientProfile.AndroidApp);
+        if (token is null)
+        {
+            if (explain)
+            {
+                SetSession(new SessionView(SessionPhase.AwaitingAddress, MessageKey: "Session.AddressUnusable"));
+            }
+
+            return false;
+        }
+
+        _redactor.Register(token);
+        var epoch = ++_epoch;
+        using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(_shutdown.Token);
+        _loginCancellation = cancellation;
+        SetSession(new SessionView(SessionPhase.Starting, MessageKey: "Session.Checking"));
+        try
+        {
+            var accepted = await Task.Run(() => _sessions.AcceptTokenAsync(token, cancellation.Token), cancellation.Token);
+            if (epoch != _epoch)
+            {
+                return false;
+            }
+
+            switch (accepted.Outcome)
+            {
+                case SessionOutcome.Ready:
+                    Settings.AutoImportSession = true;
+                    OnSessionReady(accepted.Session!, importDirectory: null);
+                    return true;
+
+                case SessionOutcome.Offline:
+                    // The address is still good: it can be given again once Twitch answers.
+                    SetSession(new SessionView(SessionPhase.AwaitingAddress, MessageKey: "Session.ValidateOffline"));
+                    return false;
+
+                default:
+                    SetSession(new SessionView(SessionPhase.NeedsLogin, MessageKey: ProblemKey(accepted.Problem) ?? "Session.Rejected"));
+                    return false;
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            if (epoch == _epoch && !_shutdown.IsCancellationRequested)
+            {
+                SetSession(new SessionView(SessionPhase.NeedsLogin, MessageKey: "Session.LoginCanceled"));
+            }
+
+            return false;
+        }
+        catch (Exception exception)
+        {
+            Log.Error("Sign-in failed.", exception);
+            if (epoch == _epoch)
+            {
+                SetSession(new SessionView(SessionPhase.NeedsLogin, MessageKey: "Session.LoginFailed"));
+            }
+
+            return false;
+        }
+        finally
+        {
+            _loginCancellation = null;
+        }
+    }
+
+    /// <summary>Opens a browser window of the app's own to sign in to Twitch and waits for the outcome.</summary>
     public async Task LoginWithBrowserAsync()
     {
         if (_demo is not null)
@@ -522,6 +629,13 @@ public sealed class AppHost
 
     public void CancelLogin()
     {
+        if (Session.Phase == SessionPhase.AwaitingAddress && _loginCancellation is null)
+        {
+            // Nothing is running while the app waits for the address: it only stops waiting.
+            SetSession(new SessionView(SessionPhase.NeedsLogin, MessageKey: "Session.LoginCanceled"));
+            return;
+        }
+
         try
         {
             _loginCancellation?.Cancel();

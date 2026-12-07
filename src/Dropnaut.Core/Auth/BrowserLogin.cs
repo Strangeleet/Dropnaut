@@ -25,8 +25,10 @@ public sealed record BrowserLoginResult(BrowserLoginStatus Status, string? Acces
 /// answers "invalid client"; the clients that do get codes are not shown the campaigns, or have
 /// every request refused). So the OAuth implicit flow is used in a real browser: the user signs
 /// in on the official Twitch page and, once done, Twitch redirects to an address that carries
-/// the token in the fragment (<c>#access_token=…</c>). That address is why the window has to be
-/// one the app can watch, and cannot be a tab of the user's own browser.
+/// the token in the fragment (<c>#access_token=…</c>). For the app to read that address by
+/// itself, the window has to be one it can watch, and a browser only allows that on a profile
+/// started for it, never on the user's everyday one. (Signing in there instead means the user
+/// handing the address over: see <see cref="TabLogin"/>.)
 ///
 /// The app never sees the username or password. It opens an Edge/Chrome window with a temporary,
 /// isolated profile and only observes the tab addresses (through the browser's own local
