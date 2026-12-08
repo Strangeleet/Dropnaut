@@ -351,7 +351,7 @@ Las advertencias se tratan como errores, así que la compilación tiene que acab
 3. Crea la versión en GitHub con ese zip adjunto y la etiqueta `v<versión>`:
 
    ```powershell
-   gh release create v0.4.9 artifacts\release\Dropnaut-0.4.9-win-x64.zip --title "v0.4.9" --generate-notes
+   gh release create v0.4.10 artifacts\release\Dropnaut-0.4.10-win-x64.zip --title "v0.4.10" --generate-notes
    ```
 
 4. Analiza el zip y `Dropnaut.exe` en [VirusTotal](https://www.virustotal.com/gui/home/upload) y
