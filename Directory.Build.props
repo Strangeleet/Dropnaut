@@ -27,7 +27,13 @@
     <Version>$(AppVersion)</Version>
     <Product>$(AppName)</Product>
     <Company>$(AppName)</Company>
-    <Copyright>Copyright (c) 2026 Strangeleet</Copyright>
+    <!--
+      Left empty on purpose. With a copyright line in the executable's version details, Microsoft's
+      malware classifier flagged the file (Trojan:Win32/Wacatac.B!ml, a guess of its automatic
+      model); the same build without the line comes out clean. The copyright notice is in LICENSE,
+      which travels with the app as LICENSE.txt.
+    -->
+    <Copyright></Copyright>
     <IsAotCompatible>true</IsAotCompatible>
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
     <!-- All build output (bin, obj, publish) goes under artifacts\. -->
