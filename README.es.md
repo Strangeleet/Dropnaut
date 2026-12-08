@@ -355,7 +355,9 @@ Las advertencias se tratan como errores, así que la compilación tiene que acab
    ```
 
 4. Analiza el zip y `Dropnaut.exe` en [VirusTotal](https://www.virustotal.com/gui/home/upload) y
-   pon el resultado nuevo en [Preguntas frecuentes](#se-ha-analizado-en-busca-de-malware).
+   pon el resultado nuevo en [Preguntas frecuentes](#se-ha-analizado-en-busca-de-malware), tal como
+   salga. Si un motor marca un archivo, reporta el falso positivo a su fabricante; Microsoft los
+   recibe en su [página de envío](https://www.microsoft.com/en-us/wdsi/filesubmission).
 
 Las copias instaladas la encuentran en su siguiente comprobación. El actualizador toma la última
 versión que no sea borrador ni preliminar y, dentro de ella, el archivo cuyo nombre termina en
@@ -463,13 +465,23 @@ Si prefieres comprobarla antes de ejecutarla:
 
 ### ¿Se ha analizado en busca de malware?
 
-Sí. El paquete de la versión 0.4.8 y el ejecutable que lleva dentro se analizaron en VirusTotal el
-2026-12-07, y ningún motor marcó ninguno de los dos:
+Sí. El paquete de la versión 0.4.9 y el ejecutable que lleva dentro se analizaron en VirusTotal el
+2026-12-08:
 
 | Archivo                      | Resultado        | Informe |
 |------------------------------|------------------|---------|
-| `Dropnaut-0.4.8-win-x64.zip` | 0 de 66 motores  | [VirusTotal](https://www.virustotal.com/gui/file/62bbcbd948d5948ec5b411a151a44ad12a58328ecf99d772c12d4e4853cf136c) |
-| `Dropnaut.exe`               | 0 de 69 motores  | [VirusTotal](https://www.virustotal.com/gui/file/3c164fb9359fb21463ee0bd7cb8104f5961a8d6156712edb1d6520f606beb7ec) |
+| `Dropnaut-0.4.9-win-x64.zip` | 0 de 66 motores  | [VirusTotal](https://www.virustotal.com/gui/file/19c8a4ac0ecb7ecac46c55edea05289863a961d02abd9a67ce4ff83b5ab9fe99) |
+| `Dropnaut.exe`               | 1 de 69 motores  | [VirusTotal](https://www.virustotal.com/gui/file/511b4510121b6200f6f523da652efc50b74ea5ce7aa3d953996c2ba29a57de4b) |
+
+La única marca sobre el ejecutable es de Microsoft, con el nombre `Trojan:Win32/Wacatac.B!ml`. El
+`!ml` final indica que es la suposición de un clasificador automático, no una coincidencia con
+malware conocido. Los otros 68 motores no encontraron nada. Tampoco el propio motor de Microsoft en
+el zip, que contiene ese mismo archivo, ni en el
+[ejecutable de la versión 0.4.8](https://www.virustotal.com/gui/file/3c164fb9359fb21463ee0bd7cb8104f5961a8d6156712edb1d6520f606beb7ec),
+hecho con el mismo código: entre los dos solo cambian el número de versión y una línea de copyright.
+Y en el PC con Windows 11 donde se compiló, el propio Microsoft Defender, al día y con la protección
+en la nube activada, no encuentra nada en el archivo, ni siquiera marcado como descargado de
+internet.
 
 Cada informe corresponde a un archivo exacto: su dirección termina en el SHA-256 de ese archivo, que
 puedes comparar con lo que descargaste. Para comprobar tú cualquier otra versión, arrastra su zip a

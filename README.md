@@ -346,7 +346,9 @@ Warnings are treated as errors, so the build has to end with 0 errors and 0 warn
    ```
 
 4. Scan the zip and `Dropnaut.exe` on [VirusTotal](https://www.virustotal.com/gui/home/upload) and
-   put the new result in the [FAQ](#has-it-been-scanned-for-malware).
+   put the new result in the [FAQ](#has-it-been-scanned-for-malware), as it comes out. When an engine
+   flags a file, report the false positive to its maker; Microsoft takes them on its
+   [submission page](https://www.microsoft.com/en-us/wdsi/filesubmission).
 
 Installed copies find it on their next check. The updater takes the latest release that is not a
 draft or a pre-release, and in it the file whose name ends in `-win-x64.zip`. The releases have to
@@ -448,13 +450,21 @@ If you would rather check before running it:
 
 ### Has it been scanned for malware?
 
-Yes. The package of version 0.4.8 and the executable inside it were scanned on VirusTotal on
-2026-12-07, and no engine flagged either of them:
+Yes. The package of version 0.4.9 and the executable inside it were scanned on VirusTotal on
+2026-12-08:
 
 | File                         | Result          | Report |
 |------------------------------|-----------------|--------|
-| `Dropnaut-0.4.8-win-x64.zip` | 0 of 66 engines | [VirusTotal](https://www.virustotal.com/gui/file/62bbcbd948d5948ec5b411a151a44ad12a58328ecf99d772c12d4e4853cf136c) |
-| `Dropnaut.exe`               | 0 of 69 engines | [VirusTotal](https://www.virustotal.com/gui/file/3c164fb9359fb21463ee0bd7cb8104f5961a8d6156712edb1d6520f606beb7ec) |
+| `Dropnaut-0.4.9-win-x64.zip` | 0 of 66 engines | [VirusTotal](https://www.virustotal.com/gui/file/19c8a4ac0ecb7ecac46c55edea05289863a961d02abd9a67ce4ff83b5ab9fe99) |
+| `Dropnaut.exe`               | 1 of 69 engines | [VirusTotal](https://www.virustotal.com/gui/file/511b4510121b6200f6f523da652efc50b74ea5ce7aa3d953996c2ba29a57de4b) |
+
+The one flag on the executable is Microsoft's, under the name `Trojan:Win32/Wacatac.B!ml`. The `!ml`
+at the end says that it is the guess of an automatic classifier, not a match with known malware.
+The other 68 engines found nothing. Neither did Microsoft's own engine in the zip, which holds that
+very file, nor in the [executable of version 0.4.8](https://www.virustotal.com/gui/file/3c164fb9359fb21463ee0bd7cb8104f5961a8d6156712edb1d6520f606beb7ec),
+built from the same code: between the two, only the version number and a copyright line changed. And
+on the Windows 11 PC where it was built, Microsoft Defender itself, up to date and with cloud
+protection on, finds nothing in the file, even when it is marked as downloaded from the internet.
 
 A report belongs to one exact file: its address ends in that file's SHA-256, which you can compare
 with what you downloaded. To check any other version yourself, drop its zip on
