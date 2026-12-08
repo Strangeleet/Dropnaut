@@ -351,6 +351,9 @@ Las advertencias se tratan como errores, así que la compilación tiene que acab
    gh release create v0.4.8 artifacts\release\Dropnaut-0.4.8-win-x64.zip --title "v0.4.8" --generate-notes
    ```
 
+4. Analiza el zip y `Dropnaut.exe` en [VirusTotal](https://www.virustotal.com/gui/home/upload) y
+   pon el resultado nuevo en [Preguntas frecuentes](#se-ha-analizado-en-busca-de-malware).
+
 Las copias instaladas la encuentran en su siguiente comprobación. El actualizador toma la última
 versión que no sea borrador ni preliminar y, dentro de ella, el archivo cuyo nombre termina en
 `-win-x64.zip`. Las versiones tienen que poder leerse sin iniciar sesión, así que el repositorio
@@ -453,6 +456,20 @@ Si prefieres comprobarla antes de ejecutarla:
   Get-FileHash .\Dropnaut-<versión>-win-x64.zip -Algorithm SHA256
   ```
 - Todo el código está aquí, y [Compilar](#compilar) explica cómo hacer tú el mismo paquete.
+
+### ¿Se ha analizado en busca de malware?
+
+Sí. El paquete de la versión 0.4.8 y el ejecutable que lleva dentro se analizaron en VirusTotal el
+2026-12-07, y ningún motor marcó ninguno de los dos:
+
+| Archivo                      | Resultado        | Informe |
+|------------------------------|------------------|---------|
+| `Dropnaut-0.4.8-win-x64.zip` | 0 de 66 motores  | [VirusTotal](https://www.virustotal.com/gui/file/62bbcbd948d5948ec5b411a151a44ad12a58328ecf99d772c12d4e4853cf136c) |
+| `Dropnaut.exe`               | 0 de 69 motores  | [VirusTotal](https://www.virustotal.com/gui/file/3c164fb9359fb21463ee0bd7cb8104f5961a8d6156712edb1d6520f606beb7ec) |
+
+Cada informe corresponde a un archivo exacto: su dirección termina en el SHA-256 de ese archivo, que
+puedes comparar con lo que descargaste. Para comprobar tú cualquier otra versión, arrastra su zip a
+[virustotal.com](https://www.virustotal.com/gui/home/upload).
 
 ### Mi antivirus la marca
 

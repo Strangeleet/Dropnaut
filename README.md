@@ -342,6 +342,9 @@ Warnings are treated as errors, so the build has to end with 0 errors and 0 warn
    gh release create v0.4.8 artifacts\release\Dropnaut-0.4.8-win-x64.zip --title "v0.4.8" --generate-notes
    ```
 
+4. Scan the zip and `Dropnaut.exe` on [VirusTotal](https://www.virustotal.com/gui/home/upload) and
+   put the new result in the [FAQ](#has-it-been-scanned-for-malware).
+
 Installed copies find it on their next check. The updater takes the latest release that is not a
 draft or a pre-release, and in it the file whose name ends in `-win-x64.zip`. The releases have to
 be readable without signing in, so the repository must be public for updates to work.
@@ -438,6 +441,20 @@ If you would rather check before running it:
   Get-FileHash .\Dropnaut-<version>-win-x64.zip -Algorithm SHA256
   ```
 - All the code is here, and [Building](#building) explains how to make the same package yourself.
+
+### Has it been scanned for malware?
+
+Yes. The package of version 0.4.8 and the executable inside it were scanned on VirusTotal on
+2026-12-07, and no engine flagged either of them:
+
+| File                         | Result          | Report |
+|------------------------------|-----------------|--------|
+| `Dropnaut-0.4.8-win-x64.zip` | 0 of 66 engines | [VirusTotal](https://www.virustotal.com/gui/file/62bbcbd948d5948ec5b411a151a44ad12a58328ecf99d772c12d4e4853cf136c) |
+| `Dropnaut.exe`               | 0 of 69 engines | [VirusTotal](https://www.virustotal.com/gui/file/3c164fb9359fb21463ee0bd7cb8104f5961a8d6156712edb1d6520f606beb7ec) |
+
+A report belongs to one exact file: its address ends in that file's SHA-256, which you can compare
+with what you downloaded. To check any other version yourself, drop its zip on
+[virustotal.com](https://www.virustotal.com/gui/home/upload).
 
 ### My antivirus flags it
 
