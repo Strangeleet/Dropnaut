@@ -465,13 +465,13 @@ Si prefieres comprobarla antes de ejecutarla:
 
 ### ¿Se ha analizado en busca de malware?
 
-Sí. El paquete de la versión 0.4.10 y el ejecutable que lleva dentro se analizaron en VirusTotal el
+Sí. El paquete de la versión 0.4.11 y el ejecutable que lleva dentro se analizaron en VirusTotal el
 2026-12-08, y ningún motor marcó ninguno de los dos:
 
 | Archivo                       | Resultado        | Informe |
 |-------------------------------|------------------|---------|
-| `Dropnaut-0.4.10-win-x64.zip` | 0 de 66 motores  | [VirusTotal](https://www.virustotal.com/gui/file/94d7a6f1c5719829a9da122ae23f246f1fc377e5d6381eb30d1c3e0d4cd5bb52) |
-| `Dropnaut.exe`                | 0 de 67 motores  | [VirusTotal](https://www.virustotal.com/gui/file/84898c01c9dde9ad7709720e25f943178b3c659806b41f22b1a4e3800bb1c25e) |
+| `Dropnaut-0.4.11-win-x64.zip` | 0 de 66 motores  | [VirusTotal](https://www.virustotal.com/gui/file/5431bb85c031bf6fcac4983c66f3531a564dbb0ff04a297dca11e0c32b2648c5) |
+| `Dropnaut.exe`                | 0 de 69 motores  | [VirusTotal](https://www.virustotal.com/gui/file/f4853ba39c3f5400974050140ec3148f90fe89ff70f51505a760ffe63f4c5afd) |
 
 Cada informe corresponde a un archivo exacto: su dirección termina en el SHA-256 de ese archivo, que
 puedes comparar con lo que descargaste. Para comprobar tú cualquier otra versión, arrastra su zip a
