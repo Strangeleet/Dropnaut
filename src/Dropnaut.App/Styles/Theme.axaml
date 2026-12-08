@@ -38,6 +38,16 @@
     <Setter Property="CornerRadius" Value="14" />
     <Setter Property="Padding" Value="20" />
   </Style>
+  <!-- A notice that floats over the window until it is answered -->
+  <Style Selector="Border.notice">
+    <Setter Property="Background" Value="{StaticResource Surface2Brush}" />
+    <Setter Property="BorderBrush" Value="{StaticResource LineStrongBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="12" />
+    <Setter Property="Padding" Value="16,11,10,11" />
+    <Setter Property="BoxShadow" Value="0 8 26 0 #80000000" />
+    <Setter Property="HorizontalAlignment" Value="Center" />
+  </Style>
   <Style Selector="Border.hero">
     <Setter Property="Background" Value="{StaticResource HeroGradient}" />
     <Setter Property="BorderBrush" Value="#2B2F4A" />

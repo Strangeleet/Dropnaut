@@ -178,6 +178,10 @@
                            Margin="0,6,0,0" IsVisible="{Binding IsDownloading}" />
             </StackPanel>
             <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+              <Button Classes="btn ghost" Command="{Binding SkipCommand}" IsVisible="{Binding CanDecide}"
+                      ToolTip.Tip="{l:T Update.Notice.Skip.Tip}">
+                <TextBlock Text="{l:T Update.Notice.Skip}" />
+              </Button>
               <Button Classes="btn ghost" Command="{Binding OpenPageCommand}" IsVisible="{Binding HasPage}">
                 <StackPanel Orientation="Horizontal" Spacing="7">
                   <c:LineIcon Data="{StaticResource IconExternal}" Width="14" Height="14" />

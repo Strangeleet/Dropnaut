@@ -20,6 +20,9 @@ public sealed partial class UpdateViewModel : ObservableObject, IDisposable
         CheckAutomatically = host.Settings.CheckForUpdates;
         InstallAutomatically = host.Settings.AutoInstallUpdates;
         _loading = false;
+        IsUpdatedNoticeVisible = host.UpdatedTo is not null;
+        UpdatedText = host.UpdatedTo is { } version ? Loc.T("Update.Notice.Updated", AppInfo.Name, version) : string.Empty;
+        HasUpdatedPage = AppHost.CurrentReleasePage is not null;
         host.UpdateChanged += Apply;
         Apply(host.Update);
     }
@@ -38,6 +41,36 @@ public sealed partial class UpdateViewModel : ObservableObject, IDisposable
 
     [ObservableProperty]
     public partial string BadgeText { get; set; } = string.Empty;
+
+    /// <summary>
+    /// The notice of a newer version is up: it shows on every start until the version is
+    /// installed, left for later (the rest of this run) or skipped (for good).
+    /// </summary>
+    [ObservableProperty]
+    public partial bool IsNoticeVisible { get; set; }
+
+    /// <summary>The small reminder in the top bar, once the notice was left for later.</summary>
+    [ObservableProperty]
+    public partial bool IsBadgeVisible { get; set; }
+
+    /// <summary>The version found can be skipped or left for later: nothing is being done with it.</summary>
+    [ObservableProperty]
+    public partial bool CanDecide { get; set; }
+
+    /// <summary>The app was updated since the person last looked, and says so.</summary>
+    [ObservableProperty]
+    public partial bool IsUpdatedNoticeVisible { get; set; }
+
+    public string UpdatedText { get; }
+
+    /// <summary>There is something to say about versions, and so a strip of the window to say it in.</summary>
+    public bool HasNotice => IsNoticeVisible || IsUpdatedNoticeVisible;
+
+    partial void OnIsNoticeVisibleChanged(bool value) => OnPropertyChanged(nameof(HasNotice));
+
+    partial void OnIsUpdatedNoticeVisibleChanged(bool value) => OnPropertyChanged(nameof(HasNotice));
+
+    public bool HasUpdatedPage { get; }
 
     [ObservableProperty]
     public partial bool CanInstall { get; set; }
@@ -85,6 +118,12 @@ public sealed partial class UpdateViewModel : ObservableObject, IDisposable
         HasPage = update.PageUrl is not null;
         IsAvailable = update.Phase is UpdatePhase.Available or UpdatePhase.Manual or UpdatePhase.Failed;
         CanInstall = update.Phase is UpdatePhase.Available or UpdatePhase.Failed;
+        CanDecide = IsAvailable && !update.IsSkipped;
+
+        // While the version is on its way in, the notice stays to show how far along it is.
+        var underway = update.Phase is UpdatePhase.Downloading or UpdatePhase.Installing or UpdatePhase.Restarting;
+        IsNoticeVisible = !_host.UpdatePostponed && (CanDecide || underway);
+        IsBadgeVisible = CanDecide && !IsNoticeVisible;
         CanCheck = IsSupported && update.Phase is not (UpdatePhase.Checking or UpdatePhase.Downloading or UpdatePhase.Installing or UpdatePhase.Restarting);
         IsDownloading = update.Phase == UpdatePhase.Downloading;
         Progress = update.Progress * 100;
@@ -95,6 +134,7 @@ public sealed partial class UpdateViewModel : ObservableObject, IDisposable
             {
                 UpdatePhase.Checking => Loc.T("Update.Status.Checking"),
                 UpdatePhase.UpToDate => Loc.T("Update.Status.UpToDate"),
+                UpdatePhase.Available when update.IsSkipped => Loc.T("Update.Status.Skipped", update.Version),
                 UpdatePhase.Available => Loc.T("Update.Status.Available", update.Version),
                 UpdatePhase.Downloading => Loc.T("Update.Status.Downloading", update.Version, Format.Percent(update.Progress)),
                 UpdatePhase.Installing => Loc.T("Update.Status.Installing", update.Version),
@@ -114,6 +154,32 @@ public sealed partial class UpdateViewModel : ObservableObject, IDisposable
 
     [RelayCommand]
     private void OpenPage() => _host.OpenUrl(_pageUrl);
+
+    /// <summary>Not now: the notice goes away until the app is started again.</summary>
+    [RelayCommand]
+    private void Later()
+    {
+        _host.UpdatePostponed = true;
+        Apply(_host.Update);
+    }
+
+    /// <summary>Not this version: no more notices of it; the next one is announced.</summary>
+    [RelayCommand]
+    private void Skip() => _host.SkipUpdate();
+
+    [RelayCommand]
+    private void OpenUpdatedPage()
+    {
+        _host.OpenUrl(AppHost.CurrentReleasePage);
+        CloseUpdatedNotice();
+    }
+
+    [RelayCommand]
+    private void CloseUpdatedNotice()
+    {
+        _host.AcknowledgeUpdate();
+        IsUpdatedNoticeVisible = false;
+    }
 
     public void Dispose() => _host.UpdateChanged -= Apply;
 }

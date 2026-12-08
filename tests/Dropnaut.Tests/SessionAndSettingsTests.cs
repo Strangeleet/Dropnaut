@@ -330,9 +330,13 @@ public sealed class SessionAndSettingsTests : IDisposable
         fresh.Exclude = ["X"];
         fresh.PriorityMode = PriorityMode.LowAvailabilityFirst;
         fresh.CloseAction = CloseAction.Exit;
-        store.Save(fresh);
+        fresh.SkippedUpdate = "v1.5.0";
+        fresh.SeenVersion = "1.4.0";
+        store.Save(fresh.Clone());
 
         var loaded = store.Load();
+        Assert.Equal("v1.5.0", loaded.SkippedUpdate);
+        Assert.Equal("1.4.0", loaded.SeenVersion);
         Assert.Equal(["Fortnite", "Palworld"], loaded.Priority);
         Assert.Equal(PriorityMode.LowAvailabilityFirst, loaded.PriorityMode);
         Assert.Equal(CloseAction.Exit, loaded.CloseAction);

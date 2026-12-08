@@ -431,6 +431,11 @@ public sealed partial class App : Application
             return;
         }
 
+        if (content.OnlyWhenHidden && _viewModel is { IsWindowVisible: true })
+        {
+            return;
+        }
+
         if (host.Settings.NotificationStyle == NotificationStyle.Windows)
         {
             _ = ShowWindowsNotificationAsync(host, content);
@@ -451,7 +456,7 @@ public sealed partial class App : Application
 
         string[] lines = content.IsTest
             ? [content.Title, content.Detail]
-            : [Loc.T("Toast.Claimed.Title"), content.Title, content.Detail];
+            : [content.Heading ?? Loc.T("Toast.Claimed.Title"), content.Title, content.Detail];
         if (!WindowsNotifications.TryShow(lines, image, out var error))
         {
             host.Log.Warn("Windows did not take the notification; showing the app's own instead.", error);
@@ -462,7 +467,8 @@ public sealed partial class App : Application
     private void ShowToast(NotificationContent content)
     {
         _toast?.Close();
-        var toast = new ToastWindow(Loc.T("Toast.Claimed"), content.Title, content.Detail, content.ImageUrl);
+        var heading = content.Heading?.ToUpperInvariant() ?? Loc.T("Toast.Claimed");
+        var toast = new ToastWindow(heading, content.Title, content.Detail, content.ImageUrl);
         toast.Clicked += ShowWindow;
         toast.Closed += (_, _) =>
         {

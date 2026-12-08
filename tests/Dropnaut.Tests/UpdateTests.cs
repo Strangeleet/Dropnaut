@@ -124,6 +124,60 @@ public sealed class UpdateTests : IDisposable
         Assert.False(UpdateChecker.IsNewer(release, "not a version"));
     }
 
+    [Theory]
+    [InlineData("v1.5.0", true)]
+    [InlineData("1.5", true)]
+    [InlineData("v1.4.9", false)]
+    [InlineData("v1.5.1", false)]
+    [InlineData("", false)]
+    [InlineData(null, false)]
+    [InlineData("not a version", false)]
+    public void A_skipped_version_is_that_one_and_no_other(string? skipped, bool expected)
+    {
+        // Skipping 1.5.0 must not silence the version that comes after it.
+        var release = Parse(ReleaseJson("v1.5.0"))!;
+        Assert.Equal(expected, UpdateChecker.IsSkipped(release, skipped));
+    }
+
+    [Theory]
+    [InlineData("1.5.0", "1.4.9", true)]
+    [InlineData("1.5.0", "v1.4", true)]
+    [InlineData("1.5.0", "1.5.0", false)]
+    [InlineData("1.5.0", "1.5", false)]
+    [InlineData("1.5.0", "2.0.0", false)]
+    [InlineData("1.5.0", null, false)]
+    [InlineData("1.5.0", "not a version", false)]
+    [InlineData(null, "1.0.0", false)]
+    public void Tells_whether_a_version_came_after_another(string? version, string? than, bool expected)
+    {
+        // This is how the app knows it was updated since it was last seen running; a version it
+        // cannot read is never taken for an update.
+        Assert.Equal(expected, UpdateChecker.IsLater(version, than));
+    }
+
+    [Theory]
+    [InlineData("v1.5.0", "1.5.0", true)]
+    [InlineData("v1.5", "1.5.0", true)]
+    [InlineData("v1.5.1", "1.5.0", false)]
+    [InlineData(null, "1.5.0", false)]
+    [InlineData("v1.5.0", "", false)]
+    public void Tells_whether_a_tag_names_the_version_running(string? tag, string? version, bool expected)
+    {
+        Assert.Equal(expected, UpdateChecker.IsSame(tag, version));
+    }
+
+    [Theory]
+    [InlineData("example/app", "1.5.0", "https://github.com/example/app/releases/tag/v1.5.0")]
+    [InlineData("example/app", "1.5", "https://github.com/example/app/releases/tag/v1.5.0")]
+    [InlineData("example/app", "1.5.0+abc123", "https://github.com/example/app/releases/tag/v1.5.0")]
+    [InlineData("", "1.5.0", null)]
+    [InlineData("example/app/../other", "1.5.0", null)]
+    [InlineData("example/app", "not a version", null)]
+    public void The_page_of_the_version_running_is_in_the_repository_or_nowhere(string repository, string version, string? expected)
+    {
+        Assert.Equal(expected, UpdateChecker.ReleasePage(repository, version));
+    }
+
     [Fact]
     public void Picks_the_package_for_this_platform_and_its_checksum()
     {

@@ -1,0 +1,62 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Dropnaut.App.ViewModels"
+             xmlns:c="using:Dropnaut.App.Controls"
+             xmlns:l="using:Dropnaut.App.Localization"
+             x:Class="Dropnaut.App.Views.UpdateNoticeView"
+             x:DataType="vm:UpdateViewModel"
+             IsVisible="{Binding HasNotice}">
+  <!-- What the app has to say about versions: it was updated, or a newer one is waiting. -->
+  <StackPanel Spacing="10" Margin="0,0,0,12" HorizontalAlignment="Center">
+    <Border Classes="notice" IsVisible="{Binding IsUpdatedNoticeVisible}">
+      <StackPanel Orientation="Horizontal" Spacing="12">
+        <c:LineIcon Data="{StaticResource IconCheck}" Width="16" Height="16" VerticalAlignment="Center"
+                    Foreground="{StaticResource SuccessBrush}" />
+        <TextBlock Text="{Binding UpdatedText}" VerticalAlignment="Center" />
+        <StackPanel Orientation="Horizontal" Spacing="4" Margin="8,0,0,0">
+          <Button Classes="btn small" Command="{Binding OpenUpdatedPageCommand}" IsVisible="{Binding HasUpdatedPage}">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <c:LineIcon Data="{StaticResource IconExternal}" Width="13" Height="13" />
+              <TextBlock Text="{l:T Settings.Updates.Notes}" />
+            </StackPanel>
+          </Button>
+          <Button Classes="btn ghost icon" Command="{Binding CloseUpdatedNoticeCommand}"
+                  ToolTip.Tip="{l:T Update.Notice.Close}" AutomationProperties.Name="{l:T Update.Notice.Close}">
+            <c:LineIcon Data="{StaticResource IconClose}" Width="14" Height="14" />
+          </Button>
+        </StackPanel>
+      </StackPanel>
+    </Border>
+    <Border Classes="notice" IsVisible="{Binding IsNoticeVisible}" MaxWidth="860">
+      <StackPanel Spacing="8">
+        <Grid ColumnDefinitions="Auto,*,Auto">
+          <c:LineIcon Grid.Column="0" Data="{StaticResource IconDownload}" Width="16" Height="16" VerticalAlignment="Center"
+                      Foreground="{StaticResource AccentTextBrush}" />
+          <TextBlock Grid.Column="1" Text="{Binding StatusText}" VerticalAlignment="Center" TextWrapping="Wrap"
+                     Margin="12,0,20,0" />
+          <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+            <Button Classes="btn primary small" Command="{Binding InstallCommand}" IsVisible="{Binding CanInstall}">
+              <TextBlock Text="{l:T Settings.Updates.Install}" />
+            </Button>
+            <Button Classes="btn small" Command="{Binding OpenPageCommand}" IsVisible="{Binding HasPage}">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <c:LineIcon Data="{StaticResource IconExternal}" Width="13" Height="13" />
+                <TextBlock Text="{l:T Settings.Updates.Notes}" />
+              </StackPanel>
+            </Button>
+            <Button Classes="btn ghost small" Command="{Binding SkipCommand}" IsVisible="{Binding CanDecide}"
+                    ToolTip.Tip="{l:T Update.Notice.Skip.Tip}">
+              <TextBlock Text="{l:T Update.Notice.Skip}" />
+            </Button>
+            <Button Classes="btn ghost small" Command="{Binding LaterCommand}" IsVisible="{Binding CanDecide}"
+                    ToolTip.Tip="{l:T Update.Notice.Later.Tip}">
+              <TextBlock Text="{l:T Update.Notice.Later}" />
+            </Button>
+          </StackPanel>
+        </Grid>
+        <ProgressBar Minimum="0" Maximum="100" Value="{Binding Progress}" Height="4" MinWidth="0"
+                     IsVisible="{Binding IsDownloading}" />
+      </StackPanel>
+    </Border>
+  </StackPanel>
+</UserControl>

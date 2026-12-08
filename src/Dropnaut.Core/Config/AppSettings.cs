@@ -86,6 +86,18 @@ public sealed class AppSettings
     /// </summary>
     public string? LastAutoUpdate { get; set; }
 
+    /// <summary>
+    /// Version the person chose to skip, as its release is tagged. It is not announced again nor
+    /// installed without asking; installing it by hand from the settings stays possible.
+    /// </summary>
+    public string? SkippedUpdate { get; set; }
+
+    /// <summary>
+    /// Version the person has been told is the one running. A later one running means the app was
+    /// updated since, which it says once the window is looked at.
+    /// </summary>
+    public string? SeenVersion { get; set; }
+
     /// <summary>Mirrors the "start with Windows" option. Off by default.</summary>
     public bool StartWithWindows { get; set; }
 
@@ -142,6 +154,8 @@ public sealed class AppSettings
         CheckForUpdates = CheckForUpdates,
         AutoInstallUpdates = AutoInstallUpdates,
         LastAutoUpdate = LastAutoUpdate,
+        SkippedUpdate = SkippedUpdate,
+        SeenVersion = SeenVersion,
         StartWithWindows = StartWithWindows,
         StartHiddenWithWindows = StartHiddenWithWindows,
         ImportSource = ImportSource,

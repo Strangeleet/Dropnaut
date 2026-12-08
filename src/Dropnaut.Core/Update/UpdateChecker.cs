@@ -76,6 +76,26 @@ public sealed class UpdateChecker
     public static bool IsNewer(ReleaseInfo release, string currentVersion) =>
         TryParseVersion(currentVersion, out var current) && release.Version > current;
 
+    /// <summary>Whether the release is the version the person chose to skip.</summary>
+    public static bool IsSkipped(ReleaseInfo release, string? skipped) =>
+        TryParseVersion(skipped, out var version) && release.Version == version;
+
+    /// <summary>Whether a version is later than another. False when either cannot be read.</summary>
+    public static bool IsLater(string? version, string? than) =>
+        TryParseVersion(version, out var one) && TryParseVersion(than, out var other) && one > other;
+
+    /// <summary>Whether two texts name the same version ("v1.2" and "1.2.0" do).</summary>
+    public static bool IsSame(string? version, string? other) =>
+        TryParseVersion(version, out var one) && TryParseVersion(other, out var another) && one == another;
+
+    /// <summary>
+    /// Page of a version's release, where what changed is told; null without a repository to look in.
+    /// </summary>
+    public static string? ReleasePage(string? repository, string? version) =>
+        IsRepositoryName(repository) && TryParseVersion(version, out var parsed)
+            ? $"https://github.com/{repository}/releases/tag/v{parsed.ToString(parsed.Revision > 0 ? 4 : 3)}"
+            : null;
+
     /// <summary>Reads a release as GitHub describes it. Drafts and pre-releases are ignored.</summary>
     public static ReleaseInfo? Parse(JsonElement release, string repository)
     {

@@ -61,10 +61,19 @@ public enum UpdatePhase
 
 /// <summary>Where the app stands regarding updates.</summary>
 /// <param name="Progress">Downloaded part, 0–1, while downloading.</param>
-public sealed record UpdateView(UpdatePhase Phase, string? Version = null, double Progress = 0, string? PageUrl = null);
+/// <param name="IsSkipped">The person chose to skip this version: it is there to install, but not announced.</param>
+public sealed record UpdateView(UpdatePhase Phase, string? Version = null, double Progress = 0, string? PageUrl = null, bool IsSkipped = false);
 
 /// <summary>What a notification shows.</summary>
-public sealed record NotificationContent(string Title, string Detail, string? ImageUrl, bool IsTest = false);
+/// <param name="Heading">What the notification is about; a claimed drop when left out.</param>
+/// <param name="OnlyWhenHidden">Not worth showing while the window is on screen, where the same is said.</param>
+public sealed record NotificationContent(
+    string Title,
+    string Detail,
+    string? ImageUrl,
+    bool IsTest = false,
+    string? Heading = null,
+    bool OnlyWhenHidden = false);
 
 /// <summary>
 /// Root of the application: creates the services, manages the session and the life cycle of the
@@ -94,6 +103,7 @@ public sealed class AppHost
     private Task _saveChain = Task.CompletedTask;
     private ReleaseInfo? _release;
     private bool _updateBusy;
+    private string? _announced;
     private int _historyBusy;
     private int _epoch;
     private bool _stopped;
@@ -148,6 +158,12 @@ public sealed class AppHost
         _updateClient.DefaultRequestHeaders.UserAgent.ParseAdd($"{AppInfo.Name}/{AppInfo.Version}");
         _updates = new UpdateChecker(_updateClient, AppInfo.Repository);
         _installer = new UpdateInstaller(_updateClient, AppContext.BaseDirectory, Paths.UpdateDirectory, AppInfo.Name + ".exe");
+
+        // Before the window is built, which shows it. A demo has no version history to speak of.
+        if (_demo is null)
+        {
+            NoteVersion();
+        }
     }
 
     public AppPaths Paths { get; }
@@ -192,6 +208,15 @@ public sealed class AppHost
     public int MinutesThisSession { get; private set; }
 
     public UpdateView Update { get; private set; } = new(UpdatePhase.Idle);
+
+    /// <summary>
+    /// The version running, while the person has yet to be told the app was updated to it; null
+    /// otherwise.
+    /// </summary>
+    public string? UpdatedTo { get; private set; }
+
+    /// <summary>The person left the version found for later: no more notice of it in this run.</summary>
+    public bool UpdatePostponed { get; set; }
 
     /// <summary>False when this build has no repository to update from.</summary>
     public bool CanUpdate => _updates.IsConfigured;
@@ -1110,7 +1135,11 @@ public sealed class AppHost
             }
 
             _release = release;
-            SetUpdate(new UpdateView(release.Asset is null ? UpdatePhase.Manual : UpdatePhase.Available, release.VersionText, PageUrl: release.PageUrl));
+            SetUpdate(new UpdateView(
+                release.Asset is null ? UpdatePhase.Manual : UpdatePhase.Available,
+                release.VersionText,
+                PageUrl: release.PageUrl,
+                IsSkipped: UpdateChecker.IsSkipped(release, Settings.SkippedUpdate)));
         }
         catch (OperationCanceledException)
         {
@@ -1127,6 +1156,11 @@ public sealed class AppHost
             _updateBusy = false;
         }
 
+        if (Update.IsSkipped)
+        {
+            return;
+        }
+
         // Installing on its own only ever happens once per version: a release that failed to
         // change the version number must not put the app in a restart loop.
         if (Settings.AutoInstallUpdates && _release is { Asset: not null } found && Settings.LastAutoUpdate != found.Tag)
@@ -1134,8 +1168,83 @@ public sealed class AppHost
             Settings.LastAutoUpdate = found.Tag;
             SaveSettings();
             await InstallUpdateAsync();
+            return;
+        }
+
+        // The window says it; in the tray there is no window to say it in. Once per run is enough:
+        // the next start asks again.
+        if (!manual && _release is { } waiting && _announced != waiting.Tag)
+        {
+            _announced = waiting.Tag;
+            NotificationRequested?.Invoke(new NotificationContent(
+                Loc.T("Update.Status.Available", waiting.VersionText),
+                Loc.T("Update.Toast.Detail", AppInfo.Name),
+                ImageUrl: null,
+                Heading: Loc.T("Update.Toast.Heading"),
+                OnlyWhenHidden: true));
         }
     }
+
+    /// <summary>
+    /// Leaves the version found alone: no notice of it and no installing it without asking, now
+    /// or on later starts. It can still be installed by hand, and the one after it is announced.
+    /// </summary>
+    public void SkipUpdate()
+    {
+        if (_release is not { } release || _updateBusy || Update.IsSkipped)
+        {
+            return;
+        }
+
+        Settings.SkippedUpdate = release.Tag;
+        SaveSettings();
+        Log.Info($"Version {release.VersionText} skipped: it will not be announced again.");
+        SetUpdate(Update with { IsSkipped = true });
+    }
+
+    /// <summary>
+    /// Works out whether the app was updated since the person last saw it running. A copy that has
+    /// never kept track (its first run, or the first with this feature) only knows of an update
+    /// when the app installed it by itself.
+    /// </summary>
+    private void NoteVersion()
+    {
+        var updated = Settings.SeenVersion is null
+            ? UpdateChecker.IsSame(Settings.LastAutoUpdate, AppInfo.Version)
+            : UpdateChecker.IsLater(AppInfo.Version, Settings.SeenVersion);
+        if (updated)
+        {
+            UpdatedTo = AppInfo.Version;
+        }
+        else if (Settings.SeenVersion != AppInfo.Version)
+        {
+            Settings.SeenVersion = AppInfo.Version;
+            SaveSettings();
+        }
+
+        // A version skipped and then installed by hand, or left behind, is no longer one to skip.
+        if (Settings.SkippedUpdate is not null && !UpdateChecker.IsLater(Settings.SkippedUpdate, AppInfo.Version))
+        {
+            Settings.SkippedUpdate = null;
+            SaveSettings();
+        }
+    }
+
+    /// <summary>The person has been told the app was updated.</summary>
+    public void AcknowledgeUpdate()
+    {
+        if (UpdatedTo is null)
+        {
+            return;
+        }
+
+        UpdatedTo = null;
+        Settings.SeenVersion = AppInfo.Version;
+        SaveSettings();
+    }
+
+    /// <summary>Page that tells what changed in the version running; null when there is nowhere to look.</summary>
+    public static string? CurrentReleasePage => UpdateChecker.ReleasePage(AppInfo.Repository, AppInfo.Version);
 
     /// <summary>Downloads the version found, checks it, swaps the files and asks for a restart.</summary>
     public async Task InstallUpdateAsync()

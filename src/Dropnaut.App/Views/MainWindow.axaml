@@ -132,7 +132,7 @@
     </Border>
 
     <!-- ───────── Content ───────── -->
-    <Grid Grid.Column="1" RowDefinitions="56,*">
+    <Grid Grid.Column="1" RowDefinitions="56,*,Auto">
       <Panel Grid.Row="0">
         <Border Background="Transparent" chrome:WindowDecorationProperties.ElementRole="TitleBar" />
         <Grid ColumnDefinitions="Auto,Auto,*,Auto" Margin="28,0,150,0">
@@ -149,7 +149,7 @@
                       IsVisible="{Binding IsSignedIn}"
                       chrome:WindowDecorationProperties.ElementRole="User">
             <Button Classes="btn primary small" Command="{Binding ShowSettingsCommand}" Margin="0,0,6,0"
-                    IsVisible="{Binding Updates.IsAvailable}">
+                    IsVisible="{Binding Updates.IsBadgeVisible}">
               <StackPanel Orientation="Horizontal" Spacing="6">
                 <c:LineIcon Data="{StaticResource IconDownload}" Width="13" Height="13" />
                 <TextBlock Text="{Binding Updates.BadgeText}" />
@@ -173,11 +173,16 @@
       </Panel>
 
       <ContentControl Grid.Row="1" Content="{Binding CurrentPage}" />
+
+      <!-- Notices about versions take their own strip, so they cover nothing while they wait. -->
+      <v:UpdateNoticeView Grid.Row="2" DataContext="{Binding Updates}" Margin="28,2,28,0" />
     </Grid>
 
     <!-- ───────── Signed out ───────── -->
     <Panel Grid.Column="0" Grid.ColumnSpan="2" IsVisible="{Binding Login.IsVisible}">
       <v:LoginView DataContext="{Binding Login}" />
+      <!-- A newer version matters here too: it may be what makes signing in work again. -->
+      <v:UpdateNoticeView DataContext="{Binding Updates}" VerticalAlignment="Bottom" Margin="24,0,24,10" />
     </Panel>
   </Grid>
 </Window>
