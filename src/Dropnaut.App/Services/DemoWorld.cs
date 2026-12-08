@@ -456,7 +456,10 @@ internal sealed class DemoWorld : ITwitchApi, IRealtimeFeed, IStreamWatcher
             StartsAt = starts,
             EndsAt = ends,
             IsLinked = spec.Linked,
-            LinkUrl = CampaignsPage,
+            // As on Twitch: a campaign of badges or emotes has no page to link an account on.
+            LinkUrl = !spec.Linked && spec.Drops.All(static drop => drop.Kind is BenefitKind.Badge or BenefitKind.Emote)
+                ? null
+                : CampaignsPage,
             DetailsUrl = CampaignsPage,
             ImageUrl = spec.Game.ToGame().BoxArtBaseUrl,
             Owner = spec.Game.Name,

@@ -327,7 +327,10 @@ public sealed partial class PriorityViewModel : ObservableObject, IDisposable
                 return Loc.T("Priority.Item.AllClaimed", count);
             }
 
-            return Loc.T(current.Any(static campaign => campaign.IsLinked) ? "Priority.Item.Linked" : "Priority.Item.Unlinked", count);
+            var link = current.Any(static campaign => campaign.IsLinked) ? "Priority.Item.Linked"
+                : current.All(static campaign => campaign.NeedsNoLink) ? "Priority.Item.NoLink"
+                : "Priority.Item.Unlinked";
+            return Loc.T(link, count);
         }
 
         return upcoming[name].Any()

@@ -4,6 +4,7 @@ using CommunityToolkit.Mvvm.Input;
 using Dropnaut.App.Localization;
 using Dropnaut.App.Services;
 using Dropnaut.Core.History;
+using Dropnaut.Core.Twitch;
 
 namespace Dropnaut.App.ViewModels;
 
@@ -117,7 +118,9 @@ public sealed partial class PastCampaignItemViewModel
     public PastCampaignItemViewModel(AppHost host, PastCampaign campaign, DateTimeOffset now)
     {
         _host = host;
-        _detailsUrl = campaign.DetailsUrl;
+        // Twitch's list of campaigns only has the ones that are open: once this one has ended, its
+        // entry there is gone and the list tells nothing about it.
+        _detailsUrl = campaign.EndsAt <= now && TwitchPages.IsCampaignList(campaign.DetailsUrl) ? null : campaign.DetailsUrl;
         Name = campaign.Name;
         GameName = campaign.GameName;
         Initial = campaign.GameName.Length > 0 ? campaign.GameName[..1].ToUpperInvariant() : "?";

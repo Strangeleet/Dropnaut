@@ -10,6 +10,18 @@ public class CampaignRulesTests
     private static readonly DateTimeOffset Now = Make.Now;
 
     [Fact]
+    public void Only_a_badge_or_emote_campaign_without_a_link_page_has_nothing_to_link()
+    {
+        Drop[] badge = [Make.Drop("b", 60, kind: BenefitKind.Badge)];
+        Drop[] item = [Make.Drop("i", 60)];
+
+        Assert.True(Make.Campaign("a", "Juego", linked: false, drops: badge).NeedsNoLink);
+        Assert.False(Make.Campaign("b", "Juego", linked: false, drops: badge, linkUrl: "https://game.example/link").NeedsNoLink);
+        Assert.False(Make.Campaign("c", "Juego", linked: false, drops: item).NeedsNoLink);
+        Assert.False(Make.Campaign("d", "Juego", linked: true, drops: badge).NeedsNoLink);
+    }
+
+    [Fact]
     public void Campaign_window_decides_active_upcoming_and_expired()
     {
         var active = Make.Campaign("a", "Juego");

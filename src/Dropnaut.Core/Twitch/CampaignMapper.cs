@@ -110,8 +110,8 @@ internal static class CampaignMapper
             StartsAt = startsAt.Value,
             EndsAt = endsAt.Value,
             IsLinked = (list?.Self ?? details?.Self ?? inventory?.Self)?.IsAccountConnected ?? false,
-            LinkUrl = NullIfEmpty(details?.AccountLinkURL ?? inventory?.AccountLinkURL ?? list?.AccountLinkURL),
-            DetailsUrl = NullIfEmpty(details?.DetailsURL ?? inventory?.DetailsURL ?? list?.DetailsURL),
+            LinkUrl = LinkPage(details?.AccountLinkURL ?? inventory?.AccountLinkURL ?? list?.AccountLinkURL),
+            DetailsUrl = DetailsPage(id, details?.DetailsURL ?? inventory?.DetailsURL ?? list?.DetailsURL),
             ImageUrl = NullIfEmpty(details?.ImageURL ?? inventory?.ImageURL),
             Owner = (details?.Owner ?? list?.Owner)?.Name,
             AllowedChannels = allowed,
@@ -272,4 +272,29 @@ internal static class CampaignMapper
     };
 
     private static string? NullIfEmpty(string? value) => string.IsNullOrWhiteSpace(value) ? null : value;
+
+    /// <summary>
+    /// The page to link the account on, or null when there is none. Campaigns with nothing to link
+    /// (their rewards are Twitch badges or emotes) come with Twitch's own front page in this field,
+    /// which is no place to link anything.
+    /// </summary>
+    private static string? LinkPage(string? address) =>
+        string.IsNullOrWhiteSpace(address) || TwitchPages.IsFrontPage(address) ? null : address;
+
+    /// <summary>
+    /// The page that tells about the campaign, or null when there is none. Some campaigns give
+    /// Twitch's list of every campaign as theirs, or its front page: their page is then their own
+    /// entry in that list.
+    /// </summary>
+    private static string? DetailsPage(string campaignId, string? address)
+    {
+        if (string.IsNullOrWhiteSpace(address))
+        {
+            return null;
+        }
+
+        return TwitchPages.IsFrontPage(address) || TwitchPages.IsCampaignList(address)
+            ? TwitchPages.Campaign(campaignId)
+            : address;
+    }
 }

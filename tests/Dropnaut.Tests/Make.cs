@@ -48,7 +48,8 @@ internal static class Make
         IEnumerable<Drop>? drops = null,
         IEnumerable<ChannelRef>? allowed = null,
         CampaignStatus status = CampaignStatus.Active,
-        string? gameId = null) => new()
+        string? gameId = null,
+        string? linkUrl = null) => new()
         {
             Id = id,
             Name = "Campaign " + id,
@@ -57,6 +58,7 @@ internal static class Make
             StartsAt = starts ?? Now.AddDays(-1),
             EndsAt = ends ?? Now.AddDays(7),
             IsLinked = linked,
+            LinkUrl = linkUrl,
             AllowedChannels = [.. allowed ?? []],
             Drops = [.. drops ?? [Drop("d-" + id, 60, campaignId: id)]],
         };

@@ -33,6 +33,78 @@ public class ResponseParsingTests
     }
 
     [Fact]
+    public void A_badge_campaign_whose_link_is_the_front_page_of_Twitch_has_nothing_to_link()
+    {
+        // Twitch fills the link address of such campaigns with "https://www.twitch.tv/".
+        var badge = Assert.Single(BuildCampaigns(), c => c.Name == "Fast53");
+
+        Assert.False(badge.IsLinked);
+        Assert.True(badge.HasBadgeOrEmote);
+        Assert.Null(badge.LinkUrl);
+        Assert.True(badge.NeedsNoLink);
+    }
+
+    private static Campaign Listed(string id, string? detailsUrl) =>
+        Assert.Single(CampaignMapper.Build(
+            null,
+            [
+                new CampaignDto
+                {
+                    Id = id,
+                    Name = "Campaign",
+                    Status = "ACTIVE",
+                    StartAt = new DateTimeOffset(2026, 12, 1, 0, 0, 0, TimeSpan.Zero),
+                    EndAt = new DateTimeOffset(2026, 12, 20, 0, 0, 0, TimeSpan.Zero),
+                    DetailsURL = detailsUrl,
+                    Game = new GameDto { Id = "1", DisplayName = "Game" },
+                },
+            ],
+            new Dictionary<string, CampaignDto>()));
+
+    [Theory]
+    [InlineData("https://www.twitch.tv/drops/campaigns")]
+    [InlineData("https://www.twitch.tv/drops/campaigns/")]
+    [InlineData("https://twitch.tv/drops/campaigns")]
+    [InlineData("https://www.twitch.tv/")]
+    [InlineData("https://www.twitch.tv")]
+    public void A_campaign_whose_details_are_a_general_page_of_Twitch_opens_on_its_own_entry(string given)
+    {
+        // Twitch's own pages link to a campaign this way, with the campaign's id as "dropID".
+        Assert.Equal("https://www.twitch.tv/drops/campaigns?dropID=abc-123", Listed("abc-123", given).DetailsUrl);
+    }
+
+    [Theory]
+    [InlineData("https://www.fortnite.com/news/some-event")]
+    [InlineData("https://help.twitch.tv/s/article/twitch-chat-badges-guide")]
+    [InlineData("https://www.twitch.tv/somechannel")]
+    public void A_campaign_with_a_details_page_of_its_own_keeps_it(string given)
+    {
+        Assert.Equal(given, Listed("abc-123", given).DetailsUrl);
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("  ")]
+    public void A_campaign_without_a_details_page_has_none(string? given)
+    {
+        Assert.Null(Listed("abc-123", given).DetailsUrl);
+    }
+
+    [Theory]
+    [InlineData("https://www.twitch.tv/drops/campaigns", true)]
+    [InlineData("https://www.twitch.tv/drops/campaigns?dropID=abc-123", true)]
+    [InlineData("https://www.twitch.tv/drops/inventory", false)]
+    [InlineData("https://example.com/drops/campaigns", false)]
+    [InlineData("https://www.twitch.tv.example.com/drops/campaigns", false)]
+    [InlineData("not an address", false)]
+    [InlineData(null, false)]
+    public void Twitch_s_list_of_campaigns_is_told_apart_from_other_pages(string? address, bool expected)
+    {
+        Assert.Equal(expected, TwitchPages.IsCampaignList(address));
+    }
+
+    [Fact]
     public void Campaigns_merge_dashboard_details_and_inventory()
     {
         var campaigns = BuildCampaigns();
@@ -47,6 +119,7 @@ public class ResponseParsingTests
         Assert.False(fortnite.IsRestricted);
         Assert.Equal(new DateTimeOffset(2026, 12, 5, 14, 0, 0, TimeSpan.Zero), fortnite.StartsAt);
         Assert.Equal("https://www.fortnite.com/twitch-drops", fortnite.LinkUrl);
+        Assert.False(fortnite.NeedsNoLink);
 
         var drop = Assert.Single(fortnite.Drops);
         Assert.Equal("Golden Jonesy Outfit", drop.Name);

@@ -88,6 +88,7 @@ public sealed class Campaign
     /// <summary>The Twitch account is linked to the game account.</summary>
     public bool IsLinked { get; init; }
 
+    /// <summary>Page where the Twitch account is linked to the game account, when there is one.</summary>
     public string? LinkUrl { get; init; }
 
     public string? DetailsUrl { get; init; }
@@ -125,6 +126,12 @@ public sealed class Campaign
 
     public bool HasBadgeOrEmote =>
         Drops.Any(static d => d.Benefits.Any(static b => b.Kind is BenefitKind.Badge or BenefitKind.Emote));
+
+    /// <summary>
+    /// There is nothing to link: the campaign grants Twitch badges or emotes and has no page to
+    /// link an account on, so those rewards arrive without one.
+    /// </summary>
+    public bool NeedsNoLink => !IsLinked && LinkUrl is null && HasBadgeOrEmote;
 
     public int ClaimedDrops => Drops.Count(static d => d.IsClaimed);
 

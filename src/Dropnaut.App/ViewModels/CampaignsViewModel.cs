@@ -97,6 +97,12 @@ public sealed partial class CampaignItemViewModel : ObservableObject
 
     public bool IsLinked => Campaign.IsLinked;
 
+    /// <summary>Badges or emotes with no page to link an account on: there is nothing to link.</summary>
+    public bool NeedsNoLink => Campaign.NeedsNoLink;
+
+    /// <summary>The game account could be linked and is not.</summary>
+    public bool IsUnlinked => !Campaign.IsLinked && !Campaign.NeedsNoLink;
+
     public bool CanLink => !Campaign.IsLinked && !string.IsNullOrEmpty(Campaign.LinkUrl);
 
     public bool HasDetails => !string.IsNullOrEmpty(Campaign.DetailsUrl);
@@ -165,6 +171,8 @@ public sealed partial class CampaignItemViewModel : ObservableObject
         {
             OnPropertyChanged(nameof(Drops));
             OnPropertyChanged(nameof(IsLinked));
+            OnPropertyChanged(nameof(NeedsNoLink));
+            OnPropertyChanged(nameof(IsUnlinked));
             OnPropertyChanged(nameof(CanLink));
         }
     }
@@ -410,7 +418,7 @@ public sealed partial class CampaignsViewModel : ObservableObject, IDisposable
     {
         CampaignFilter.Queue => item.IsInQueue,
         CampaignFilter.Linked => item.IsLinked && !item.IsUpcoming,
-        CampaignFilter.Unlinked => !item.IsLinked && !item.IsUpcoming,
+        CampaignFilter.Unlinked => item.IsUnlinked && !item.IsUpcoming,
         CampaignFilter.Upcoming => item.IsUpcoming,
         _ => true,
     };

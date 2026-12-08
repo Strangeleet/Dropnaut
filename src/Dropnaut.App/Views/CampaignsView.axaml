@@ -126,8 +126,11 @@
                     <Border Classes="chip" IsVisible="{Binding IsLinked}">
                       <TextBlock Text="{l:T Campaigns.Chip.Linked}" />
                     </Border>
-                    <Border Classes="chip warning" IsVisible="{Binding !IsLinked}">
+                    <Border Classes="chip warning" IsVisible="{Binding IsUnlinked}">
                       <TextBlock Text="{l:T Campaigns.Chip.Unlinked}" />
+                    </Border>
+                    <Border Classes="chip" IsVisible="{Binding NeedsNoLink}">
+                      <TextBlock Text="{l:T Campaigns.Chip.NoLink}" />
                     </Border>
                     <Border Classes="chip accent" IsVisible="{Binding IsPrioritized}">
                       <TextBlock Text="{l:T Campaigns.Chip.Prioritized}" />
