@@ -342,7 +342,7 @@ Warnings are treated as errors, so the build has to end with 0 errors and 0 warn
 3. Create the release with that zip attached, tagged `v<version>`:
 
    ```powershell
-   gh release create v0.4.8 artifacts\release\Dropnaut-0.4.8-win-x64.zip --title "v0.4.8" --generate-notes
+   gh release create v0.4.9 artifacts\release\Dropnaut-0.4.9-win-x64.zip --title "v0.4.9" --generate-notes
    ```
 
 4. Scan the zip and `Dropnaut.exe` on [VirusTotal](https://www.virustotal.com/gui/home/upload) and
