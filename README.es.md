@@ -343,8 +343,11 @@ Las advertencias se tratan como errores, así que la compilación tiene que acab
    .\publish.ps1
    ```
 
-   Deja la app en `dist\` (`Dropnaut.exe` y las tres bibliotecas nativas del motor gráfico que van
-   a su lado) y el paquete en `artifacts\release\Dropnaut-<versión>-win-x64.zip`.
+   Deja la app en `dist\` (`Dropnaut.exe`, las tres bibliotecas nativas del motor gráfico que van
+   a su lado, `LICENSE.txt` y `THIRD-PARTY-NOTICES.txt`) y el paquete en
+   `artifacts\release\Dropnaut-<versión>-win-x64.zip`. Los avisos los escribe
+   `tools\make-notices.ps1` a partir de los paquetes que usó la compilación; se detiene si un
+   paquete no tiene entrada en él, así que una dependencia nueva no puede publicarse sin su licencia.
 3. Crea la versión en GitHub con ese zip adjunto y la etiqueta `v<versión>`:
 
    ```powershell
@@ -403,6 +406,7 @@ src/
 tools/
   make-icon.py                Dibuja el icono de la app en todos los tamaños
   make-support-button.py      Dibuja el botón de apoyo animado de esta página
+  make-notices.ps1            Escribe los avisos de terceros que van en el paquete
 docs/                         Imágenes que usa esta página
   screenshots/                Las capturas y el archivo de demo con el que se tomaron
 tests/
@@ -500,3 +504,15 @@ que mantiene vivo este proyecto.
 <p align="center">
   <a href="https://ko-fi.com/strangeleet"><img src="docs/support-es.svg" width="520" alt="Apoya a Dropnaut en Ko-fi"></a>
 </p>
+
+## Licencia y aviso legal
+
+Dropnaut es software libre bajo la [licencia MIT](LICENSE). El paquete de cada versión incluye además
+`THIRD-PARTY-NOTICES.txt`, con las licencias de aquello con lo que está hecha: .NET, Avalonia, Skia,
+HarfBuzz, ANGLE, la tipografía Inter y otras.
+
+Dropnaut es un proyecto independiente. No está afiliado a Twitch Interactive, Inc., ni cuenta con su
+respaldo o patrocinio; «Twitch» es una marca de su propietario. La app ve directos por ti con tu
+propia cuenta, algo que los términos de Twitch pueden no permitir: decidir si usarla, y lo que eso
+pueda suponer para tu cuenta, te corresponde a ti. Se ofrece sin garantía de ningún tipo, como dice
+la licencia.

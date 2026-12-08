@@ -27,7 +27,7 @@
     <Version>$(AppVersion)</Version>
     <Product>$(AppName)</Product>
     <Company>$(AppName)</Company>
-    <Copyright></Copyright>
+    <Copyright>Copyright (c) 2026 Strangeleet</Copyright>
     <IsAotCompatible>true</IsAotCompatible>
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
     <!-- All build output (bin, obj, publish) goes under artifacts\. -->

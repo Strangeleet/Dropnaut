@@ -334,8 +334,11 @@ Warnings are treated as errors, so the build has to end with 0 errors and 0 warn
    .\publish.ps1
    ```
 
-   This leaves the app in `dist\` (`Dropnaut.exe` and the three native libraries of the graphics
-   engine that go next to it) and the package in `artifacts\release\Dropnaut-<version>-win-x64.zip`.
+   This leaves the app in `dist\` (`Dropnaut.exe`, the three native libraries of the graphics
+   engine that go next to it, `LICENSE.txt` and `THIRD-PARTY-NOTICES.txt`) and the package in
+   `artifacts\release\Dropnaut-<version>-win-x64.zip`. The notices are written by
+   `tools\make-notices.ps1` from the packages the build used; it stops when a package has no entry
+   in it, so a new dependency cannot be released without its license.
 3. Create the release with that zip attached, tagged `v<version>`:
 
    ```powershell
@@ -393,6 +396,7 @@ src/
 tools/
   make-icon.py                Draws the app icon in every size
   make-support-button.py      Draws the animated support button of this page
+  make-notices.ps1            Writes the third-party notices that go in the package
 docs/                         Pictures used by this page
   screenshots/                The screenshots, and the demo file they were taken with
 tests/
@@ -484,3 +488,14 @@ keeps this project going.
 <p align="center">
   <a href="https://ko-fi.com/strangeleet"><img src="docs/support-en.svg" width="520" alt="Support Dropnaut on Ko-fi"></a>
 </p>
+
+## License and disclaimer
+
+Dropnaut is free software under the [MIT License](LICENSE). The package of each release also carries
+`THIRD-PARTY-NOTICES.txt`, with the licenses of what it is built with: .NET, Avalonia, Skia,
+HarfBuzz, ANGLE, the Inter typeface and others.
+
+Dropnaut is an independent project. It is not affiliated with, endorsed by or sponsored by Twitch
+Interactive, Inc.; "Twitch" is a trademark of its owner. The app watches streams on your behalf with
+your own account, which Twitch's terms may not allow: whether to use it, and what that may mean for
+your account, is yours to weigh. It comes with no warranty of any kind, as the license says.

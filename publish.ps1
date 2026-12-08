@@ -4,7 +4,8 @@
     release.
 
 .DESCRIPTION
-    Runs "dotnet publish src/Dropnaut.App -c Release -o dist" and then zips the result as
+    Runs "dotnet publish src/Dropnaut.App -c Release -o dist", puts the license and the notices of
+    the libraries the app is built with next to it, and then zips the result as
     "artifacts\release\Dropnaut-<version>-win-x64.zip", the file the app's updater looks for in a
     GitHub release. It first adds the Visual Studio Installer folder to PATH: on some setups the
     C++ linker fails with "'vswhere.exe' is not recognized" when it is missing.
@@ -32,6 +33,10 @@ dotnet publish $project -c Release -o $Output -nologo
 if ($LASTEXITCODE -ne 0) {
     throw "Publish failed (exit code $LASTEXITCODE)."
 }
+
+# The licenses travel with the app: its own, and those of everything it is built with.
+Copy-Item -Path (Join-Path $PSScriptRoot 'LICENSE') -Destination (Join-Path $Output 'LICENSE.txt') -Force
+& (Join-Path $PSScriptRoot 'tools\make-notices.ps1') -Output (Join-Path $Output 'THIRD-PARTY-NOTICES.txt')
 
 $executable = Get-ChildItem -Path $Output -Filter '*.exe' | Select-Object -First 1
 $size = (Get-ChildItem -Path $Output -File | Measure-Object -Property Length -Sum).Sum / 1MB
