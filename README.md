@@ -67,7 +67,7 @@ claims each drop as soon as it is complete.
 - **Fast and light.** A native executable (NativeAOT): no .NET install needed, the window is up in
   well under a second, and memory is handed back while it is hidden.
 - **Updates itself** from this repository's releases, verifying every download, automatically or
-  when you say so.
+  when you say so; a version you do not want can be skipped.
 - **English and Spanish**, switched on the spot; another language is one more file.
 - **Dark interface** built with [Avalonia](https://avaloniaui.net/).
 
@@ -218,9 +218,17 @@ check that every language has the same texts and placeholders.
 ### Updates
 
 Shortly after starting, and then twice a day, the app asks GitHub whether a newer release of this
-repository exists. When there is one, a button appears at the top of the window and in
-*Settings → Updates*; *Update and restart* downloads it, verifies it and restarts the app. Both the
-check and automatic installation can be switched on or off there.
+repository exists. When there is one, a notice appears at the bottom of the window, and a
+notification if the app is in the tray. It has three answers:
+
+- **Update and restart** downloads the version, verifies it and restarts the app.
+- **Later** hides the notice until the app is started again; a button stays at the top of the window.
+- **Skip this version** ends the notices about that version, on this and later starts. The version
+  after it is announced as usual, and the skipped one can still be installed from
+  *Settings → Updates*.
+
+With automatic installation switched on in *Settings → Updates*, the app updates without asking and
+says so the next time its window is looked at. The check itself can be switched off there too.
 
 The update is checked before it is installed: it must come from this repository's releases, match
 the size and SHA-256 that GitHub publishes for the file, and contain the app's executable. A release
@@ -342,7 +350,7 @@ Warnings are treated as errors, so the build has to end with 0 errors and 0 warn
 3. Create the release with that zip attached, tagged `v<version>`:
 
    ```powershell
-   gh release create v0.4.11 artifacts\release\Dropnaut-0.4.11-win-x64.zip --title "v0.4.11" --generate-notes
+   gh release create v0.4.12 artifacts\release\Dropnaut-0.4.12-win-x64.zip --title "v0.4.12" --generate-notes
    ```
 
 4. Scan the zip and `Dropnaut.exe` on [VirusTotal](https://www.virustotal.com/gui/home/upload) and

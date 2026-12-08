@@ -68,7 +68,7 @@ muestra el progreso y reclama cada drop en cuanto se completa.
 - **Rápida y ligera.** Un ejecutable nativo (NativeAOT): no hace falta instalar .NET, la ventana
   aparece en bastante menos de un segundo y la memoria se devuelve mientras está oculta.
 - **Se actualiza sola** desde las versiones de este repositorio, verificando cada descarga, de
-  forma automática o cuando tú digas.
+  forma automática o cuando tú digas; una versión que no quieras se puede omitir.
 - **Inglés y español**, con cambio al instante; otro idioma es un archivo más.
 - **Interfaz oscura** hecha con [Avalonia](https://avaloniaui.net/).
 
@@ -222,9 +222,19 @@ pruebas comprueban que todos los idiomas tienen los mismos textos y marcadores.
 ### Actualizaciones
 
 Poco después de arrancar, y luego dos veces al día, la app pregunta a GitHub si hay una versión más
-nueva en este repositorio. Cuando la hay, aparece un botón en la parte superior de la ventana y en
-*Ajustes → Actualizaciones*; *Actualizar y reiniciar* la descarga, la verifica y reinicia la app.
-Tanto la comprobación como la instalación automática se pueden activar o desactivar ahí.
+nueva en este repositorio. Cuando la hay, aparece un aviso en la parte inferior de la ventana, y
+una notificación si la app está en la bandeja. Tiene tres respuestas:
+
+- **Actualizar y reiniciar** descarga la versión, la verifica y reinicia la app.
+- **Más tarde** oculta el aviso hasta que vuelvas a abrir la app; queda un botón en la parte
+  superior de la ventana.
+- **Omitir esta versión** acaba con los avisos de esa versión, en este arranque y en los
+  siguientes. De la versión posterior se avisa como siempre, y la omitida se puede instalar desde
+  *Ajustes → Actualizaciones*.
+
+Con la instalación automática activada en *Ajustes → Actualizaciones*, la app se actualiza sin
+preguntar y lo dice la próxima vez que mires su ventana. La comprobación en sí también se puede
+desactivar ahí.
 
 La actualización se comprueba antes de instalarse: tiene que venir de las versiones de este
 repositorio, coincidir con el tamaño y el SHA-256 que GitHub publica para el archivo, y contener el
@@ -351,7 +361,7 @@ Las advertencias se tratan como errores, así que la compilación tiene que acab
 3. Crea la versión en GitHub con ese zip adjunto y la etiqueta `v<versión>`:
 
    ```powershell
-   gh release create v0.4.11 artifacts\release\Dropnaut-0.4.11-win-x64.zip --title "v0.4.11" --generate-notes
+   gh release create v0.4.12 artifacts\release\Dropnaut-0.4.12-win-x64.zip --title "v0.4.12" --generate-notes
    ```
 
 4. Analiza el zip y `Dropnaut.exe` en [VirusTotal](https://www.virustotal.com/gui/home/upload) y
