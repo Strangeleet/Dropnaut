@@ -38,6 +38,15 @@
             <Button Classes="btn primary small" Command="{Binding InstallCommand}" IsVisible="{Binding CanInstall}">
               <TextBlock Text="{l:T Settings.Updates.Install}" />
             </Button>
+            <Button Classes="btn primary small" Command="{Binding CopyCommandCommand}" IsVisible="{Binding CanCopyCommand}"
+                    ToolTip.Tip="{Binding WingetCommand}">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <c:LineIcon Data="{StaticResource IconCopy}" Width="13" Height="13" IsVisible="{Binding !IsCommandCopied}" />
+                <c:LineIcon Data="{StaticResource IconCheck}" Width="13" Height="13" IsVisible="{Binding IsCommandCopied}" />
+                <TextBlock Text="{l:T Update.Copy}" IsVisible="{Binding !IsCommandCopied}" />
+                <TextBlock Text="{l:T Update.Copied}" IsVisible="{Binding IsCommandCopied}" />
+              </StackPanel>
+            </Button>
             <Button Classes="btn small" Command="{Binding OpenPageCommand}" IsVisible="{Binding HasPage}">
               <StackPanel Orientation="Horizontal" Spacing="6">
                 <c:LineIcon Data="{StaticResource IconExternal}" Width="13" Height="13" />

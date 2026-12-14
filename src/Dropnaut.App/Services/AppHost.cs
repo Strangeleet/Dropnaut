@@ -57,6 +57,12 @@ public enum UpdatePhase
 
     /// <summary>A newer version exists but has to be fetched by hand (no package, or the folder is read-only).</summary>
     Manual,
+
+    /// <summary>Installed by winget, which has a newer version: it is installed with winget.</summary>
+    Winget,
+
+    /// <summary>Installed by winget, and a newer version is out that winget does not have yet.</summary>
+    WingetPending,
 }
 
 /// <summary>Where the app stands regarding updates.</summary>
@@ -92,6 +98,7 @@ public sealed class AppHost
     private readonly HttpClient _updateClient;
     private readonly UpdateChecker _updates;
     private readonly UpdateInstaller _installer;
+    private readonly WingetPackage? _winget;
 
     private readonly DemoWorld? _demo;
 
@@ -158,6 +165,13 @@ public sealed class AppHost
         _updateClient.DefaultRequestHeaders.UserAgent.ParseAdd($"{AppInfo.Name}/{AppInfo.Version}");
         _updates = new UpdateChecker(_updateClient, AppInfo.Repository);
         _installer = new UpdateInstaller(_updateClient, AppContext.BaseDirectory, Paths.UpdateDirectory, AppInfo.Name + ".exe");
+        _winget = _updates.IsConfigured
+            ? WingetPackage.Find(AppContext.BaseDirectory, WingetPackage.IdentifierFor(AppInfo.Repository, AppInfo.Name))
+            : null;
+        if (_winget is not null)
+        {
+            Log.Debug($"Installed with winget as {_winget.Identifier}: new versions are installed with winget.");
+        }
 
         // Before the window is built, which shows it. A demo has no version history to speak of.
         if (_demo is null)
@@ -220,6 +234,12 @@ public sealed class AppHost
 
     /// <summary>False when this build has no repository to update from.</summary>
     public bool CanUpdate => _updates.IsConfigured;
+
+    /// <summary>
+    /// The winget package this copy was installed as; null when it was not. Such a copy never
+    /// replaces its own files: winget would refuse to upgrade or remove it afterwards.
+    /// </summary>
+    public WingetPackage? Winget => _winget;
 
     // Every one of these events is raised on the interface thread.
     public event Action<SessionView>? SessionChanged;
@@ -1228,14 +1248,26 @@ public sealed class AppHost
                 return;
             }
 
-            if (_release?.Tag != release.Tag)
+            // A copy winget installed only hears of a version once winget has it: before that,
+            // the upgrade command would find nothing.
+            var phase = release.Asset is null ? UpdatePhase.Manual : UpdatePhase.Available;
+            if (_winget is not null)
             {
-                Log.Info($"Version {release.VersionText} is available.");
+                phase = await Task.Run(() => _winget.HasVersionAsync(_updateClient, release.VersionText, _shutdown.Token), _shutdown.Token)
+                    ? UpdatePhase.Winget
+                    : UpdatePhase.WingetPending;
+            }
+
+            if (_release?.Tag != release.Tag || (phase == UpdatePhase.Winget && previous.Phase != UpdatePhase.Winget))
+            {
+                Log.Info(phase == UpdatePhase.WingetPending
+                    ? $"Version {release.VersionText} is out. Winget does not have it yet."
+                    : $"Version {release.VersionText} is available.");
             }
 
             _release = release;
             SetUpdate(new UpdateView(
-                release.Asset is null ? UpdatePhase.Manual : UpdatePhase.Available,
+                phase,
                 release.VersionText,
                 PageUrl: release.PageUrl,
                 IsSkipped: UpdateChecker.IsSkipped(release, Settings.SkippedUpdate)));
@@ -1255,14 +1287,14 @@ public sealed class AppHost
             _updateBusy = false;
         }
 
-        if (Update.IsSkipped)
+        if (Update.IsSkipped || Update.Phase == UpdatePhase.WingetPending)
         {
             return;
         }
 
         // Installing on its own only ever happens once per version: a release that failed to
         // change the version number must not put the app in a restart loop.
-        if (Settings.AutoInstallUpdates && _release is { Asset: not null } found && Settings.LastAutoUpdate != found.Tag)
+        if (Settings.AutoInstallUpdates && _winget is null && _release is { Asset: not null } found && Settings.LastAutoUpdate != found.Tag)
         {
             Settings.LastAutoUpdate = found.Tag;
             SaveSettings();
@@ -1348,7 +1380,7 @@ public sealed class AppHost
     /// <summary>Downloads the version found, checks it, swaps the files and asks for a restart.</summary>
     public async Task InstallUpdateAsync()
     {
-        if (_release is not { Asset: { } asset } release || _updateBusy)
+        if (_release is not { Asset: { } asset } release || _updateBusy || _winget is not null)
         {
             return;
         }

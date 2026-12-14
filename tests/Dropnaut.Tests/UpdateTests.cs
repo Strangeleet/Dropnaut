@@ -419,6 +419,62 @@ public sealed class UpdateTests : IDisposable
         Assert.False(File.Exists(Path.Combine(AppDirectory, "App.exe.old")));
     }
 
+    [Theory]
+    [InlineData("example/App", "App", "example.App")]
+    [InlineData("Some-Owner/repo", "App", "Some-Owner.App")]
+    [InlineData("", "App", null)]
+    [InlineData(null, "App", null)]
+    [InlineData("no-slash", "App", null)]
+    [InlineData("a/b/c", "App", null)]
+    [InlineData("own er/app", "App", null)]
+    [InlineData("example/app", "Bad Name", null)]
+    public void Names_the_winget_package_after_the_owner_and_the_app(string? repository, string appName, string? expected) =>
+        Assert.Equal(expected, WingetPackage.IdentifierFor(repository, appName));
+
+    [Fact]
+    public void Knows_it_was_installed_by_winget_from_the_list_winget_keeps_beside_the_files()
+    {
+        Assert.Null(WingetPackage.Find(AppDirectory, "example.App"));
+
+        // Another package's list, or one that only looks like it, says nothing about this one.
+        File.WriteAllText(Path.Combine(AppDirectory, "other.App_Microsoft.Winget.Source_8wekyb3d8bbwe.db"), string.Empty);
+        File.WriteAllText(Path.Combine(AppDirectory, "example.App.db"), string.Empty);
+        Assert.Null(WingetPackage.Find(AppDirectory, "example.App"));
+
+        File.WriteAllText(Path.Combine(AppDirectory, "example.App_Microsoft.Winget.Source_8wekyb3d8bbwe.db"), string.Empty);
+        var package = WingetPackage.Find(AppDirectory, "example.App");
+        Assert.Equal("example.App", package!.Identifier);
+        Assert.Equal("winget upgrade example.App", package.UpgradeCommand);
+
+        Assert.Null(WingetPackage.Find(AppDirectory, null));
+        Assert.Null(WingetPackage.Find(AppDirectory, "*"));
+        Assert.Null(WingetPackage.Find(Path.Combine(_directory, "missing"), "example.App"));
+    }
+
+    [Fact]
+    public async Task Asks_winget_s_repository_whether_it_has_the_version_yet()
+    {
+        File.WriteAllText(Path.Combine(AppDirectory, "example.App_Microsoft.Winget.Source_8wekyb3d8bbwe.db"), string.Empty);
+        var package = WingetPackage.Find(AppDirectory, "example.App")!;
+        const string Address = "https://raw.githubusercontent.com/microsoft/winget-pkgs/master/manifests/e/example/App/1.5.0/example.App.yaml";
+        Assert.Equal(Address, package.ManifestAddress("1.5.0"));
+        Assert.Null(package.ManifestAddress("../1.5.0"));
+        Assert.Null(package.ManifestAddress(string.Empty));
+
+        var handler = new StubHandler(request => request.RequestUri!.AbsoluteUri == Address
+            ? new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent("PackageVersion: 1.5.0") }
+            : new HttpResponseMessage(HttpStatusCode.NotFound));
+        var client = new HttpClient(handler);
+        Assert.True(await package.HasVersionAsync(client, "1.5.0", TestContext.Current.CancellationToken));
+        Assert.False(await package.HasVersionAsync(client, "1.6.0", TestContext.Current.CancellationToken));
+        Assert.False(await package.HasVersionAsync(client, "../1.5.0", TestContext.Current.CancellationToken));
+        Assert.Equal(2, handler.Requests.Count);
+        Assert.All(handler.Requests, static sent => Assert.Null(sent.Headers.Authorization));
+
+        var failing = new HttpClient(new StubHandler(_ => new HttpResponseMessage(HttpStatusCode.ServiceUnavailable)));
+        await Assert.ThrowsAsync<HttpRequestException>(() => package.HasVersionAsync(failing, "1.5.0", TestContext.Current.CancellationToken));
+    }
+
     private sealed class SynchronousProgress(Action<double> report) : IProgress<double>
     {
         public void Report(double value) => report(value);

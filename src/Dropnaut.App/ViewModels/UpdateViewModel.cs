@@ -9,14 +9,19 @@ namespace Dropnaut.App.ViewModels;
 /// <summary>Update state for the window's top bar and the Settings page.</summary>
 public sealed partial class UpdateViewModel : ObservableObject, IDisposable
 {
+    private static readonly TimeSpan CopiedFor = TimeSpan.FromSeconds(2);
+
     private readonly AppHost _host;
     private bool _loading = true;
     private string? _pageUrl;
+    private int _copies;
 
     public UpdateViewModel(AppHost host)
     {
         _host = host;
         IsSupported = host.CanUpdate;
+        IsWinget = host.Winget is not null;
+        WingetCommand = host.Winget?.UpgradeCommand ?? string.Empty;
         CheckAutomatically = host.Settings.CheckForUpdates;
         InstallAutomatically = host.Settings.AutoInstallUpdates;
         _loading = false;
@@ -29,6 +34,29 @@ public sealed partial class UpdateViewModel : ObservableObject, IDisposable
 
     /// <summary>False when this build was made without a repository to update from.</summary>
     public bool IsSupported { get; }
+
+    /// <summary>Installed by winget: new versions are installed with winget, never by the app.</summary>
+    public bool IsWinget { get; }
+
+    /// <summary>Whether the app may install versions on its own (it may not when winget installed it).</summary>
+    public bool CanInstallAutomatically => IsSupported && !IsWinget;
+
+    /// <summary>What to type to install the new version with winget.</summary>
+    public string WingetCommand { get; }
+
+    /// <summary>How a copy installed by winget gets its new versions.</summary>
+    public string WingetDetailText => IsWinget ? Loc.T("Settings.Updates.Winget.Detail", AppInfo.Name, WingetCommand) : string.Empty;
+
+    /// <summary>The window lends a way to copy text, as the app itself has no clipboard.</summary>
+    public Func<string, Task>? CopyText { get; set; }
+
+    /// <summary>Winget has the new version: the command to install it can be copied.</summary>
+    [ObservableProperty]
+    public partial bool CanCopyCommand { get; set; }
+
+    /// <summary>The command was just copied, and the button says so for a moment.</summary>
+    [ObservableProperty]
+    public partial bool IsCommandCopied { get; set; }
 
     public string CurrentVersionText { get; } = Loc.T("Settings.Updates.Current", AppInfo.Version);
 
@@ -116,8 +144,9 @@ public sealed partial class UpdateViewModel : ObservableObject, IDisposable
     {
         _pageUrl = update.PageUrl;
         HasPage = update.PageUrl is not null;
-        IsAvailable = update.Phase is UpdatePhase.Available or UpdatePhase.Manual or UpdatePhase.Failed;
+        IsAvailable = update.Phase is UpdatePhase.Available or UpdatePhase.Manual or UpdatePhase.Failed or UpdatePhase.Winget;
         CanInstall = update.Phase is UpdatePhase.Available or UpdatePhase.Failed;
+        CanCopyCommand = update.Phase == UpdatePhase.Winget;
         CanDecide = IsAvailable && !update.IsSkipped;
 
         // While the version is on its way in, the notice stays to show how far along it is.
@@ -142,8 +171,30 @@ public sealed partial class UpdateViewModel : ObservableObject, IDisposable
                 UpdatePhase.CheckFailed => Loc.T("Update.Status.CheckFailed"),
                 UpdatePhase.Failed => Loc.T("Update.Status.Failed"),
                 UpdatePhase.Manual => Loc.T("Update.Status.Manual", update.Version),
+                UpdatePhase.Winget when update.IsSkipped => Loc.T("Update.Status.Winget.Skipped", update.Version, AppInfo.Name, WingetCommand),
+                UpdatePhase.Winget => Loc.T("Update.Status.Winget", update.Version, AppInfo.Name, WingetCommand),
+                UpdatePhase.WingetPending => Loc.T("Update.Status.WingetPending", update.Version, AppInfo.Name),
                 _ => string.Empty,
             };
+    }
+
+    /// <summary>Copies the winget command, and says so on the button for a moment.</summary>
+    [RelayCommand(AllowConcurrentExecutions = true)]
+    private async Task CopyCommandAsync()
+    {
+        if (CopyText is null || WingetCommand.Length == 0)
+        {
+            return;
+        }
+
+        await CopyText(WingetCommand);
+        var copy = ++_copies;
+        IsCommandCopied = true;
+        await Task.Delay(CopiedFor);
+        if (copy == _copies)
+        {
+            IsCommandCopied = false;
+        }
     }
 
     [RelayCommand]

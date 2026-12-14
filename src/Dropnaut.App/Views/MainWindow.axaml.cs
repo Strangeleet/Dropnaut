@@ -20,6 +20,7 @@ public sealed partial class MainWindow : Window
 
         // The view models know nothing about the window: it lends them what they need from it.
         viewModel.Activity.CopyText = CopyTextAsync;
+        viewModel.Updates.CopyText = CopyTextAsync;
         viewModel.Settings.PickSessionFile = PickSessionFileAsync;
         viewModel.Login.PickSessionFile = PickSessionFileAsync;
         viewModel.Login.ReadClipboardText = ReadClipboardTextAsync;

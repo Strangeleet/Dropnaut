@@ -14,11 +14,11 @@
 
   <!--
     Generates AppInfo.g.cs (the Name, FormerNames, Version, Repository and SupportUrl constants)
-    from the values defined once in Directory.Build.props.
+    from the values defined once in Directory.Build.props. It runs on every build, so that a value
+    given on the command line (-p:AppVersion=…) always reaches the code; the file is only
+    rewritten, and the project only recompiled, when a value changed.
   -->
-  <Target Name="WriteAppInfo" BeforeTargets="IncludeAppInfo"
-          Inputs="$(MSBuildThisFileDirectory)..\..\Directory.Build.props"
-          Outputs="$(IntermediateOutputPath)AppInfo.g.cs">
+  <Target Name="WriteAppInfo" BeforeTargets="IncludeAppInfo">
     <ItemGroup>
       <AppInfoLine Include="// &lt;auto-generated/&gt;" />
       <AppInfoLine Include="namespace Dropnaut.Core%3B" />

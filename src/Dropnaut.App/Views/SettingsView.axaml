@@ -201,6 +201,15 @@
                   <TextBlock Text="{l:T Settings.Updates.Install}" />
                 </StackPanel>
               </Button>
+              <Button Classes="btn primary" Command="{Binding CopyCommandCommand}" IsVisible="{Binding CanCopyCommand}"
+                      ToolTip.Tip="{Binding WingetCommand}">
+                <StackPanel Orientation="Horizontal" Spacing="7">
+                  <c:LineIcon Data="{StaticResource IconCopy}" Width="14" Height="14" IsVisible="{Binding !IsCommandCopied}" />
+                  <c:LineIcon Data="{StaticResource IconCheck}" Width="14" Height="14" IsVisible="{Binding IsCommandCopied}" />
+                  <TextBlock Text="{l:T Update.Copy}" IsVisible="{Binding !IsCommandCopied}" />
+                  <TextBlock Text="{l:T Update.Copied}" IsVisible="{Binding IsCommandCopied}" />
+                </StackPanel>
+              </Button>
             </StackPanel>
           </Grid>
           <Border Classes="divider" IsVisible="{Binding IsSupported}" />
@@ -212,12 +221,19 @@
             <ToggleSwitch IsChecked="{Binding CheckAutomatically}" />
           </Grid>
           <Border Classes="divider" IsVisible="{Binding IsSupported}" />
-          <Grid Classes="setting" ColumnDefinitions="*,Auto" IsVisible="{Binding IsSupported}">
+          <Grid Classes="setting" ColumnDefinitions="*,Auto" IsVisible="{Binding CanInstallAutomatically}">
             <StackPanel>
               <TextBlock Text="{l:T Settings.Updates.Auto}" TextWrapping="Wrap" />
               <TextBlock Classes="muted" TextWrapping="Wrap" Text="{l:T Settings.Updates.Auto.Detail}" />
             </StackPanel>
             <ToggleSwitch IsChecked="{Binding InstallAutomatically}" IsEnabled="{Binding CheckAutomatically}" />
+          </Grid>
+          <!-- Winget keeps track of the files it installed: such a copy leaves updating to it. -->
+          <Grid Classes="setting" ColumnDefinitions="*" IsVisible="{Binding IsWinget}">
+            <StackPanel>
+              <TextBlock Text="{l:T Settings.Updates.Winget}" TextWrapping="Wrap" />
+              <TextBlock Classes="muted" TextWrapping="Wrap" Text="{Binding WingetDetailText}" />
+            </StackPanel>
           </Grid>
         </StackPanel>
       </Border>
