@@ -875,6 +875,105 @@ public sealed class AppHost
 
         ResolveGameArt(snapshot.Campaigns.Select(static campaign => campaign.Game).ToList());
         RefreshHistory(snapshot.Campaigns);
+        NoteLinks(snapshot.Campaigns);
+    }
+
+    // ───────────────────────────── Linking an account ─────────────────────────────
+
+    /// <summary>How long after opening a link page the app keeps looking for the link to show up.</summary>
+    private static readonly TimeSpan LinkWatchLength = TimeSpan.FromMinutes(15);
+
+    /// <summary>How often it looks while nobody comes back to the window.</summary>
+    private static readonly TimeSpan LinkCheckInterval = TimeSpan.FromMinutes(2);
+
+    /// <summary>Least time between two looks, however often the window comes to the front.</summary>
+    private static readonly TimeSpan LinkCheckSpacing = TimeSpan.FromSeconds(20);
+
+    private readonly Dictionary<string, DateTimeOffset> _linking = new(StringComparer.Ordinal);
+    private HashSet<string>? _unlinked;
+    private DispatcherTimer? _linkTimer;
+    private DateTimeOffset _lastLinkCheck;
+
+    /// <summary>
+    /// Opens the page where the game account is linked, and looks for the link to show up: Twitch
+    /// tells it only when the campaigns are loaded again, which would otherwise take up to half an
+    /// hour. It looks when the window comes back to the front, and every couple of minutes.
+    /// </summary>
+    public void OpenLinkPage(Campaign campaign)
+    {
+        OpenUrl(campaign.LinkUrl);
+        if (campaign.IsLinked || _demo is not null || _stopped)
+        {
+            return;
+        }
+
+        _linking[campaign.Id] = DateTimeOffset.UtcNow + LinkWatchLength;
+        if (_linkTimer is null)
+        {
+            _linkTimer = new DispatcherTimer { Interval = LinkCheckInterval };
+            _linkTimer.Tick += (_, _) => CheckLinks();
+        }
+
+        _linkTimer.Start();
+    }
+
+    /// <summary>The window came back to the front: someone who went to link an account may be done.</summary>
+    public void OnWindowActivated() => CheckLinks();
+
+    private void CheckLinks()
+    {
+        var now = DateTimeOffset.UtcNow;
+        foreach (var id in _linking.Where(pair => pair.Value <= now).Select(static pair => pair.Key).ToList())
+        {
+            _linking.Remove(id);
+        }
+
+        if (_linking.Count == 0 || _stopped)
+        {
+            _linkTimer?.Stop();
+            return;
+        }
+
+        if (now - _lastLinkCheck < LinkCheckSpacing)
+        {
+            return;
+        }
+
+        _lastLinkCheck = now;
+        Send(EngineCommand.Reload);
+    }
+
+    /// <summary>
+    /// Says when the account of a campaign that was listed as not linked turns out linked (here or
+    /// anywhere else), and stops looking for that one.
+    /// </summary>
+    private void NoteLinks(IReadOnlyList<Campaign> campaigns)
+    {
+        var unlinked = campaigns.Where(static c => !c.IsLinked).Select(static c => c.Id).ToHashSet(StringComparer.Ordinal);
+        var games = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var campaign in campaigns)
+        {
+            if (!campaign.IsLinked)
+            {
+                continue;
+            }
+
+            // Both are worked out before either is used: the first one also stops the looking.
+            var awaited = _linking.Remove(campaign.Id);
+            var wasUnlinked = _unlinked?.Contains(campaign.Id) == true;
+
+            // One account covers every campaign of the game: it is said once.
+            if ((awaited || wasUnlinked) && games.Add(campaign.Game.Name))
+            {
+                Log.Success($"Account linked for {campaign.Game.Name}: its drops can be earned now.");
+            }
+        }
+
+        _unlinked = unlinked;
+        if (_linking.Count == 0)
+        {
+            _linkTimer?.Stop();
+        }
     }
 
     /// <summary>

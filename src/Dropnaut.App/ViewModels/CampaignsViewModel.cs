@@ -223,7 +223,7 @@ public sealed partial class CampaignItemViewModel : ObservableObject
     private void ToggleExclude() => _owner.ToggleExclude(Campaign.Game.Name);
 
     [RelayCommand]
-    private void OpenLink() => _owner.Open(Campaign.LinkUrl);
+    private void OpenLink() => _owner.OpenLink(Campaign);
 
     [RelayCommand]
     private void OpenDetails() => _owner.Open(Campaign.DetailsUrl);
@@ -493,6 +493,8 @@ public sealed partial class CampaignsViewModel : ObservableObject, IDisposable
     }
 
     internal void Open(string? url) => _host.OpenUrl(url);
+
+    internal void OpenLink(Campaign campaign) => _host.OpenLinkPage(campaign);
 
     [RelayCommand]
     private void Reload() => _host.Send(EngineCommand.Reload);

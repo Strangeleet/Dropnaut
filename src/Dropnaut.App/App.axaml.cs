@@ -102,6 +102,7 @@ public sealed partial class App : Application
     {
         window.Closing += OnWindowClosing;
         window.PropertyChanged += OnWindowPropertyChanged;
+        window.Activated += OnWindowActivated;
         viewModel.PropertyChanged += OnViewModelChanged;
     }
 
@@ -109,6 +110,7 @@ public sealed partial class App : Application
     {
         window.Closing -= OnWindowClosing;
         window.PropertyChanged -= OnWindowPropertyChanged;
+        window.Activated -= OnWindowActivated;
         viewModel.PropertyChanged -= OnViewModelChanged;
     }
 
@@ -330,6 +332,9 @@ public sealed partial class App : Application
             HideWindow();
         }
     }
+
+    /// <summary>Back in front, after a visit to the browser to link an account, perhaps.</summary>
+    private void OnWindowActivated(object? sender, EventArgs e) => _host?.OnWindowActivated();
 
     private void OnWindowPropertyChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
     {
