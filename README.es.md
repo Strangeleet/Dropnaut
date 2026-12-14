@@ -358,16 +358,30 @@ Las advertencias se tratan como errores, así que la compilación tiene que acab
    `artifacts\release\Dropnaut-<versión>-win-x64.zip`. Los avisos los escribe
    `tools\make-notices.ps1` a partir de los paquetes que usó la compilación; se detiene si un
    paquete no tiene entrada en él, así que una dependencia nueva no puede publicarse sin su licencia.
-3. Crea la versión en GitHub con ese zip adjunto y la etiqueta `v<versión>`:
+3. Analiza en VirusTotal el paquete y el ejecutable que lleva dentro:
+
+   ```powershell
+   .\tools\virustotal.ps1 -UpdateReadme
+   ```
+
+   Busca los dos archivos por su SHA-256, sube los que VirusTotal no conoce, espera a los motores y
+   dice cuáles marcaron un archivo, si alguno lo hizo. Si ninguno lo marcó, escribe el resultado en
+   [Preguntas frecuentes](#se-ha-analizado-en-busca-de-malware), para confirmarlo en un commit
+   cuando la versión ya esté publicada. Si un motor marca un archivo, detente ahí: reporta el falso
+   positivo a su fabricante (Microsoft los recibe en su
+   [página de envío](https://www.microsoft.com/en-us/wdsi/filesubmission)) y explícalo en las
+   preguntas frecuentes.
+
+   Necesita una clave de la API de VirusTotal; basta la gratuita de una
+   [cuenta de VirusTotal Community](https://www.virustotal.com/gui/join-us). Guárdala una vez con
+   `.\tools\virustotal.ps1 -SetKey`: la comprueba y la guarda cifrada para tu usuario de Windows
+   (DPAPI) en `%USERPROFILE%\.dropnaut\virustotal.key`; si `VT_API_KEY` está definida, usa esa.
+   La API gratuita admite cuatro peticiones por minuto, así que un análisis tarda unos minutos.
+4. Crea la versión en GitHub con ese zip adjunto y la etiqueta `v<versión>`:
 
    ```powershell
    gh release create v0.4.12 artifacts\release\Dropnaut-0.4.12-win-x64.zip --title "v0.4.12" --generate-notes
    ```
-
-4. Analiza el zip y `Dropnaut.exe` en [VirusTotal](https://www.virustotal.com/gui/home/upload) y
-   pon el resultado nuevo en [Preguntas frecuentes](#se-ha-analizado-en-busca-de-malware), tal como
-   salga. Si un motor marca un archivo, reporta el falso positivo a su fabricante; Microsoft los
-   recibe en su [página de envío](https://www.microsoft.com/en-us/wdsi/filesubmission).
 
 Las copias instaladas la encuentran en su siguiente comprobación. El actualizador toma la última
 versión que no sea borrador ni preliminar y, dentro de ella, el archivo cuyo nombre termina en
@@ -419,6 +433,7 @@ tools/
   make-icon.py                Dibuja el icono de la app en todos los tamaños
   make-support-button.py      Dibuja el botón de apoyo animado de esta página
   make-notices.ps1            Escribe los avisos de terceros que van en el paquete
+  virustotal.ps1              Analiza una versión en VirusTotal y pone el resultado en el FAQ
 docs/                         Imágenes que usa esta página
   screenshots/                Las capturas y el archivo de demo con el que se tomaron
 tests/

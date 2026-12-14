@@ -61,5 +61,6 @@ if (-not $NoPackage) {
     $hash = (Get-FileHash -Path $package -Algorithm SHA256).Hash.ToLowerInvariant()
     Write-Host ("Release package: {0} ({1:N1} MB)" -f $package, ((Get-Item $package).Length / 1MB))
     Write-Host ("SHA-256: {0}" -f $hash)
+    Write-Host ("To scan it on VirusTotal: .\tools\virustotal.ps1 -UpdateReadme")
     Write-Host ("To publish it: gh release create v{0} `"{1}`" --title `"v{0}`" --generate-notes" -f $version, $package)
 }

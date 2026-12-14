@@ -347,16 +347,28 @@ Warnings are treated as errors, so the build has to end with 0 errors and 0 warn
    `artifacts\release\Dropnaut-<version>-win-x64.zip`. The notices are written by
    `tools\make-notices.ps1` from the packages the build used; it stops when a package has no entry
    in it, so a new dependency cannot be released without its license.
-3. Create the release with that zip attached, tagged `v<version>`:
+3. Scan the package and the executable inside it on VirusTotal:
+
+   ```powershell
+   .\tools\virustotal.ps1 -UpdateReadme
+   ```
+
+   It looks both files up by their SHA-256, uploads the ones VirusTotal has not seen, waits for the
+   engines and says which ones, if any, flagged a file. When none did, it writes the result in the
+   [FAQ](#has-it-been-scanned-for-malware), to commit once the release is out. When an engine flags
+   a file, stop there: report the false positive to the engine's maker (Microsoft takes them on its
+   [submission page](https://www.microsoft.com/en-us/wdsi/filesubmission)) and explain it in the FAQ.
+
+   It needs a VirusTotal API key; the free one of a
+   [VirusTotal Community account](https://www.virustotal.com/gui/join-us) is enough. Save it once
+   with `.\tools\virustotal.ps1 -SetKey`: it is checked, then kept encrypted for your Windows user
+   (DPAPI) in `%USERPROFILE%\.dropnaut\virustotal.key`; `VT_API_KEY`, when set, is used instead.
+   The free API takes four requests a minute, so a scan takes a few minutes.
+4. Create the release with that zip attached, tagged `v<version>`:
 
    ```powershell
    gh release create v0.4.12 artifacts\release\Dropnaut-0.4.12-win-x64.zip --title "v0.4.12" --generate-notes
    ```
-
-4. Scan the zip and `Dropnaut.exe` on [VirusTotal](https://www.virustotal.com/gui/home/upload) and
-   put the new result in the [FAQ](#has-it-been-scanned-for-malware), as it comes out. When an engine
-   flags a file, report the false positive to its maker; Microsoft takes them on its
-   [submission page](https://www.microsoft.com/en-us/wdsi/filesubmission).
 
 Installed copies find it on their next check. The updater takes the latest release that is not a
 draft or a pre-release, and in it the file whose name ends in `-win-x64.zip`. The releases have to
@@ -407,6 +419,7 @@ tools/
   make-icon.py                Draws the app icon in every size
   make-support-button.py      Draws the animated support button of this page
   make-notices.ps1            Writes the third-party notices that go in the package
+  virustotal.ps1              Scans a release on VirusTotal and puts the result in the FAQ
 docs/                         Pictures used by this page
   screenshots/                The screenshots, and the demo file they were taken with
 tests/
