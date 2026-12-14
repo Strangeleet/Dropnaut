@@ -316,7 +316,7 @@ Deleting that folder leaves the app as freshly installed.
 
 | To…                   | You need                                                                    |
 | --------------------- | --------------------------------------------------------------------------- |
-| Build and test        | The [.NET 10 SDK](https://dotnet.microsoft.com/download).                    |
+| Build and test        | The [.NET 11 SDK](https://dotnet.microsoft.com/download).                    |
 | Publish (NativeAOT)   | Also Visual Studio or Build Tools with *Desktop development with C++*.       |
 
 ```powershell

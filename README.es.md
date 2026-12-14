@@ -326,7 +326,7 @@ Borrar esa carpeta deja la app como recién instalada.
 
 | Para…                 | Necesitas                                                                    |
 | --------------------- | ---------------------------------------------------------------------------- |
-| Compilar y probar     | El [SDK de .NET 10](https://dotnet.microsoft.com/download).                   |
+| Compilar y probar     | El [SDK de .NET 11](https://dotnet.microsoft.com/download).                   |
 | Publicar (NativeAOT)  | Además, Visual Studio o Build Tools con *Desarrollo para el escritorio con C++*. |
 
 ```powershell
