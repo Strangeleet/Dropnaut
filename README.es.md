@@ -382,6 +382,18 @@ Las advertencias se tratan como errores, así que la compilación tiene que acab
    ```powershell
    gh release create v0.4.12 artifacts\release\Dropnaut-0.4.12-win-x64.zip --title "v0.4.12" --generate-notes
    ```
+5. Propónla a WinGet:
+
+   ```powershell
+   .\tools\winget.ps1 -Submit
+   ```
+
+   Escribe los manifiestos de la versión publicada (su dirección, su SHA-256 y su fecha salen de
+   GitHub) en `artifacts\winget\<versión>`, los comprueba con `winget validate` y abre el pull
+   request a [microsoft/winget-pkgs](https://github.com/microsoft/winget-pkgs) desde tu fork, que
+   crea o pone al día antes. Sin `-Submit` solo los escribe y los comprueba. Después, la validación
+   de WinGet instala el paquete en una máquina limpia; cuando un responsable acepta el pull request,
+   `winget upgrade` ofrece la versión nueva.
 
 Las copias instaladas la encuentran en su siguiente comprobación. El actualizador toma la última
 versión que no sea borrador ni preliminar y, dentro de ella, el archivo cuyo nombre termina en
@@ -434,6 +446,7 @@ tools/
   make-support-button.py      Dibuja el botón de apoyo animado de esta página
   make-notices.ps1            Escribe los avisos de terceros que van en el paquete
   virustotal.ps1              Analiza una versión en VirusTotal y pone el resultado en el FAQ
+  winget.ps1                  Escribe los manifiestos de WinGet de una versión y los propone
 docs/                         Imágenes que usa esta página
   screenshots/                Las capturas y el archivo de demo con el que se tomaron
 tests/

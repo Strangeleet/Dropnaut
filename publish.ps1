@@ -63,4 +63,5 @@ if (-not $NoPackage) {
     Write-Host ("SHA-256: {0}" -f $hash)
     Write-Host ("To scan it on VirusTotal: .\tools\virustotal.ps1 -UpdateReadme")
     Write-Host ("To publish it: gh release create v{0} `"{1}`" --title `"v{0}`" --generate-notes" -f $version, $package)
+    Write-Host ("Once it is published, to propose it to WinGet: .\tools\winget.ps1 -Submit")
 }
