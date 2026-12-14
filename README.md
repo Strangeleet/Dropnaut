@@ -471,13 +471,13 @@ If you would rather check before running it:
 
 ### Has it been scanned for malware?
 
-Yes. The package of version 0.4.11 and the executable inside it were scanned on VirusTotal on
-2026-12-08, and no engine flagged either of them:
+Yes. The package of version 0.4.12 and the executable inside it were scanned on VirusTotal on
+2026-12-14, and no engine flagged either of them:
 
 | File                          | Result          | Report |
 |-------------------------------|-----------------|--------|
-| `Dropnaut-0.4.11-win-x64.zip` | 0 of 66 engines | [VirusTotal](https://www.virustotal.com/gui/file/5431bb85c031bf6fcac4983c66f3531a564dbb0ff04a297dca11e0c32b2648c5) |
-| `Dropnaut.exe`                | 0 of 69 engines | [VirusTotal](https://www.virustotal.com/gui/file/f4853ba39c3f5400974050140ec3148f90fe89ff70f51505a760ffe63f4c5afd) |
+| `Dropnaut-0.4.12-win-x64.zip` | 0 of 66 engines | [VirusTotal](https://www.virustotal.com/gui/file/2fc1e81fba8a9539e1182e25131c7334767377644b2691aa881d0b1d8091fe3c) |
+| `Dropnaut.exe`                | 0 of 69 engines | [VirusTotal](https://www.virustotal.com/gui/file/b21704b1b0f1bb0902e825cb4e718c74029942a352526f433b22ffac3c115e37) |
 
 A report belongs to one exact file: its address ends in that file's SHA-256, which you can compare
 with what you downloaded. To check any other version yourself, drop its zip on
