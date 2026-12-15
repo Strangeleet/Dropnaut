@@ -236,6 +236,12 @@ Con la instalación automática activada en *Ajustes → Actualizaciones*, la ap
 preguntar y lo dice la próxima vez que mires su ventana. La comprobación en sí también se puede
 desactivar ahí.
 
+Una copia instalada con winget se actualiza con winget, porque winget lleva la cuenta de los
+archivos que instaló: la app nunca los reemplaza ella misma ni ofrece instalar actualizaciones
+automáticamente. Avisa de una versión cuando winget ya la tiene, y el aviso da el comando que hay
+que ejecutar después de salir de la app desde su icono de la bandeja,
+`winget upgrade Strangeleet.Dropnaut`, con un botón que lo copia.
+
 La actualización se comprueba antes de instalarse: tiene que venir de las versiones de este
 repositorio, coincidir con el tamaño y el SHA-256 que GitHub publica para el archivo, y contener el
 ejecutable de la app. Una versión cuyo paquete no tiene SHA-256 publicado no se instala; el botón
@@ -380,7 +386,7 @@ Las advertencias se tratan como errores, así que la compilación tiene que acab
 4. Crea la versión en GitHub con ese zip adjunto y la etiqueta `v<versión>`:
 
    ```powershell
-   gh release create v0.4.12 artifacts\release\Dropnaut-0.4.12-win-x64.zip --title "v0.4.12" --generate-notes
+   gh release create v0.4.13 artifacts\release\Dropnaut-0.4.13-win-x64.zip --title "v0.4.13" --generate-notes
    ```
 5. Propónla a WinGet:
 

@@ -230,6 +230,12 @@ notification if the app is in the tray. It has three answers:
 With automatic installation switched on in *Settings → Updates*, the app updates without asking and
 says so the next time its window is looked at. The check itself can be switched off there too.
 
+A copy installed with winget is updated with winget instead, because winget keeps track of the files
+it installed: the app never replaces them itself and does not offer to install updates
+automatically. It announces a version once winget has it, and the notice gives the command to run
+after exiting the app from its tray icon, `winget upgrade Strangeleet.Dropnaut`, with a button that
+copies it.
+
 The update is checked before it is installed: it must come from this repository's releases, match
 the size and SHA-256 that GitHub publishes for the file, and contain the app's executable. A release
 whose package has no published SHA-256 is not installed at all; the button opens its page instead. The files
@@ -367,7 +373,7 @@ Warnings are treated as errors, so the build has to end with 0 errors and 0 warn
 4. Create the release with that zip attached, tagged `v<version>`:
 
    ```powershell
-   gh release create v0.4.12 artifacts\release\Dropnaut-0.4.12-win-x64.zip --title "v0.4.12" --generate-notes
+   gh release create v0.4.13 artifacts\release\Dropnaut-0.4.13-win-x64.zip --title "v0.4.13" --generate-notes
    ```
 5. Propose it to WinGet:
 
